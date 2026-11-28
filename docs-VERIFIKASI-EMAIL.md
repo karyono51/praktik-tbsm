@@ -13,7 +13,7 @@ Fungsi `akun-admin` (aksi `claim`, `profil`, dan semua aksi CBT) mencari dokumen
 2. Push aplikasi (`sh up.sh`).
 3. Daftar akun yang belum terverifikasi (tidak mengubah apa pun):
    `APPWRITE_API_KEY=... node tools/verifikasi-akun.mjs`
-   API key sementara dengan scope `users.read`, `users.write`, `databases.read`; hapus setelah selesai.
+   API key sementara dengan scope `users.read`, `users.write`, `documents.read`; hapus setelah selesai.
 4. **Periksa daftarnya.** Email yang tidak dikenal, atau tanggal dibuat yang tidak cocok dengan impor akun, bisa jadi akun yang didaftarkan orang luar. Jangan diverifikasi: hapus di Console > Auth > Users.
 5. Terapkan: `APPWRITE_API_KEY=... node tools/verifikasi-akun.mjs --terapkan`.
 6. Tambahkan variabel `WAJIB_VERIF` = `1` di fungsi `akun-admin`, Deploy ulang (atau Activate), lalu uji login siswa, guru, admin.

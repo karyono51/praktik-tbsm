@@ -4,7 +4,7 @@
    Daftar saja (aman, tidak mengubah apa pun):  node tools/verifikasi-akun.mjs
    Terapkan setelah daftar diperiksa:           node tools/verifikasi-akun.mjs --terapkan
    Hanya email yang ada di koleksi akun yang diproses; akun login yang emailnya tidak ada di daftar diabaikan.
-   API key (scope users.read, users.write, databases.read) dibaca dari APPWRITE_API_KEY. Key TIDAK disimpan. */
+   API key (scope users.read, users.write, documents.read) dibaca dari APPWRITE_API_KEY. Key TIDAK disimpan. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +17,7 @@ const ENDPOINT = process.env.APPWRITE_ENDPOINT || pick('APPWRITE_ENDPOINT');
 const PROJECT = process.env.APPWRITE_PROJECT || pick('APPWRITE_PROJECT');
 const DB = process.env.DB_ID || pick('DB') || 'tbsm';
 const KEY = process.env.APPWRITE_API_KEY;
-if (!KEY) { console.error('Isi dulu: export APPWRITE_API_KEY=... (scope users.read, users.write, databases.read)'); process.exit(1); }
+if (!KEY) { console.error('Isi dulu: export APPWRITE_API_KEY=... (scope users.read, users.write, documents.read)'); process.exit(1); }
 
 async function aw(method, p, body) {
   const r = await fetch(ENDPOINT + p, { method, headers: { 'X-Appwrite-Project': PROJECT, 'X-Appwrite-Key': KEY, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
