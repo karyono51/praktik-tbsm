@@ -410,6 +410,8 @@ async function whoami(callerId) {
   const labels = u.labels || [], staff = labels.includes('guru') || labels.includes('admin'), proktor = labels.includes('proktor'), admin = labels.includes('admin');
   const email = String(u.email || '').trim().toLowerCase();
   if (!email) throw new Fail('Akun login tidak punya email.', 400);
+  /* WAJIB_VERIF=1: email akun login harus terverifikasi (cegah pendaftaran langsung lewat API memakai email orang lain). Bawaan mati agar tidak mengunci akun lama; lihat docs-VERIFIKASI-EMAIL.md. */
+  if (process.env.WAJIB_VERIF === '1' && u.emailVerification !== true) throw new Fail('Email akun belum terverifikasi. Hubungi admin.', 403);
   const f = await listDocs('akun', [Q.equal('email', [email]), Q.limit(1)]);
   const akun = f[0];
   if (!akun) throw new Fail('Email belum terdaftar di daftar akun.', 404);

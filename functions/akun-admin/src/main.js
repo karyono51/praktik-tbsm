@@ -15,6 +15,8 @@ export default async ({ req, res, error }) => {
     const callerId = req.headers['x-appwrite-user-id'];
     if (!callerId) return res.json({ ok: false, error: 'Harus login.' }, 401);
     const caller = await users.get(callerId);
+    /* WAJIB_VERIF=1: aksi claim dan profil hanya untuk email yang sudah terverifikasi (lihat docs-VERIFIKASI-EMAIL.md). Bawaan mati. */
+    const tolakVerif = process.env.WAJIB_VERIF === '1' && caller.emailVerification !== true;
 
     let body = {};
     try { body = req.bodyJson || JSON.parse(req.bodyText || req.body || '{}'); } catch (e) { return res.json({ ok: false, error: 'Data tidak valid.' }, 400); }
@@ -25,6 +27,7 @@ export default async ({ req, res, error }) => {
     /* Aksi "claim" (semua pengguna login): catat pemetaan ID login -> ID akun aplikasi di uid_map.
        Email diambil dari akun Auth pemanggil di server, bukan dari kiriman klien. Perlu scope databases.read dan databases.write. */
     if (body.action === 'claim') {
+      if (tolakVerif) return res.json({ ok: false, error: 'Email akun belum terverifikasi. Hubungi admin.' }, 403);
       const db = new Databases(client);
       const DB = process.env.DB_ID || 'tbsm';
       const mail = String(caller.email || '').trim().toLowerCase();
@@ -44,6 +47,7 @@ export default async ({ req, res, error }) => {
        Dokumen belum ada: hanya email admin pertama (variabel ADMIN_EMAIL, opsional) yang dibuatkan dokumen berperan admin.
        Perlu scope databases.read dan databases.write. */
     if (body.action === 'profil') {
+      if (tolakVerif) return res.json({ ok: false, error: 'Email akun belum terverifikasi. Hubungi admin.' }, 403);
       const db = new Databases(client);
       const DB = process.env.DB_ID || 'tbsm';
       const mail = String(caller.email || '').trim().toLowerCase();
@@ -95,11 +99,14 @@ export default async ({ req, res, error }) => {
     if (password.length < 8 || password.length > 256) return res.json({ ok: false, error: 'Sandi 8 sampai 256 karakter.' }, 400);
 
     const found = await users.list([Query.equal('email', [email]), Query.limit(1)]);
+    /* Akun yang sandinya diatur admin dianggap terverifikasi: admin sendiri yang menyerahkan sandi ke pemilik email. */
     if (found.total > 0) {
       await users.updatePassword(found.users[0].$id, password);
+      if (found.users[0].emailVerification !== true) await users.updateEmailVerification(found.users[0].$id, true);
       return res.json({ ok: true, created: false });
     }
-    await users.create(ID.unique(), email, undefined, password, name);
+    const baru = await users.create(ID.unique(), email, undefined, password, name);
+    await users.updateEmailVerification(baru.$id, true);
     return res.json({ ok: true, created: true });
   } catch (e) {
     error(String(e && e.message ? e.message : e));

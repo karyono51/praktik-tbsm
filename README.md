@@ -161,6 +161,7 @@ Dijalankan dari folder proyek dengan Node.js (tanpa pustaka tambahan).
 - `docs-SINKRON-UJIAN.md`: Sinkron saat ujian
 - `docs-PRA-UNDUH.md`: Pra-unduh soal
 - `docs-SEB.md`: Integrasi Safe Exam Browser (SEB)
+- `docs-VERIFIKASI-EMAIL.md`: Email akun login wajib terverifikasi (WAJIB_VERIF), skrip pengisian ulang, dan kunci SEB
 - `docs-ANTI-CURANG.md`: Pencegahan pelanggaran dan kecurangan di HP
 - `docs-TEBAK-TOKEN.md`: Pembatas tebakan token berlapis
 - `docs-CETAK-RIWAYAT.md`: Cetak riwayat latihan siswa

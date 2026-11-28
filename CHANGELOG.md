@@ -1,3 +1,8 @@
+## Email akun login wajib terverifikasi (opsional) dan skrip pengisian ulang
+- `functions/akun-admin/src/main.js`: `setpw` menandai email terverifikasi (akun baru dan lama). Variabel fungsi `WAJIB_VERIF=1` (bawaan mati) membuat `claim` dan `profil` menolak akun login yang belum terverifikasi; `functions/cbt/src/main.js` (`whoami`) sama, disalin ke `akun-admin/src/cbt.js` lewat `tools/gabung-cbt.mjs`.
+- Baru `tools/verifikasi-akun.mjs` (daftar dulu, `--terapkan` untuk menandai) dan `docs-VERIFIKASI-EMAIL.md` (urutan pasang, pemulihan, dan langkah mengisi `SEB_CONFIG_KEYS`).
+- Uji: `tools/uji-verifikasi-email.mjs` (9). `functions/akun-admin.tar.gz` dibangun ulang.
+
 ## Perbaikan keamanan: sumber gambar foto dan paket fungsi akun-admin
 - `js/pkl.js` (`pkFotoSrc`), `js/lkpd-drive.js` (`ldImgHtml`), `js/soal-gambar.js` (`sgIsData`): nilai `foto`/`data` dari database dipakai sebagai `src` gambar tanpa disaring. Siswa boleh menulis dokumen `pkl_catat` dan `lkpd_bukti` sendiri, jadi isian berisi tanda kutip bisa menyisipkan HTML ke tampilan guru (XSS tersimpan). Kini hanya data URL gambar base64 yang diterima; selain itu dibuang.
 - `functions/akun-admin.tar.gz` dibangun ulang dari `functions/akun-admin/` (sebelumnya `src/main.js` di arsip belum memuat aksi `profil`).
