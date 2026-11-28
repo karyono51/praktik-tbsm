@@ -14,15 +14,17 @@ export default async ({ req, res, error }) => {
 
     const callerId = req.headers['x-appwrite-user-id'];
     if (!callerId) return res.json({ ok: false, error: 'Harus login.' }, 401);
-    const caller = await users.get(callerId);
-    /* WAJIB_VERIF=1: aksi claim dan profil hanya untuk email yang sudah terverifikasi (lihat docs-VERIFIKASI-EMAIL.md). Bawaan mati. */
-    const tolakVerif = process.env.WAJIB_VERIF === '1' && caller.emailVerification !== true;
 
     let body = {};
     try { body = req.bodyJson || JSON.parse(req.bodyText || req.body || '{}'); } catch (e) { return res.json({ ok: false, error: 'Data tidak valid.' }, 400); }
 
-    /* Aksi ujian CBT (mulai, simpan, kirim, periksa, ulasan, akhiri, akhiriSemua) dilayani kode CBT yang sama dengan fungsi cbt. */
+    /* Aksi ujian CBT (mulai, simpan, kirim, periksa, ulasan, akhiri, akhiriSemua) dilayani kode CBT yang sama dengan fungsi cbt.
+       Dilayani SEBELUM users.get di bawah: kode CBT mengambil dan men-cache datanya sendiri (whoami), jadi tidak perlu dua panggilan per aksi. */
     if (CBT_AKSI.has(body.action)) return cbtHandle({ req, res, error, body });
+
+    const caller = await users.get(callerId);
+    /* WAJIB_VERIF=1: aksi claim dan profil hanya untuk email yang sudah terverifikasi (lihat docs-VERIFIKASI-EMAIL.md). Bawaan mati. */
+    const tolakVerif = process.env.WAJIB_VERIF === '1' && caller.emailVerification !== true;
 
     /* Aksi "claim" (semua pengguna login): catat pemetaan ID login -> ID akun aplikasi di uid_map.
        Email diambil dari akun Auth pemanggil di server, bukan dari kiriman klien. Perlu scope databases.read dan databases.write. */

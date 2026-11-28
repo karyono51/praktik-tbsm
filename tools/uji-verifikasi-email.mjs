@@ -14,7 +14,7 @@ export const ID = { unique: () => 'U-NEW' };
 export const Query = { equal: () => 1, limit: () => 1 };
 export class Client { setEndpoint() { return this; } setProject() { return this; } setKey() { return this; } }
 export class Users {
-  async get(id) { return globalThis.__U[id]; }
+  async get(id) { globalThis.__GET = (globalThis.__GET || 0) + 1; return globalThis.__U[id]; }
   async list() { const e = globalThis.__LIST; return { total: e.length, users: e }; }
   async updatePassword() { globalThis.__LOG.push('pw'); }
   async updateEmailVerification(id, v) { globalThis.__LOG.push('verif:' + id + ':' + v); }
@@ -51,6 +51,11 @@ ok('akun lama belum terverifikasi: sandi diganti dan ditandai', r.b.ok && global
 globalThis.__LOG.length = 0; globalThis.__LIST = [{ $id: 'E2', emailVerification: true }];
 r = await call('ADM', { action: 'setpw', email: 'a@x.id', password: 'sandi-12345' });
 ok('akun lama sudah terverifikasi: tidak diubah lagi', globalThis.__LOG.join() === 'pw', globalThis.__LOG);
+console.log('Aksi CBT tidak memanggil users.get di main.js');
+globalThis.__GET = 0; await call('V', { action: 'pantau', sesiId: 'S1' });
+ok('aksi CBT: users.get dari main.js tidak dipanggil', globalThis.__GET === 0, globalThis.__GET);
+globalThis.__GET = 0; await call('V', { action: 'profil' });
+ok('aksi non-CBT (profil): users.get tetap sekali', globalThis.__GET === 1, globalThis.__GET);
 const cbt = fs.readFileSync(path.join(root, 'functions/cbt/src/main.js'), 'utf8');
 ok('whoami CBT memeriksa WAJIB_VERIF', /WAJIB_VERIF === '1' && u\.emailVerification !== true/.test(cbt));
 ok('salinan cbt.js di akun-admin sama dengan sumber', cbt === fs.readFileSync(path.join(root, 'functions/akun-admin/src/cbt.js'), 'utf8'));

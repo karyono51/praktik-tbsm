@@ -1,3 +1,6 @@
+## Fungsi akun-admin: aksi CBT tidak lagi memanggil users.get dua kali
+- `functions/akun-admin/src/main.js`: aksi CBT dilayani sebelum `users.get`; kode CBT sudah memeriksa login dan mengambil pengguna sendiri (`whoami`, dengan cache). Mengurangi panggilan `/v1/users/{id}` per aksi ujian. Perilaku tidak berubah. Uji: `tools/uji-verifikasi-email.mjs` (11).
+
 ## Email akun login wajib terverifikasi (opsional) dan skrip pengisian ulang
 - `functions/akun-admin/src/main.js`: `setpw` menandai email terverifikasi (akun baru dan lama). Variabel fungsi `WAJIB_VERIF=1` (bawaan mati) membuat `claim` dan `profil` menolak akun login yang belum terverifikasi; `functions/cbt/src/main.js` (`whoami`) sama, disalin ke `akun-admin/src/cbt.js` lewat `tools/gabung-cbt.mjs`.
 - Baru `tools/verifikasi-akun.mjs` (daftar dulu, `--terapkan` untuk menandai) dan `docs-VERIFIKASI-EMAIL.md` (urutan pasang, pemulihan, dan langkah mengisi `SEB_CONFIG_KEYS`).
