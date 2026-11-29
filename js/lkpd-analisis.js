@@ -61,7 +61,7 @@ function lkaView(){
  if(!m){LKA.id=null;return lkListView()}
  var s=lkaStats(m),TL={pg:'PG',kompleks:'PG kompleks',kategori:'PG kategori'};
  var chips='<div class="chips" role="group" aria-label="Mode data">'+[['ujian','Ujian'],['latihan','Latihan'],['semua','Semua']].map(function(c){return '<button type="button" data-act="lka-mode" data-v="'+c[0]+'" aria-pressed="'+(LKA.mode===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>';
- var h='<div class="row sb"><button type="button" class="btn small" data-act="lka-close">‹ Daftar LKPD</button>'+(s.n?'<button type="button" class="btn small primary" data-act="lka-xls">Unduh Excel</button>':'')+'</div>'+
+ var h='<div class="row sb"><span></span>'+(s.n?'<button type="button" class="btn small primary" data-act="lka-xls">Unduh Excel</button>':'')+'</div>'+
   '<h2>Analisis: '+lkEsc(m.title)+'</h2><p class="note">Pengiriman terbaru tiap siswa. KKM '+s.kk+'.</p>'+chips;
  if(!s.n)return h+'<div class="card"><p class="muted">Belum ada pengumpulan pada mode ini.</p></div>'+lkaBelum(s);
  h+='<div class="stats"><div class="card"><span class="label">Siswa</span><b class="mono">'+s.n+'</b></div><div class="card"><span class="label">Rata-rata</span><b class="mono">'+s.avg+'</b></div><div class="card"><span class="label">Kompeten</span><b class="mono">'+s.kom+'%</b></div></div>'+

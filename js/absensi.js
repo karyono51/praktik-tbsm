@@ -337,7 +337,7 @@ function abViewRekap(){
  var rows=D.rec.map(function(o,i){
   return '<div class="card abr"><div class="row sb"><div class="grow"><b>'+(i+1)+'. '+esc(o.u.nama)+'</b><div class="note">'+esc(o.u.username||'')+'</div></div><span class="pill '+(o.tot&&o.pct>=75?'ok':o.tot?'warn':'plain')+'">'+(o.tot?o.pct+'%':'-')+'</span></div><div class="row"><span class="pill ok">H '+o.c.H+'</span><span class="pill warn">S '+o.c.S+'</span><span class="pill plain">I '+o.c.I+'</span><span class="pill bad">A '+o.c.A+'</span><span class="note">dari '+o.tot+' sesi</span></div></div>';
  }).join('');
- return '<div class="row sb"><h2>Rekap absensi</h2><button type="button" class="btn small" data-act="abback">Kembali</button></div>'+
+ return '<div class="row sb"><h2>Rekap absensi</h2></div>'+
   '<div class="card"><div class="abs-two"><label class="f">Rombel<select data-ab="rrombel">'+kls+'</select></label><label class="f">Bulan<input type="month" data-ab="rbulan" value="'+esc(AB.rk.bulan)+'"></label></div>'+
   '<div class="chips" role="group"><button type="button" data-act="abrj" data-v="h" aria-pressed="'+(AB.rk.j==='h')+'">Kehadiran</button><button type="button" data-act="abrj" data-v="p" aria-pressed="'+(AB.rk.j==='p')+'">Praktik</button></div>'+
   '<div class="row"><span class="pill plain">'+D.sess.length+' sesi</span><span class="pill plain">'+D.L.length+' siswa</span><button type="button" class="btn small primary" data-act="abxls"'+(D.sess.length?'':' disabled')+'>Ekspor Excel</button></div></div>'+

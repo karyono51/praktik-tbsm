@@ -179,7 +179,7 @@
   if(mode==='check'&&!r.chk[id])h+='<button type="button" class="btn" data-bs="cek"'+(bsAnswered(q,r.ans[id])&&!r.checking?'':' disabled')+'>'+(r.checking?'Memeriksa…':'Periksa jawaban')+'</button>';
   h+='</div>';
   var last=r.cur===n-1;
-  h+='<div class="bsbar ex-foot"><button type="button" class="btn ex-prev" data-bs="prev"'+(r.cur?'':' disabled')+'>'+IC_L+'Kembali</button>'+
+  h+='<div class="bsbar ex-foot"><button type="button" class="btn ex-prev" data-bs="prev"'+(r.cur?'':' disabled')+'>'+IC_L+'Sebelumnya</button>'+
    '<button type="button" class="btn ex-list" data-bs="daftar" aria-haspopup="dialog">'+IC_G+'<b>'+na+'/'+n+'</b></button>'+
    (last?'<button type="button" class="btn primary ex-next" data-bs="selesai">Selesai</button>':'<button type="button" class="btn primary ex-next" data-bs="next">Lanjut'+IC_R+'</button>')+'</div>';
   if(CBT.nav)h+=sheetHtml(r,exam);
@@ -412,7 +412,7 @@
    CBT.kcBusy[h0.id]=1;
    cbtFn({action:'ulasan',hasilId:h0.id}).then(function(rs){cbtKc(rs.kc);if(rs.nu)h0.nu=rs.nu},function(e){CBT.kcErr[h0.id]=pesan(e)}).then(function(){CBT.kcBusy[h0.id]=0;if(bsOn())render()});
   }
-  return '<div class="row"><button type="button" class="btn small" data-bs="home">Kembali</button><h2>Hasil</h2></div><div class="card center"><div class="bs-score mono">'+h0.score+'</div><p class="note">'+h0.benar+' benar dari '+h0.total+' soal</p></div><p class="muted center">Memuat pembahasan…</p>';
+  return '<div class="row"><h2>Hasil</h2></div><div class="card center"><div class="bs-score mono">'+h0.score+'</div><p class="note">'+h0.benar+' benar dari '+h0.total+' soal</p></div><p class="muted center">Memuat pembahasan…</p>';
  };
 
  /* ---------- Aksi ---------- */

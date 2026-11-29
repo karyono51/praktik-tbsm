@@ -110,7 +110,7 @@ function obsDetailView(){
    return '<div class="card" style="gap:4px"><div class="row sb"><span>'+it.no+'. '+esc(it.t)+'</span><span class="pill plain mono">'+(v||'-')+'</span></div>'+(p.cat[it.id]?'<div class="note">'+esc(p.cat[it.id])+'</div>':'')+'</div>'}).join('');
  }).join('');
  var tx=function(j,t){return t?'<div class="card"><b>'+j+'</b><p>'+esc(t).replace(/\n/g,'<br>')+'</p></div>':''};
- return '<div class="row sb"><h2>Detail observasi</h2><button type="button" class="btn small" data-act="ob-back">Kembali</button></div>'+
+ return '<div class="row sb"><h2>Detail observasi</h2></div>'+
   '<div class="card"><h3>'+esc(r.guru)+'</h3><div class="meta"><span>'+esc(r.mapel)+'</span><span>Kelas '+esc(r.kelas)+'</span><span>'+esc(obsTgl(r.tanggal))+'</span></div>'+
   '<div class="note">'+esc(p.jenis||'')+(p.jam?' · Jam ke-'+esc(p.jam):'')+(p.materi?' · '+esc(p.materi):'')+'</div><div class="note">'+D.pengamat+': '+esc(r.pengamat||'-')+'</div>'+
   '<div class="row sb"><span class="pill '+obsKatCls(r.kategori)+'">'+esc(r.kategori)+'</span><b class="mono">Nilai '+(+r.skor||0)+' · skor '+h.tot+'/'+h.max+'</b></div></div>'+rows+

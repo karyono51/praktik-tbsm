@@ -67,7 +67,7 @@
   var o=sesiList().filter(function(x){return x.id===UR.sesi})[0];
   if(!o){UR.sesi='';return viewSesi()}
   var m=qmap();
-  return '<div class="row"><button type="button" class="btn small" data-ur="home">Kembali</button><b>'+esc(o.judul)+'</b></div>'+
+  return '<div class="row"><b>'+esc(o.judul)+'</b></div>'+
    Object.keys(o.soal).map(function(id){
     var s=o.soal[id],q=m[id],sisa=s.n-s.d;
     return '<div class="card"><div class="row sb"><span class="pill plain">'+esc((q&&q.mapel)||'')+'</span><span class="pill '+(sisa?'warn':'ok')+'">'+(sisa?sisa+' menunggu':'Selesai')+'</span></div>'+
@@ -83,7 +83,7 @@
   var h=L[UR.idx],g=h.nu&&h.nu[UR.qid],rub=Array.isArray(q.rub)?q.rub:[],maks=q.maks||0;
   var nama=UR.anon?('Siswa '+(UR.idx+1)):esc(h.siswa||'(siswa)')+(h.kelas?' · '+esc(h.kelas):'');
   var done=L.filter(function(x){return dinilai(x,UR.qid)}).length;
-  var out='<div class="row"><button type="button" class="btn small" data-ur="back">Kembali</button><span class="note">'+done+' dari '+L.length+' dinilai</span></div>';
+  var out='<div class="row"><span class="note">'+done+' dari '+L.length+' dinilai</span></div>';
   out+='<div class="card"><div class="row sb"><b>Soal</b><span class="pill plain">Maks '+maks+'</span></div><p class="bs-q">'+bsText(q.q)+'</p>'+(window.sgQHtml?sgQHtml(q):'')+
    (q.kj?'<details class="bs-urk"><summary>Kunci jawaban / pedoman</summary><p>'+bsText(q.kj)+'</p></details>':'')+'</div>';
   out+='<div class="card"><div class="row sb"><b>'+nama+'</b><span class="pill '+(g?'ok':'warn')+'">'+(g?'Skor '+g.skor:'Belum dinilai')+'</span></div>'+

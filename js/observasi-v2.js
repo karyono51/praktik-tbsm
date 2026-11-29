@@ -182,9 +182,9 @@ obsSaveSiswa=function(){
 /* ---------- Detail dan cetak ---------- */
 function ob2Detail(r){
  var p=obsPay(r),m=ob2Mod(p.mod);
- if(!m)return '<div class="row sb"><h2>Detail observasi</h2><button type="button" class="btn small" data-act="ob-back">Kembali</button></div><div class="card"><p class="muted">LKPD v2 ('+esc(p.mod||'-')+') tidak ditemukan di aplikasi ini.</p></div>';
+ if(!m)return '<div class="row sb"><h2>Detail observasi</h2></div><div class="card"><p class="muted">LKPD v2 ('+esc(p.mod||'-')+') tidak ditemukan di aplikasi ini.</p></div>';
  var O=m.v2.obs,h=ob2Hitung(p.nilai,O),tx=function(j,t){return t?'<div class="card"><b>'+j+'</b><p>'+esc(t).replace(/\n/g,'<br>')+'</p></div>':''};
- return '<div class="row sb"><h2>Detail observasi v2</h2><button type="button" class="btn small" data-act="ob-back">Kembali</button></div>'+
+ return '<div class="row sb"><h2>Detail observasi v2</h2></div>'+
   '<div class="card"><h3>'+esc(r.guru)+'</h3><div class="meta"><span>'+esc(r.mapel)+'</span><span>Kelas '+esc(r.kelas)+'</span><span>'+esc(obsTgl(r.tanggal))+'</span></div>'+
   '<div class="note">'+esc(p.jenis||'')+(p.jam?' · Jam ke-'+esc(p.jam):'')+(p.materi?' · '+esc(p.materi):'')+' · LKPD '+esc(m.id)+'</div><div class="note">Guru pengamat: '+esc(r.pengamat||'-')+'</div>'+
   '<div class="row sb"><span class="pill '+obsKatCls(r.kategori)+'">'+esc(r.kategori)+'</span><b class="mono">Nilai '+(+r.skor||0)+'</b></div>'+

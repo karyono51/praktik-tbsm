@@ -198,7 +198,7 @@ function obuDetailView(){
  var rows=LB.grup.map(function(g){return '<h3 class="obs-group">'+esc(g.g)+'</h3>'+g.items.map(function(it){
   var v=p.nilai[it.id],l=h.v2?((p.lvl||{})[it.id]||0):0,pill=h.v2?(l?'<span class="pill '+obuPill(OBU_LVL[l].k)+'">'+l+' · '+esc(OBU_LVL[l].k)+' · '+esc(v)+'</span>':'<span class="pill plain">-</span>'):'<span class="pill '+(v===1?'ok':v===0?'bad':'plain')+'">'+(v===1?'Kompeten':v===0?'Belum Kompeten':'-')+'</span>';
   return '<div class="card" style="gap:4px"><div class="row sb"><span>'+it.no+'. '+esc(it.t)+'</span>'+pill+'</div>'+(it.d?'<div class="note" style="font-style:italic">'+esc(it.d)+'</div>':'')+(p.cat[it.id]?'<div class="note">'+esc(p.cat[it.id])+'</div>':'')+'</div>'}).join('')}).join('');
- return '<div class="row sb"><h2>Detail observasi UKK</h2><button type="button" class="btn small" data-act="obu-back">Kembali</button></div>'+
+ return '<div class="row sb"><h2>Detail observasi UKK</h2></div>'+
   '<div class="card"><h3>'+esc(r.guru)+'</h3><div class="meta"><span>NIS '+esc(p.nis||'-')+'</span><span>Kelas '+esc(r.kelas)+'</span><span>'+esc(obsTgl(r.tanggal))+'</span></div>'+
   '<div class="note">'+esc(m.judul)+' · Kode '+esc(m.kode)+'</div><div class="note">Penguji: '+esc(p.penguji||r.pengamat||'-')+'</div>'+
   '<div class="row sb"><span class="pill '+obuPill(kt)+'">'+esc(kt)+'</span><b class="mono">Nilai '+(+r.skor||0)+(h.v2?' · jumlah '+h.sum+' / '+h.n:' · '+h.kom+'/'+h.n+' kompeten')+'</b></div></div>'+uoPaketCard(r)+rows+
@@ -349,7 +349,7 @@ function obuRekapView(){
    '<div class="meta"><span>Kelas '+esc(o.kelas)+'</span><span>NIS '+esc(o.nis||'-')+'</span></div>'+rows+
    '<div class="row sb"><span class="note">Rata-rata ('+o.n+' dari '+OBU.lembar.length+' lembar)</span><b class="mono">'+(o.n?o.avg:'-')+'</b></div></article>';
  }).join('');
- return '<div class="row sb"><div><h2>Rekap nilai Observasi UKK</h2><p class="note">Nilai terbaru tiap lembar per siswa. Rata-rata dihitung dari lembar yang sudah dinilai.</p></div><button type="button" class="btn small" data-act="obu-back">Kembali</button></div>'+
+ return '<div class="row sb"><div><h2>Rekap nilai Observasi UKK</h2><p class="note">Nilai terbaru tiap lembar per siswa. Rata-rata dihitung dari lembar yang sudah dinilai.</p></div></div>'+
   '<label class="f">Kelas<select id="obukel">'+kopt+'</select></label>'+
   '<div class="stats"><div class="card"><span class="label">Siswa</span><b class="mono">'+n+'</b></div><div class="card"><span class="label">Observasi</span><b class="mono">'+obs+'</b></div><div class="card"><span class="label">Rata-rata</span><b class="mono">'+(n?avg:'-')+'</b></div></div>'+
   '<div class="card"><span class="label">Rata-rata per lembar</span>'+per+'</div>'+

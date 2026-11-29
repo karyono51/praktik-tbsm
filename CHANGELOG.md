@@ -1,3 +1,10 @@
+## Tombol Kembali terpusat di bawah breadcrumb, tanpa tombol ganda
+- `js/back.js`: logika "naik satu tingkat" kini satu tabel (`BK_LANGKAH`) dengan `bkLangkah()`, `bkLabel()`, dan `bkKlik()`; tombol back HP dan tombol baru memakai tabel yang sama, jadi konfirmasi dan nonaktif-saat-ujian selalu sama. Tingkat baru yang kini dikenali: rekap absensi, form alumni, detail kompetensi, hub LKPD guru, kelola unit UKK, pratinjau unit, Observasi UKK, nilai akhir UKK, sesi dan soal uraian, PKL (sebelumnya sebagian jatuh ke Beranda).
+- `js/breadcrumb.js` + `css/app.css`: tombol `‹ <tujuan>` tepat di bawah breadcrumb (halaman dalam tanpa breadcrumb dapat tombol yang sama di paling atas). Tidak tampil di Beranda, layar formulir/editor, layar penilaian/hasil, dan saat ujian. Nama tujuan mengikuti tingkat yang aktif.
+- Dihapus karena ganda: tombol Kembali/‹ Daftar di LKPD (daftar, hub guru, analisis, detail pengumpulan), kelola dan pratinjau UKK, detail dan rekap observasi (guru, v2, UKK), rekap absensi, form alumni, detail kompetensi, nilai akhir UKK, sesi dan soal uraian, serta Riwayat, Atur latihan, dan Hasil di Bank soal dan CBT. Tombol `Kembali` pada soal berurutan menjadi `Sebelumnya`. Dipertahankan: layar gagal kirim CBT, layar penilaian/hasil, Batal di formulir, tombol reset.
+- Perbaikan: `js/lkpd-v2-struktur.js` mendeklarasikan ulang `var LKS={...}` sehingga menimpa status hub LKPD guru dari `js/lkpd-staff.js` (`LKS.tab`, `LKS.f`, `LKS.tata` hilang saat dimuat). Kini objek yang ada diperluas dengan `Object.assign`.
+- Uji: `tools/uji-back.mjs` (61). Rincian dan cara menambah halaman dalam baru: `docs-KEMBALI.md`.
+
 ## Fungsi akun-admin: aksi CBT tidak lagi memanggil users.get dua kali
 - `functions/akun-admin/src/main.js`: aksi CBT dilayani sebelum `users.get`; kode CBT sudah memeriksa login dan mengambil pengguna sendiri (`whoami`, dengan cache). Mengurangi panggilan `/v1/users/{id}` per aksi ujian. Perilaku tidak berubah. Uji: `tools/uji-verifikasi-email.mjs` (11).
 

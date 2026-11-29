@@ -212,8 +212,7 @@ function ukkHub(){
  var j=ukkJobBy(UKS.id);if(!j||j.kelas!==S.kelas){UKS.id=null;UKS.set=null;return ''}
  var pub=ukkTampil(j),id=esc(j.id),wajib=j.items.filter(function(i){return i.k}).length,body;
  if(UKS.tab==='atur')body=ukkAtur(j);else{UKS.set=null;body=ukkHasil(j)}
- return '<div class="row"><button type="button" class="btn small" data-act="ukm-list">‹ Daftar UKK '+esc(KELAS[S.kelas].judul)+'</button></div>'+
-  '<section class="card lks-card"><div class="row sb"><h2 class="grow">'+esc(j.judul)+'</h2><span class="pill '+(pub?'ok':'warn')+'">'+(pub?'Tampil':'Tersembunyi')+'</span></div>'+
+ return '<section class="card lks-card"><div class="row sb"><h2 class="grow">'+esc(j.judul)+'</h2><span class="pill '+(pub?'ok':'warn')+'">'+(pub?'Tampil':'Tersembunyi')+'</span></div>'+
   '<div class="meta"><span>'+esc(j.unit)+'</span><span class="mono">'+j.menit+' menit</span><span>'+j.items.length+' butir, '+wajib+' wajib</span></div>'+
   (j.skkni?'<div><span class="pill plain mono">SKKNI '+esc(j.skkni)+'</span></div>':'')+
   '<div class="lks-acts"><button type="button" class="btn small" data-act="ukm-prev" data-v="'+id+'">Pratinjau</button><button type="button" class="btn small" data-act="ukm-edit" data-v="'+id+'">Edit isi</button><button type="button" class="btn small" data-act="ukm-dup" data-v="'+id+'">Duplikat</button><button type="button" class="btn small" data-act="uki-exp" data-v="'+id+'">Ekspor isi unit</button>'+
@@ -232,8 +231,7 @@ function ukkPreview(){
   return '<tr class="ukk-row" data-v=""><td data-label="Komponen">'+i.no+'. '+esc(i.t)+(i.k?' <span class="pill warn">Wajib</span>':'')+(i.f?' <span class="pill warn">Foto</span>':'')+'</td>'+
    '<td data-label="Hasil aktual"><input disabled placeholder="Nilai ukur / hasil"></td><td data-label="Standar manual">'+esc(i.std)+'</td>'+
    '<td data-label="Status"><select disabled><option>Belum diperiksa</option></select></td><td data-label="Catatan"><input disabled></td></tr>'}).join('');
- return '<div class="row"><button type="button" class="btn small" data-act="ukm-prev-close">‹ Kembali ke Kelola unit</button></div>'+
-  '<div class="card uks-pv"><b>Pratinjau tampilan siswa</b> · pengisian dinonaktifkan, tidak ada yang tersimpan. '+(msg?'Saat ini siswa melihat: <b>'+esc(msg)+'</b>':'Unit ini terbuka untuk siswa'+(c.maxTry?' (kesempatan '+c.maxTry+' kali)':'')+(c.tutup?', ditutup '+esc(ukkFmt(c.tutup)):'')+'.')+'</div>'+
+ return '<div class="card uks-pv"><b>Pratinjau tampilan siswa</b> · pengisian dinonaktifkan, tidak ada yang tersimpan. '+(msg?'Saat ini siswa melihat: <b>'+esc(msg)+'</b>':'Unit ini terbuka untuk siswa'+(c.maxTry?' (kesempatan '+c.maxTry+' kali)':'')+(c.tutup?', ditutup '+esc(ukkFmt(c.tutup)):'')+'.')+'</div>'+
   '<section class="card"><h2>Identitas praktik</h2><p class="note">Uji Kompetensi Keahlian · Tahun Pelajaran '+esc(f.tahun)+' · Kode '+esc(f.kode)+'</p><div class="formgrid">'+
   ro('Sekolah',schSatuan(j,f))+ro('Konsentrasi keahlian',f.konsentrasi)+ro('Kelas',j.kelas)+ro('Tipe kendaraan',j.unit)+ro('Alokasi waktu',j.menit+' menit')+ro('Bentuk',f.bentuk)+'</div></section>'+
   '<section class="card"><h2>Hasil pemeriksaan</h2><p class="note">'+esc(j.judul)+'</p><div class="tablewrap"><table class="ukk"><thead><tr><th>Komponen</th><th>Hasil aktual</th><th>Standar manual</th><th>Status</th><th>Catatan</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';

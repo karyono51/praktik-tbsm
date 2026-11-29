@@ -15,12 +15,12 @@
    Jumlah dan urutan langkah, butir K3, dan komponen pemeriksaan tetap dikunci (terhubung ke indeks data siswa).
    Salinan kerja ada di d.S.v2s dan ditulis ke m.v2 (dan m.fotoWajib, m.duration) saat menyimpan. Tanpa perubahan, hasil simpan identik dengan aslinya.
    Bergantung pada: lkpd-editor.js (lke*), lkpd-v2-editor.js (lkv*). */
-var LKS={
+var LKS=Object.assign(window.LKS||{},{
  BASE:LKE.TABS.slice(),
  TABS:[['info','Info'],['tujuan','Tujuan & teori'],['rencana','Rencana pertemuan'],['gerbang','Prasyarat masuk'],['bahan','Alat & K3'],['langkah','Langkah'],['tabel','Tabel data'],['cek','Pemeriksaan'],['kirim','Syarat kirim'],['soal','Soal evaluasi'],['nilai','Penilaian']],
  GRP:{tujuan:'Materi',langkah:'Lembar Kerja',soal:'Evaluasi'},
  NEW:{rencana:1,gerbang:1,tabel:1,kirim:1}
-};
+});
 (function(){var st=document.createElement('style');st.textContent=
 '.lks-grp{flex:none;align-self:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:0 2px 0 8px}'+
 '.lks-sub{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.lks-sub h4{margin:0;font-size:14px}'+

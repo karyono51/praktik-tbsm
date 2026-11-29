@@ -75,7 +75,7 @@ function lksKumpul(m){
 function lksAnalisis(m){
  LKA.id=m.id;
  var h=lkaView();
- return h.replace('<button type="button" class="btn small" data-act="lka-close">‹ Daftar LKPD</button>','<span></span>').replace(/<h2>Analisis: [^<]*<\/h2>/,'');
+ return h.replace(/<h2>Analisis: [^<]*<\/h2>/,'');
 }
 function lksOpenAtur(m){
  if(LKM.edit===m.id&&LKM.d)return;
@@ -90,8 +90,7 @@ function lksHub(){
   if(LKS.tab==='atur'){lksOpenAtur(m);body=lkmPanel()}
   else body=lksKumpul(m)}
  var xp=(typeof lkioOk==='function'&&lkioOk())?'<button type="button" class="btn small" data-lkio="exp-one" data-v="'+lkEsc(m.id)+'">Ekspor</button>':'';
- return '<div class="row"><button type="button" class="btn small" data-act="lks-list">‹ Daftar LKPD '+lkEsc(lkcKelasInfo(S.kelas).judul)+'</button></div>'+
-  '<section class="card lks-card"><div class="row sb"><h2 class="grow">'+lkEsc(m.title)+'</h2><span class="pill '+(pub?'ok':'warn')+'">'+(pub?'Tampil':'Tersembunyi')+'</span></div>'+
+ return '<section class="card lks-card"><div class="row sb"><h2 class="grow">'+lkEsc(m.title)+'</h2><span class="pill '+(pub?'ok':'warn')+'">'+(pub?'Tampil':'Tersembunyi')+'</span></div>'+
   '<div class="meta"><span>'+lkEsc(m.unit)+'</span><span class="mono">'+lkEsc(typeof lkmWaktuLabel==='function'?lkmWaktuLabel(m):m.duration+' menit')+'</span><span>'+(c.mode==='latihan'?'Latihan':'Ujian')+'</span></div>'+
   '<div class="lks-acts"><button type="button" class="btn small" data-act="lks-preview" data-v="'+lkEsc(m.id)+'">Pratinjau</button><button type="button" class="btn small" data-act="lks-edit" data-v="'+lkEsc(m.id)+'">Edit isi</button>'+xp+
   '<button type="button" class="btn small" data-act="lk-toggle" data-v="'+lkEsc(m.id)+'">'+(pub?'Sembunyikan':'Tampilkan')+'</button></div></section>'+

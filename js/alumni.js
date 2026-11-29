@@ -246,7 +246,7 @@ function viewAlumniForm(){
   h+=AL_Q[ALM.step-1].map(function(q){return alField(q,t)}).join('');
  }
  h+='</fieldset>';
- h+='<div class="row" style="gap:8px;flex-wrap:wrap;margin:12px 0"><button type="button" class="btn" data-act="al-batal">Kembali</button>'+
+ h+='<div class="row" style="gap:8px;flex-wrap:wrap;margin:12px 0">'+
   (ALM.step>0?'<button type="button" class="btn" data-act="al-step" data-v="'+(ALM.step-1)+'">Sebelumnya</button>':'')+
   (ALM.step<3?'<button type="button" class="btn" data-act="al-step" data-v="'+(ALM.step+1)+'">Berikutnya</button>':'')+
   (w?'<button type="button" class="btn primary" data-act="al-simpan">Simpan</button>':'')+

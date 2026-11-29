@@ -45,7 +45,7 @@ function viewNilaiAkhirUkk(){
    '<div class="row sb"><span class="note">Rata-rata unit</span><b class="mono">'+(s.avgU!=null?s.avgU:'-')+'</b></div>'+
    '<div class="row sb"><span class="note">Rata-rata observasi</span><b class="mono">'+(s.avgO!=null?s.avgO:'-')+'</b></div>'+
    '<div class="row sb"><span class="note"><b>Nilai akhir</b> ('+(s.lengkap?s.pas.length+' unit lengkap':'sementara')+')</span><b class="mono">'+(s.akhir!=null?s.akhir:'-')+'</b></div></article>'}).join('');
- return '<div class="row sb"><div><h2>Rekap Nilai Akhir UKK</h2><p class="note">Nilai unit dan observasi terbaru tiap siswa. Nilai remedial otomatis menggantikan nilai lama.</p></div><button type="button" class="btn small" data-act="menu" data-v="katalog">Kembali</button></div>'+
+ return '<div class="row sb"><div><h2>Rekap Nilai Akhir UKK</h2><p class="note">Nilai unit dan observasi terbaru tiap siswa. Nilai remedial otomatis menggantikan nilai lama.</p></div></div>'+
   '<label class="f">Kelas<select id="uakel">'+kopt+'</select></label>'+
   '<div class="card"><span class="label">Bobot nilai pasangan</span><div class="row sb"><label class="f grow">Unit UKK (%)<input type="number" id="uabobot" min="0" max="100" step="1" value="'+wU+'"'+(adm?'':' disabled')+'></label><div><span class="label">Observasi (%)</span><b class="mono" id="uawo">'+wO+'</b></div></div>'+
   '<p class="note">'+(adm?'Observasi otomatis = 100 dikurangi bobot unit.':'Bobot hanya dapat diubah admin.')+'</p></div>'+

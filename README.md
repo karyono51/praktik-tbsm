@@ -166,5 +166,8 @@ Dijalankan dari folder proyek dengan Node.js (tanpa pustaka tambahan).
 - `docs-TEBAK-TOKEN.md`: Pembatas tebakan token berlapis
 - `docs-CETAK-RIWAYAT.md`: Cetak riwayat latihan siswa
 
+### Navigasi
+- `docs-KEMBALI.md`: Tombol Kembali terpusat di bawah breadcrumb, tabel tingkat `BK_LANGKAH`, dan cara menambah halaman dalam baru
+
 ## Riwayat pembaruan
 Rincian per versi (v40 sampai v95 dan seterusnya) ada di [`CHANGELOG.md`](CHANGELOG.md).
