@@ -89,7 +89,15 @@ var Cloud={on:CLOUD_ON,busy:false,
   var cl=this;['createDocument','updateDocument'].forEach(function(m){var f0=db[m];if(typeof f0==='function')db[m]=function(){var a=arguments;return f0.apply(db,a).then(function(r){cl.lcBersih();return r})}});
   if(typeof dd==='function')db.deleteDocument=function(dbId,col){var a=arguments;cl.lcBersih();return dd.apply(db,a).then(function(r){if(/^(akun|hasil|lkpd|lkpd_modules|observasi)$/.test(col)){try{localStorage.setItem('tbsm-hapus-ts',String(Date.now()))}catch(e){}}return r})}},
  me:async function(){try{return await this.acc.get()}catch(e){if(e&&e.code===401)return null;if(navigator.onLine===false||!(e&&e.code))return 'offline';return null}},
- login:async function(e,p){await this.acc.createEmailPasswordSession(e,p)},
+ /* Bila sesi lama masih aktif (mis. pemuatan data gagal setelah sesi terbentuk, sehingga layar kembali ke login), Appwrite menolak sesi baru.
+    Sesi lama dihapus lalu login diulang sekali dengan kredensial yang baru diketik. */
+ login:async function(e,p){
+  try{await this.acc.createEmailPasswordSession(e,p)}
+  catch(x){
+   if(x&&/session is active|session.*prohibited|user_session_already_exists/i.test(String(x.message||'')+' '+String(x.type||''))){
+    try{await this.acc.deleteSession('current')}catch(y){}
+    await this.acc.createEmailPasswordSession(e,p)
+   }else throw x}},
  register:async function(n,e,p){await this.acc.create(Appwrite.ID.unique(),e,p,n);await this.login(e,p)},
  google:function(){this.acc.createOAuth2Session('google',location.href,location.href)},
  logout:async function(){try{await this.acc.deleteSession('current')}catch(e){}},

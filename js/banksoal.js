@@ -115,7 +115,8 @@ async function bsDel(k,id){
    sejak pembacaan terakhir ($updatedAt) yang diambil dan digabung ke salinan di perangkat. Pemuatan penuh diulang tiap 6 jam
    (mendeteksi dokumen yang dihapus) dan bila ada galat. */
 var BS_FULL_MS_STAF=6*3600*1000,BS_FULL_MS_SISWA=24*3600*1000;
-function bsFullMs(){return (typeof isStaff==='function'&&isStaff())?BS_FULL_MS_STAF:BS_FULL_MS_SISWA}
+/* koleksi sesi kecil: dibaca penuh tiap 30 menit agar sesi yang dihapus atau diubah guru cepat tercermin di HP siswa */
+function bsFullMs(k){if(k==='sesi')return 30*60*1000;return (typeof isStaff==='function'&&isStaff())?BS_FULL_MS_STAF:BS_FULL_MS_SISWA}
 function bsIncSkew(){try{return window.Jam&&Jam.now?Jam.now():Date.now()}catch(e){return Date.now()}}
 function bsIncMax(docs,dasar){var m=dasar||'';(docs||[]).forEach(function(d){if(d.$updatedAt&&d.$updatedAt>m)m=d.$updatedAt});return m}
 function bsIncMundur(iso){var t=Date.parse(iso);return isNaN(t)?iso:new Date(t-10000).toISOString()}
@@ -123,7 +124,7 @@ async function bsBacaInc(k,extra){
  var col=BSC[k],key='tbsm.inc.'+k+'.'+S.user.id,st=null,Q=Appwrite.Query;
  try{st=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
  var punya=(BS.D[k]||[]).some(function(x){return x.r&&!x.d});
- if(st&&st.since&&punya&&Date.now()-st.full<bsFullMs()){
+ if(st&&st.since&&punya&&Date.now()-st.full<bsFullMs(k)){
   try{
    var d=await Cloud.list(col,[Q.greaterThan('$updatedAt',bsIncMundur(st.since))].concat(extra||[]));
    try{localStorage.setItem(key,JSON.stringify({since:bsIncMax(d,st.since),full:st.full}))}catch(e){}
@@ -141,6 +142,8 @@ function bsLatPisah(full){
  var mv=BS.D.sesi.filter(bsEsLat);BS.D.sesi=BS.D.sesi.filter(function(x){return !bsEsLat(x)});
  if(full){var kp=(BS.D.lat||[]).filter(function(x){return !x.r||x.d});BS.D.lat=mv;kp.forEach(function(x){var j=BS.D.lat.findIndex(function(y){return y.id===x.id});if(j<0)BS.D.lat.push(x);else BS.D.lat[j]=x})}
  else{BS.D.lat=BS.D.lat||[];mv.forEach(function(o){var j=BS.D.lat.findIndex(function(y){return y.id===o.id});if(j<0)BS.D.lat.push(o);else if(BS.D.lat[j].r&&!BS.D.lat[j].d)BS.D.lat[j]=o})}
+ /* sesi yang diubah guru dari latihan menjadi ujian (id sama) kini ada di BS.D.sesi: salinan lamanya di daftar latihan dibuang, supaya status tidak tetap "latihan" */
+ BS.D.lat=(BS.D.lat||[]).filter(function(x){return !(x.r&&!x.d&&BS.D.sesi.some(function(y){return y.id===x.id}))});
 }
 /* akses latihan yang sedang dibuka untuk kelas ini */
 function bsLatAkses(kelas){return (BS.D.lat||[]).filter(function(s){return !s.hapus&&schAkunOk(s)&&bsKlsCocok(s,kelas)&&bsSesiStatus(s).k==='on'})}

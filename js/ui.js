@@ -147,7 +147,9 @@ document.addEventListener('submit',async function(e){
  }catch(err){A.err=err&&err.message?err.message:String(err);
   if(/invalid credentials/i.test(A.err))A.err='Email atau kata sandi salah, atau akun login belum dibuat. Jika belum pernah mendaftar, ketuk Daftar dan pakai email yang sama dengan yang dicatat guru.';
   else if(/user.*already exists|same id, email, or phone/i.test(A.err))A.err='Email ini sudah terdaftar. Ketuk Masuk, bukan Daftar.';
-  else if(/password must be/i.test(A.err))A.err='Kata sandi minimal 8 karakter.'}
+  else if(/password must be/i.test(A.err))A.err='Kata sandi minimal 8 karakter.'
+  else if(/failed to fetch|networkerror|load failed|network request failed/i.test(A.err))A.err='Tidak terhubung ke server. Periksa internet, tunggu sebentar, lalu coba lagi. Bila banyak yang masuk bersamaan, coba bergantian.'
+  else if(/rate limit/i.test(A.err)||(err&&err.code===429))A.err='Terlalu banyak percobaan masuk dari jaringan ini. Tunggu sekitar satu menit, lalu coba lagi.'}
  render();
 });
 async function doLogout(){

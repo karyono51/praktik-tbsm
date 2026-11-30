@@ -57,3 +57,10 @@ Pantau angka sebenarnya di Console > Databases > Usage, dan kartu Penggunaan dat
 ## Putaran 30 Nov 2026 (temuan dari kartu Penggunaan database perangkat ini)
 - `Cloud.list` di `js/core.js` kini benar-benar memakai cache 8 detik dan berbagi Promise untuk permintaan identik (sebelumnya hanya tertulis di dokumen ini, kodenya belum ada di paket). Cache dibersihkan saat `createDocument`, `updateDocument`, `deleteDocument`, `Cloud.flush()` dan `Cloud.remove()`.
 - `js/hapus-nilai.js`: setelah Hapus nilai tidak lagi memaksa pembacaan penuh (`TBSM_PENUH`). Salinan lokal sudah dibersihkan, jadi cukup Segarkan bertahap. Sebelumnya setiap penghapusan ikut membaca ulang seluruh koleksi akun, hasil, LKPD, modul, dan observasi.
+
+## Putaran 30 Nov 2026 malam (latihan menjadi ujian di HP siswa, pesan login)
+- `js/banksoal.js`: sesi yang diubah guru dari latihan menjadi ujian (id sama) tidak lagi meninggalkan salinan lama di daftar latihan pada pembacaan bertahap, sehingga status di HP siswa ikut berubah tanpa menunggu pembacaan penuh.
+- Koleksi `soal_sesi` dibaca penuh tiap 30 menit (sebelumnya 24 jam untuk siswa), supaya sesi yang dihapus guru cepat hilang di HP siswa. Koleksi ini kecil, jadi tambahan bacanya sedikit.
+- `js/ui.js`: galat batas laju (429 / rate limit) saat login kini menampilkan pesan berbahasa Indonesia.
+- `Cloud.login` (js/core.js): bila Appwrite menolak karena sesi lama masih aktif, sesi lama dihapus dan login diulang sekali. Kasusnya: sesi sudah terbentuk tetapi pemuatan data gagal ("Failed to fetch"), layar kembali ke login, lalu siswa mencoba masuk lagi dan ditolak.
+- `js/ui.js`: galat "Failed to fetch" kini tampil sebagai pesan Indonesia tentang koneksi.
