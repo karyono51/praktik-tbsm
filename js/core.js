@@ -128,7 +128,10 @@ var Cloud={on:CLOUD_ON,busy:false,
   var sc=staf?'staf':'siswa',b=paksa?null:incBase(p,sc,mem),sn=b&&b.s,qs=staf?[]:[Appwrite.Query.equal('sid',[p.id])],P={};
   P.hasil=incMuat(this,'hasil',qs,fromDoc,b,sn&&sn.results,'hasil');
   P.lkpd=incMuat(this,'lkpd',qs,fromDoc,b,sn&&sn.lkpd,'lkpd');
-  P.mods=incMuatAman(this,'lkpd_modules',[],lkModDoc,b,sn&&sn.lkpdModules,'mods');
+  /* Siswa hanya melihat LKPD terbit dan aktif (lihat lkpd-kelas.js), jadi cukup itu yang dibaca: draf tidak ikut dihitung sebagai database reads.
+     Memakai indeks idx_lkpd_modules_status (status, active). Bila indeks belum ada atau permintaan gagal, jatuh ke pembacaan semua modul seperti semula. */
+  var modsAman=incMuatAman.bind(null,this,'lkpd_modules',[],lkModDoc,b,sn&&sn.lkpdModules,'mods');
+  P.mods=staf?modsAman():incMuat(this,'lkpd_modules',[Appwrite.Query.equal('status',['published']),Appwrite.Query.equal('active',[true])],lkModDoc,b,sn&&sn.lkpdModules,'mods').catch(function(e){console.warn('Saringan modul terbit gagal, memuat semua modul:',e);return modsAman()});
   if(staf){P.akun=incMuat(this,'akun',[],fromDoc,b,sn&&sn.users,'akun');P.obs=incMuatAman(this,'observasi',[],fromDoc,b,sn&&sn.observasi,'obs')}
   var ks=Object.keys(P),vs=await Promise.all(ks.map(function(k){return P[k]})),R={},c={},n=0,nPenuh=0;
   ks.forEach(function(k,i){R[k]=vs[i];n+=vs[i].n;if(!vs[i].inc)nPenuh++;if(vs[i].st)c[k]=vs[i].st});

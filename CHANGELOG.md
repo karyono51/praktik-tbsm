@@ -1,3 +1,7 @@
+## Hemat database reads: siswa hanya membaca LKPD terbit dan aktif
+- `core.js` (`muatData`): untuk siswa, `lkpd_modules` dibaca dengan saringan `status=published` dan `active=true` (memakai indeks `idx_lkpd_modules_status`), jadi draf dan LKPD nonaktif tidak lagi dihitung sebagai reads. Guru/admin tetap membaca semuanya. Bila saringan gagal (indeks hilang), otomatis kembali membaca semua modul seperti semula.
+- Uji: `uji-baca-bertahap` bertambah (draf tidak terbaca siswa; cadangan saat saringan gagal).
+
 ## Lapisan UI/UX: header ringkas, satu baris Kembali, target sentuh, beranda, layar lebar
 - Baru `css/ux.css` dan `js/ux.js` (dimuat terakhir, sebelum `rute.js`); layar ujian tidak disentuh. Rincian dan angka audit: `docs-UX.md`.
 - Header sub-halaman 154 menjadi 85 px; Kembali dan breadcrumb satu baris; baris konteks tersusun dua baris (sekolah dulu, lalu tahun ajaran).

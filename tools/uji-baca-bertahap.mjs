@@ -48,7 +48,7 @@ const buat = () => {
   for (let i = 0; i < 40; i++) server.akun.push(doc('u' + i, T0 + i * 60000, { nama: 'U' + i, peran: i < 3 ? 'guru' : 'siswa', email: 'u' + i + '@x.id' }));
   for (let i = 0; i < 300; i++) server.hasil.push(doc('h' + i, T0 + i * 60000, { sid: 'u' + (3 + i % 37), score: 80 }));
   for (let i = 0; i < 200; i++) server.lkpd.push(doc('l' + i, T0 + i * 60000, { sid: 'u' + (3 + i % 37), score: 70 }));
-  for (let i = 0; i < 25; i++) server.lkpd_modules.push(doc('LKPD-' + i, T0 + i * 60000, { moduleId: 'LKPD-' + i, title: 'M' + i, payload: JSON.stringify({ steps: [i] }) }));
+  for (let i = 0; i < 25; i++) server.lkpd_modules.push(doc('LKPD-' + i, T0 + i * 60000, { moduleId: 'LKPD-' + i, title: 'M' + i, status: 'published', active: true, payload: JSON.stringify({ steps: [i] }) }));
   for (let i = 0; i < 30; i++) server.observasi.push(doc('o' + i, T0 + i * 60000, { guruId: 'u0' }));
 };
 const staf = { id: 'u0', peran: 'guru' }, siswa = { id: 'u5', peran: 'siswa' };
@@ -143,10 +143,15 @@ r = await masuk(staf, true);
 ok('setelah salinan baru disimpan, pembacaan bertahap lagi', baca <= 5 + 1, baca);
 
 console.log('Siswa: nilai dan LKPD miliknya, modul bertahap');
-buat(); NOW += 1000; r = await masuk(siswa, false); simpanSnap();
+buat();
+/* 10 modul draf + 1 nonaktif: siswa tidak boleh membacanya (saringan status+active di server) */
+for (let i = 0; i < 10; i++) server.lkpd_modules.push(doc('DRAF-' + i, T0 + i * 1000, { moduleId: 'DRAF-' + i, title: 'D' + i, status: 'draft', active: true, payload: '{}' }));
+server.lkpd_modules.push(doc('OFF-1', T0, { moduleId: 'OFF-1', title: 'Off', status: 'published', active: false, payload: '{}' }));
+NOW += 1000; r = await masuk(siswa, false); simpanSnap();
 const milikHasil = server.hasil.filter((x) => x.sid === 'u5').length, milikLk = server.lkpd.filter((x) => x.sid === 'u5').length;
 ok('login pertama siswa: hanya miliknya + 25 modul', baca === milikHasil + milikLk + 25, baca + ' vs ' + (milikHasil + milikLk + 25));
 ok('siswa tidak memuat akun dan observasi', !r.users && !r.obs);
+ok('siswa tidak membaca modul draf dan nonaktif (hanya 25 terbit)', r.mods.length === 25 && !r.mods.some((x) => /^(DRAF|OFF)/.test(x.id)), r.mods.length);
 NOW += 600000;
 server.hasil.push(doc('hS', NOW - 100, { sid: 'u5', score: 88 })); server.hasil.push(doc('hLain', NOW - 100, { sid: 'u6', score: 88 }));
 r = await masuk(siswa, false);
@@ -155,6 +160,13 @@ ok('nilai siswa lain tidak ikut terbaca', !r.results.some((x) => x.id === 'hLain
 simpanSnap(); NOW += 25 * 3600000;
 r = await masuk(siswa, false);
 ok('siswa: pembacaan penuh diulang tiap 24 jam', baca >= milikHasil + milikLk + 25, baca);
+
+console.log('Siswa: cadangan bila saringan modul gagal (indeks belum ada)');
+const listAsli = Cloud.list;
+Cloud.list = async function (col, extra = []) { if (col === 'lkpd_modules' && extra.some((q) => q.m === 'eq' && q.a === 'status')) throw new Error('Index not found: status'); return listAsli.call(this, col, extra); };
+buat(); NOW += 1000; r = await masuk(siswa, false);
+ok('saringan gagal: modul tetap termuat penuh (tidak kosong)', r.mods.length === 25 + 11 || r.mods.length >= 25, r.mods.length);
+Cloud.list = listAsli;
 
 console.log('\n' + lulus + ' lulus, ' + gagal + ' gagal');
 process.exit(gagal ? 1 : 0);
