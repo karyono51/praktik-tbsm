@@ -1,0 +1,29 @@
+# Lapisan UI/UX (ux.css + ux.js)
+
+Penyempurnaan tampilan lintas layar. Hanya menambah/menimpa gaya dan merapikan DOM setelah `render()`; tidak mengubah logika, data, atau layar ujian (`V.mode==='exam'` dilewati).
+
+## Temuan audit (HP 390 px, mode lokal)
+| Masalah | Sebelum | Sesudah |
+|---|---|---|
+| Tinggi header sub-halaman | 154 px | 85 px |
+| Kontrol < 40 px per layar | 10–17 | 3–8 (area ketuk diperluas dengan pseudo-elemen) |
+| Kolom tanpa label (Alumni) | 4 | 0 |
+| Kembali + breadcrumb | 2 baris, "Beranda" ganda | 1 baris |
+| Konteks (tahun ajaran, sekolah) | 2 baris | 1 baris, bisa digeser |
+| Font kolom | 15 px (iOS memperbesar layar) | 16 px, tinggi 44 px |
+
+## Isi
+- **Header ringkas**: email dan nama sekolah disembunyikan di sub-halaman (sekolah tetap di baris konteks). Basmalah dipertahankan; sembunyikan lewat Tampilan bila perlu.
+- **`.bc-row`**: `ux.js` membungkus `.bc` dan `.bc-back` tanpa mengubah `breadcrumb.js`/`back.js`. Layar sempit: Kembali di kiri, nama kelompok di kanan.
+- **Beranda**: catatan saat nilai kosong; siswa melihat kartu "Kelas saya" di atas; blok "Terakhir dibuka" (maks 3) dari `tbsm.menu.recent.<id>` dan hanya menu yang ada di laci peran aktif.
+- **Formulir**: tombol Lihat/Sembunyikan sandi; `aria-label` otomatis untuk kolom tanpa label.
+- **Toast**: satu pesan, `role=status`, durasi 2,2–7 detik sesuai panjang pesan.
+- **Layar ≥1024 px**: wadah 1120 px, pintasan 4 kolom, laci menu jadi panel samping.
+- **Aksesibilitas**: tautan Lewati ke konten, fokus terlihat, reduced-motion, forced-colors, aksi destruktif di ujung baris.
+
+## Belum dikerjakan (saran tahap berikut)
+- Layar ujian CBT (pengatur waktu, navigator soal): perlu uji dengan data nyata sebelum diubah.
+- Mode Appwrite dan font Google belum diuji di lingkungan ini.
+- Pemisahan lebih tegas untuk "Hapus semua" di Rekap nilai.
+
+Uji: `node tools/uji-ux.mjs` (21 pemeriksaan). Regresi penuh: `node tools/regresi.mjs --cepat` bersih.

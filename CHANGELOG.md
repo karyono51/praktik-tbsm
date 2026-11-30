@@ -1,3 +1,10 @@
+## Lapisan UI/UX: header ringkas, satu baris Kembali, target sentuh, beranda, layar lebar
+- Baru `css/ux.css` dan `js/ux.js` (dimuat terakhir, sebelum `rute.js`); layar ujian tidak disentuh. Rincian dan angka audit: `docs-UX.md`.
+- Header sub-halaman 154 menjadi 85 px; Kembali dan breadcrumb satu baris; baris konteks satu baris.
+- Input 16 px / 44 px, target sentuh diperluas, teks minimal 12 px, label otomatis untuk kolom tanpa label, tombol Lihat sandi.
+- Beranda: catatan nilai kosong, Kelas saya (siswa), Terakhir dibuka. Layar 1024 px ke atas: wadah 1120 px, pintasan 4 kolom, laci menu panel samping.
+- Uji: `tools/uji-ux.mjs` (21). Regresi penuh bersih (2762 pemeriksaan).
+
 ## Tombol Kembali terpusat di bawah breadcrumb, tanpa tombol ganda
 - `js/back.js`: logika "naik satu tingkat" kini satu tabel (`BK_LANGKAH`) dengan `bkLangkah()`, `bkLabel()`, dan `bkKlik()`; tombol back HP dan tombol baru memakai tabel yang sama, jadi konfirmasi dan nonaktif-saat-ujian selalu sama. Tingkat baru yang kini dikenali: rekap absensi, form alumni, detail kompetensi, hub LKPD guru, kelola unit UKK, pratinjau unit, Observasi UKK, nilai akhir UKK, sesi dan soal uraian, PKL (sebelumnya sebagian jatuh ke Beranda).
 - `js/breadcrumb.js` + `css/app.css`: tombol `‹ <tujuan>` tepat di bawah breadcrumb (halaman dalam tanpa breadcrumb dapat tombol yang sama di paling atas). Tidak tampil di Beranda, layar formulir/editor, layar penilaian/hasil, dan saat ujian. Nama tujuan mengikuti tingkat yang aktif.

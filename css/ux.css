@@ -1,0 +1,128 @@
+/* ux.css: lapisan penyempurnaan UI/UX. Dimuat PALING AKHIR (setelah tampilan.css) dan hanya menambah/menimpa tampilan,
+   tidak mengubah logika. Pasangannya: js/ux.js. Dokumen: docs-UX.md.
+   Isi: (1) dasar sentuh dan fokus, (2) header sub-halaman ringkas, (3) satu baris Kembali + jejak halaman,
+   (4) beranda (nilai kosong, kelas saya, terakhir dibuka), (5) sandi, (6) toast, (7) layar lebar, (8) aksesibilitas. */
+
+:root{--tap:44px;--ux-ring:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+
+/* ---------- 1. Dasar sentuh dan fokus ---------- */
+button,[role=button],summary,select,label.chk,.chips button,.tile,.kcard{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* 16px mencegah iOS memperbesar layar saat kolom diketuk; tinggi 44px = target sentuh yang nyaman.
+   Kolom di dalam tabel padat dan kotak centang/radio tidak disentuh. */
+:is(input,select,textarea){font-size:16px}
+:is(input,select):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not(table *){min-height:var(--tap)}
+:is(input,select,textarea):focus-visible{outline:none;border-color:var(--accent);box-shadow:var(--ux-ring)}
+.btn:focus-visible,.pill:focus-visible,.chips button:focus-visible,.tile:focus-visible,.kcard:focus-visible,.akd-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:none}
+header.top :focus-visible{outline-color:#fff}
+/* tombol kecil: tetap ramping secara visual, tetapi area ketuk tidak kurang dari 40px */
+.btn.small{min-height:40px}
+.chips button,.tp-pil button{min-height:40px}
+.akd-tabs button{min-height:40px}
+.link{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 8px}
+.pill.role,.pill.iconbtn,.netslot .btn{position:relative}
+.pill.role::after,.pill.iconbtn::after,.netslot .btn::after{content:"";position:absolute;inset:-8px -4px}
+.pill.iconbtn::after{inset:-8px}
+header.top .logobtn{position:relative}
+header.top .logobtn::after{content:"";position:absolute;inset:-4px}
+.pill.iconbtn{min-width:34px;min-height:34px;justify-content:center}
+/* teks tidak lebih kecil dari 12px */
+.netslot .ns,.netslot .btn.small,.ptab .pb,.lk-prog,.ak-nis.kosong,.tiles.n5 .tile{font-size:12px}
+.tablewrap table{font-size:12px}
+.tiles.n5 .tile{padding-inline:2px;line-height:1.25}
+
+/* aksi merusak diletakkan terakhir dalam barisnya dan terpisah dari aksi utama */
+.row>.btn.danger:not(.solid),.btn-row>.btn.danger:not(.solid){order:99;margin-left:auto}
+
+/* ---------- 2. Header sub-halaman: satu baris, tanpa email dan nama sekolah (sekolah ada di baris konteks) ---------- */
+header.top:not(.big){flex-wrap:wrap;align-items:center;gap:4px 10px;padding-bottom:8px;border-radius:0 0 20px 20px}
+header.top:not(.big) .bsm-wrap{margin-bottom:0}
+header.top:not(.big) .bsm{font-size:clamp(15px,4.6vw,19px);line-height:1.5}
+header.top:not(.big) .hi{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0}
+header.top:not(.big) .hi .mail,header.top:not(.big) .hi .schname{display:none}
+header.top:not(.big) .hi .hello{flex:1 1 90px;min-width:0}
+header.top:not(.big) .hi .hello span{display:none}
+header.top:not(.big) .hi .hello b{font-size:15px}
+header.top:not(.big) .hi .hmeta{margin:0;flex:none;flex-wrap:nowrap}
+header.top:not(.big) .hi .netslot{flex:1 0 100%;margin:0}
+header.top:not(.big) .logo{width:36px;height:36px}
+header.top.mini .hi .hmeta{display:none}
+
+/* ---------- 3. Baris Kembali + jejak halaman (dibungkus js/ux.js menjadi .bc-row) ---------- */
+.bc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--tap);margin:0 0 -6px}
+.bc-row>.bc{flex:1 1 auto;min-width:0;margin:0}
+.bc-row>.bc-back{flex:none;margin:0 0 0 auto}
+.bc-row .bc-back .btn{min-height:var(--tap);border:0;background:transparent;padding:0 10px 0 4px;font-size:14px;font-weight:650;color:var(--accent)}
+.bc-row .bc-back .btn:hover:not(:disabled){background:var(--accent-soft);border-color:transparent}
+.bc-row .bc .bc-a{min-height:var(--tap);margin:0;display:inline-flex;align-items:center}
+@media(max-width:600px){
+ /* layar sempit: tombol Kembali di kiri, nama kelompok menu di kanan; judul halaman sudah ada tepat di bawahnya */
+ .bc-row>.bc-back{order:-1;margin:0}
+ .bc-row>.bc{text-align:right}
+ .bc-row>.bc ol{justify-content:flex-end}
+ .bc-row>.bc li:not(.bc-g){display:none}
+ .bc-row>.bc li+li::before{display:none}
+ .bc-row>.bc:not(:has(.bc-g)){display:none}
+}
+/* baris konteks (tahun ajaran, sekolah): satu baris yang bisa digeser, bukan bertumpuk */
+.akd-ctx,.jm-head .akd-ctx,.pk-judul .akd-ctx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-right:16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}
+.akd-ctx::-webkit-scrollbar{display:none}
+.akd-ctx>*{flex:none}
+.jm-head{gap:8px}
+
+/* ---------- 4. Beranda ---------- */
+.strip.ux-kosong b{opacity:.45}
+.ux-note{margin:-4px 2px 0;font-size:13px;color:var(--muted);line-height:1.5}
+.ux-rc-wrap{display:flex;flex-direction:column;gap:8px}
+.ux-rc{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px}
+.ux-rc::-webkit-scrollbar{display:none}
+.ux-rc button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-size:14px;font-weight:600;max-width:78vw}
+.ux-rc button span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ux-rc .ico{width:30px;height:30px;border-radius:50%}
+.ux-rc .ico svg{width:16px;height:16px}
+/* kelas saya (siswa): kartu kelas sendiri di atas dan menonjol; warna tidak lagi mengikuti urutan */
+.kcards.ux-mine .kcard .num,.kcards.ux-mine .kcard:nth-child(2) .num,.kcards.ux-mine .kcard:nth-child(3) .num{background:var(--accent-soft);color:var(--accent)}
+.kcards.ux-mine .kcard.kc-mine{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--sh)}
+.kcards.ux-mine .kcard.kc-mine .num{background:var(--accent);color:var(--onc)}
+.kcard.kc-mine .kt b::after{content:"Kelas saya";margin-left:8px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:650;vertical-align:2px}
+@media(min-width:620px){.kcards.ux-mine .kcard.kc-mine{grid-column:1/-1}}
+
+/* laci menu: identitas sekolah dipadatkan agar daftar menu terlihat tanpa menggulir */
+#drawer .sbrand{gap:4px;padding-bottom:6px}
+#drawer .sbrand .logo{width:56px;height:56px;margin-bottom:0}
+#drawer .sbrand>b{font-size:17px;line-height:1.25}
+#drawer .sbrand .addr{font-size:12px;line-height:1.4}
+#drawer .sbrand .addr span{display:inline}
+#drawer .sbrand .addr span+span::before{content:" "}
+
+/* ---------- 5. Sandi: tombol lihat/sembunyikan ---------- */
+label.ux-pw{position:relative}
+label.ux-pw input{padding-right:78px}
+.ux-pw-btn{position:absolute;right:4px;bottom:2px;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--accent);font-size:13px;font-weight:650}
+.ux-pw-btn:hover{background:var(--accent-soft)}
+.ux-pw-btn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* ---------- 6. Toast ---------- */
+.toast{pointer-events:none;line-height:1.4;max-width:min(92vw,420px)}
+@media(prefers-reduced-motion:no-preference){.toast{animation:ux-toast .18s ease-out}@keyframes ux-toast{from{opacity:0;transform:translate(-50%,6px)}}}
+
+/* ---------- 7. Layar lebar (tablet landscape dan laptop) ---------- */
+@media(min-width:1024px){
+ .wrap{max-width:1120px}
+ .tiles:not(.n5):not(.n4):not(.n2){grid-template-columns:repeat(4,1fr)}
+ .tiles:not(.n5) .tile{flex-direction:row;justify-content:flex-start;text-align:left;gap:14px;padding:14px 16px}
+ .tiles:not(.n5) .tile .ico{width:44px;height:44px;border-radius:14px;flex:none}
+ .kcards{grid-template-columns:repeat(3,1fr)}
+ /* laci menu menjadi panel samping kiri, bukan lembar bawah selebar layar */
+ .sheet{left:0;top:0;bottom:0;width:400px;max-height:none;border-radius:0 28px 28px 0;transform:translateX(-105%)}
+ body.dr-open .sheet{transform:none}
+ .sheet .grab{display:none}
+}
+
+/* ---------- 8. Aksesibilitas ---------- */
+.ux-skip{position:fixed;left:12px;top:-60px;z-index:2000;padding:10px 16px;border:0;border-radius:12px;background:var(--accent);color:var(--onc);font-weight:700;box-shadow:var(--sh)}
+.ux-skip:focus{top:calc(10px + env(safe-area-inset-top))}
+main:focus{outline:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){.btn,.pill,.chips button,.tile,.kcard,.ux-rc button{border:1px solid ButtonText}.btn.primary,.chips button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}}
+@media print{.ux-skip,.ux-rc-wrap,.bc-row{display:none}}

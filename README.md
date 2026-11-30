@@ -113,6 +113,7 @@ Dijalankan dari folder proyek dengan Node.js (tanpa pustaka tambahan).
 
 ## Indeks dokumentasi
 ### Pemasangan, Appwrite, dan keamanan
+- `docs-UX.md`: Lapisan UI/UX (header ringkas, Kembali satu baris, target sentuh, beranda, layar lebar)
 - `docs-PASANG.md`: Memasang pembaruan satu perintah (`up.sh`)
 - `docs-SETUP-APPWRITE.md`: Membuat database Appwrite dari HP (Termux)
 - `docs-PENGAMANAN-APPWRITE.md`: Pengamanan Appwrite: LKPD, nilai guru, foto bukti
