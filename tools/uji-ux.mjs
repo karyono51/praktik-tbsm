@@ -15,7 +15,7 @@ ok(idx.indexOf('js/breadcrumb.js') < idx.indexOf('js/ux.js') && idx.indexOf('js/
 ok(idx.indexOf('css/tampilan.css') < idx.indexOf('css/ux.css'), 'ux.css dimuat terakhir');
 ok(sw.includes('css/ux.css') && sw.includes('js/ux.js'), 'service worker menyimpan ux.css dan ux.js');
 try { new vm.Script(js); ok(true, ''); } catch (e) { ok(false, 'sintaks ux.js: ' + e.message); }
-for (const k of ['font-size:16px', '--tap:44px', '.bc-row', '.ux-pw-btn', 'prefers-reduced-motion', 'min-width:1024px', 'kc-mine', 'ux-kosong']) ok(css.includes(k), 'ux.css memuat ' + k);
+for (const k of ['font-size:16px', '--tap:44px', '.bc-row', '.ux-pw-btn', 'prefers-reduced-motion', 'min-width:1024px', 'kc-mine', 'ux-kosong', '.ex-foot .ex-list', 'body.bs-run .ex-qh', '.pd-baris .pill']) ok(css.includes(k), 'ux.css memuat ' + k);
 ok((css.match(/{/g) || []).length === (css.match(/}/g) || []).length, 'kurung kurawal ux.css seimbang');
 ok(/V\.mode==='exam'/.test(js), 'ux.js melewati layar ujian');
 ok(!/location\.hash|history\./.test(js), 'ux.js tidak menyentuh rute/hash');

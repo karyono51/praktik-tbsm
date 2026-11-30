@@ -119,6 +119,32 @@ label.ux-pw input{padding-right:78px}
  .sheet .grab{display:none}
 }
 
+/* ---------- 9. Dari uji di HP (Android 360 px): layar ujian, formulir, kartu ---------- */
+/* ujian: sisa kepala halaman (jejak, baris konteks) disembunyikan agar kartu soal langsung di bawah bar waktu */
+body.bs-run .bc-row,body.bs-run .akd-ctx{display:none}
+/* bar bawah: tombol Lanjut tidak lagi terpotong. Daftar soal selebar isinya, Sebelumnya dan Lanjut berbagi sisa ruang */
+.ex-foot{flex-wrap:nowrap}
+.ex-foot .btn{min-width:0;padding-inline:10px;white-space:nowrap}
+.ex-foot .ex-prev{flex:1 1 0}
+.ex-foot .ex-list{flex:0 0 auto;padding-inline:14px}
+.ex-foot .ex-next{flex:1.2 1 0}
+@media(max-width:400px){.ex-foot{gap:8px}.ex-foot .btn{font-size:15px;gap:4px}.ex-foot .ex-prev svg{display:none}}
+/* kepala kartu soal: nomor, (mapel + jenis) dan Ragu-ragu satu baris, mapel dipotong dua baris */
+body.bs-run .ex-qh{flex-wrap:nowrap;align-items:flex-start}
+body.bs-run .ex-qh .ex-no{flex:none}
+body.bs-run .ex-chips{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;flex:1 1 auto}
+body.bs-run .ex-chips .pill{max-width:100%;white-space:normal;text-align:left;font-size:12px;line-height:1.3}
+body.bs-run .ex-chips .pill:first-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;border-radius:12px}
+body.bs-run .ex-rg{margin-left:0}
+/* formulir: jarak antar kolom dan ke tombol */
+label.f+.two,label.f+.btn,.two+.btn,.two+.row,.two+label.f{margin-top:12px}
+/* kartu status "Soal siap": lencana di baris sendiri, bukan menyatu dengan kalimat */
+.pd-baris .pill{display:flex;width:fit-content;margin:0 0 6px}
+/* pesan galat bergaya inline (var(--bad)) menjadi kotak peringatan */
+p.note[style*="var(--bad)"]{padding:10px 12px;border:1px solid color-mix(in srgb,var(--bad) 30%,transparent);border-radius:12px;background:color-mix(in srgb,var(--bad) 8%,var(--surface))}
+/* jejak tanpa tombol Kembali (formulir): rata kiri, bukan menggantung di kanan */
+@media(max-width:600px){.bc-row:not(:has(.bc-back))>.bc{text-align:left}.bc-row:not(:has(.bc-back))>.bc ol{justify-content:flex-start}}
+
 /* ---------- 8. Aksesibilitas ---------- */
 .ux-skip{position:fixed;left:12px;top:-60px;z-index:2000;padding:10px 16px;border:0;border-radius:12px;background:var(--accent);color:var(--onc);font-weight:700;box-shadow:var(--sh)}
 .ux-skip:focus{top:calc(10px + env(safe-area-inset-top))}

@@ -3,6 +3,7 @@
 - Header sub-halaman 154 menjadi 85 px; Kembali dan breadcrumb satu baris; baris konteks satu baris.
 - Input 16 px / 44 px, target sentuh diperluas, teks minimal 12 px, label otomatis untuk kolom tanpa label, tombol Lihat sandi.
 - Beranda: catatan nilai kosong, Kelas saya (siswa), Terakhir dibuka. Layar 1024 px ke atas: wadah 1120 px, pintasan 4 kolom, laci menu panel samping.
+- Dari uji di HP: tombol Lanjut ujian tidak terpotong, kepala kartu soal ringkas, jarak formulir admin, kotak peringatan, lencana Soal siap.
 - Uji: `tools/uji-ux.mjs` (21). Regresi penuh bersih (2762 pemeriksaan).
 
 ## Tombol Kembali terpusat di bawah breadcrumb, tanpa tombol ganda

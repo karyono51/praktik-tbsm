@@ -21,6 +21,12 @@ Penyempurnaan tampilan lintas layar. Hanya menambah/menimpa gaya dan merapikan D
 - **Layar ≥1024 px**: wadah 1120 px, pintasan 4 kolom, laci menu jadi panel samping.
 - **Aksesibilitas**: tautan Lewati ke konten, fokus terlihat, reduced-motion, forced-colors, aksi destruktif di ujung baris.
 
+## Perbaikan dari uji di HP Android (360 px)
+- Bar bawah ujian: tombol Lanjut terpotong di tepi kanan; kini Daftar soal selebar isinya dan Sebelumnya/Lanjut berbagi sisa ruang (ikon panah disembunyikan di <400 px).
+- Kepala kartu soal: nomor, mapel (maks 2 baris), jenis, dan Ragu-ragu lebih ringkas.
+- Saat ujian berjalan (`body.bs-run`), jejak halaman dan baris konteks disembunyikan.
+- Formulir admin: jarak antar kolom dan ke tombol (Akses latihan); pesan galat merah menjadi kotak peringatan; lencana "Soal siap" di baris sendiri; jejak tanpa tombol Kembali rata kiri.
+
 ## Belum dikerjakan (saran tahap berikut)
 - Layar ujian CBT (pengatur waktu, navigator soal): perlu uji dengan data nyata sebelum diubah.
 - Mode Appwrite dan font Google belum diuji di lingkungan ini.
