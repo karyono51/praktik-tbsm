@@ -62,7 +62,7 @@ function ukkRebuild(){
 /* ---------- Aturan tampil untuk siswa ---------- */
 function ukkTampil(j){return !j.cfg||j.cfg.tampil!==false}
 /* Kesempatan ujian hanya dihitung dari pengerjaan Ujian siswa sendiri (tipe Penilaian yang dikirim akunnya, bukan oleh guru) */
-function ukkPakai(j){var id=S.user?S.user.id:'',un=S.user?S.user.username:'';return visibleResults().filter(function(r){return r.jobId===j.id&&r.sid===id&&r.tipe==='Penilaian'&&r.oleh===un}).length}
+function ukkPakai(j){var id=S.user?S.user.id:'',un=S.user?S.user.username:'';return visibleResults().filter(function(r){return r.jobId===j.id&&r.sid===id&&r.tipe==='Penilaian'&&unAngka(r.oleh)===unAngka(un)}).length}
 /* Pesan kunci menurut sudut pandang siswa. used: jumlah kesempatan terpakai (null = abaikan batas kesempatan, dipakai pratinjau). */
 function ukkKunciUntuk(j,used){
  if(!j||!j.cfg)return '';

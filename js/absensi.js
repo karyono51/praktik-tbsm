@@ -111,7 +111,7 @@ function abKartu(u){
  while(g.measureText(nama).width>W-60&&nama.length>3)nama=nama.slice(0,-2);
  g.fillText(nama,W/2,y);
  g.font='28px sans-serif';g.fillStyle='#444';
- g.fillText('Kelas '+(u.kelas||'-')+'  ·  '+(u.username||''),W/2,y+46);
+ g.fillText('Kelas '+(u.kelas||'-')+'  ·  '+unAngka(u.username),W/2,y+46);
  g.font='20px sans-serif';g.fillStyle='#777';
  g.fillText('Tunjukkan ke guru saat absensi. Jangan dibagikan.',W/2,H-30);
  g.strokeStyle='#cfd8d2';g.lineWidth=3;g.strokeRect(6,6,W-12,H-12);
@@ -285,7 +285,7 @@ function abLembar(){
  var R=abBaris(s.rb,s.tgl,s.j),cur=s.pilih!==undefined?s.pilih:(R[u.id]?R[u.id].s:null),cat=s.cat!==undefined?s.cat:(R[u.id]&&R[u.id].c)||'';
  var chips=Object.keys(AB_ST).map(function(k){return '<button type="button" class="abst-b'+(cur===k?' on '+AB_ST[k][1]:'')+'" data-act="absp" data-v="'+k+'" aria-pressed="'+(cur===k)+'">'+AB_ST[k][0]+'</button>'}).join('');
  return '<div class="ui-ov bp-ov"><div class="bp-sheet abs-sheet" role="dialog" aria-modal="true" aria-label="Keterangan siswa"><div class="bp-h"><span>Keterangan · '+esc(u.nama)+'</span><button type="button" class="bp-x" data-act="absx">Tutup</button></div><div class="abs-body">'+
-  '<div class="abs-qr">'+QR.svg(abIsi(u),{px:116,label:'Barcode '+u.nama})+'<div><b>'+esc(u.nama)+'</b><div class="note">'+esc(abNamaRombel(u)||('Kelas '+(u.kelas||'-')))+' · '+esc(u.username||'')+'</div><button type="button" class="btn small" data-act="abkartu" data-v="'+esc(u.id)+'">Lihat dan simpan kartu</button></div></div>'+
+  '<div class="abs-qr">'+QR.svg(abIsi(u),{px:116,label:'Barcode '+u.nama})+'<div><b>'+esc(u.nama)+'</b><div class="note">'+esc(abNamaRombel(u)||('Kelas '+(u.kelas||'-')))+' · '+esc(unAngka(u.username))+'</div><button type="button" class="btn small" data-act="abkartu" data-v="'+esc(u.id)+'">Lihat dan simpan kartu</button></div></div>'+
   '<div class="abs-two"><label class="f">Tanggal<input type="date" data-ab="stgl" value="'+esc(s.tgl)+'"></label><label class="f">Jenis<select data-ab="sj"><option value="h"'+(s.j==='h'?' selected':'')+'>Kehadiran</option><option value="p"'+(s.j==='p'?' selected':'')+'>Praktik</option></select></label></div>'+
   '<div class="abst" role="group" aria-label="Status">'+chips+'</div>'+
   '<label class="f">Keterangan (opsional)<textarea data-ab="cat" rows="2" maxlength="200" placeholder="Contoh: demam, surat dokter menyusul">'+esc(cat)+'</textarea></label>'+
@@ -300,7 +300,7 @@ function viewAbsensi(){
  var log=AB.log.length?'<div class="card ab-log"><div class="row sb"><b>Hasil pindai terakhir</b><button type="button" class="btn small" data-act="ablogx">Tutup</button></div><ul class="plain">'+AB.log.slice(0,6).map(function(x){return '<li class="'+(x.ok?'':'bad')+'">'+(x.ok?(x.dup?'• ':'✓ '):'✗ ')+esc(x.msg)+'</li>'}).join('')+'</ul></div>':'';
  var rows=L.map(function(u,i){
   var x=R[u.id],st=x?x.s:null;
-  var info=esc(u.username||'')+(x?' · '+abJam(x.t)+(x.m==='s'?' · scan':''):'')+(x&&x.c?' · '+esc(x.c):'');
+  var info=esc(unAngka(u.username))+(x?' · '+abJam(x.t)+(x.m==='s'?' · scan':''):'')+(x&&x.c?' · '+esc(x.c):'');
   var b=Object.keys(AB_ST).map(function(k){return '<button type="button" class="abst-b'+(st===k?' on '+AB_ST[k][1]:'')+'" data-act="abst" data-v="'+esc(u.id)+'|'+k+'" aria-pressed="'+(st===k)+'" aria-label="'+AB_ST[k][0]+' untuk '+esc(u.nama)+'">'+AB_ST[k][0]+'</button>'}).join('');
   return '<div class="card abr"><div class="row sb"><div class="grow"><b>'+(i+1)+'. '+esc(u.nama)+'</b><div class="note">'+info+'</div></div><button type="button" class="btn small abico" data-act="abkode" data-v="'+esc(u.id)+'" aria-label="Barcode dan keterangan '+esc(u.nama)+'">'+svg(ICO.barcode,20)+'</button></div><div class="abst" role="group">'+b+'</div></div>';
  }).join('');
@@ -335,7 +335,7 @@ function abViewRekap(){
  var D=abRekapData(),k=AB.rk.rb;
  var kls=abPilihan().map(function(o){return '<option value="'+esc(o.key)+'"'+(o.key===k?' selected':'')+'>'+esc(o.nama)+'</option>'}).join('');
  var rows=D.rec.map(function(o,i){
-  return '<div class="card abr"><div class="row sb"><div class="grow"><b>'+(i+1)+'. '+esc(o.u.nama)+'</b><div class="note">'+esc(o.u.username||'')+'</div></div><span class="pill '+(o.tot&&o.pct>=75?'ok':o.tot?'warn':'plain')+'">'+(o.tot?o.pct+'%':'-')+'</span></div><div class="row"><span class="pill ok">H '+o.c.H+'</span><span class="pill warn">S '+o.c.S+'</span><span class="pill plain">I '+o.c.I+'</span><span class="pill bad">A '+o.c.A+'</span><span class="note">dari '+o.tot+' sesi</span></div></div>';
+  return '<div class="card abr"><div class="row sb"><div class="grow"><b>'+(i+1)+'. '+esc(o.u.nama)+'</b><div class="note">'+esc(unAngka(o.u.username))+'</div></div><span class="pill '+(o.tot&&o.pct>=75?'ok':o.tot?'warn':'plain')+'">'+(o.tot?o.pct+'%':'-')+'</span></div><div class="row"><span class="pill ok">H '+o.c.H+'</span><span class="pill warn">S '+o.c.S+'</span><span class="pill plain">I '+o.c.I+'</span><span class="pill bad">A '+o.c.A+'</span><span class="note">dari '+o.tot+' sesi</span></div></div>';
  }).join('');
  return '<div class="row sb"><h2>Rekap absensi</h2></div>'+
   '<div class="card"><div class="abs-two"><label class="f">Rombel<select data-ab="rrombel">'+kls+'</select></label><label class="f">Bulan<input type="month" data-ab="rbulan" value="'+esc(AB.rk.bulan)+'"></label></div>'+
@@ -348,10 +348,10 @@ function abXls(){
  if(!needX())return;
  var D=abRekapData(),k=AB.rk.rb,j=AB.rk.j;
  var a=[['No','Nama','NIS/Username','Hadir','Sakit','Izin','Alpa','Jumlah sesi','% Hadir']];
- D.rec.forEach(function(o,i){a.push([i+1,o.u.nama,o.u.username||'',o.c.H,o.c.S,o.c.I,o.c.A,o.tot,o.tot?o.pct:''])});
+ D.rec.forEach(function(o,i){a.push([i+1,o.u.nama,unAngka(o.u.username),o.c.H,o.c.S,o.c.I,o.c.A,o.tot,o.tot?o.pct:''])});
  var h=[['No','Nama','NIS/Username']];
  D.sess.forEach(function(s){h[0].push(abTglIndo(s.r.tanggal)+' ('+String(s.r.guru||'').split(' ')[0]+')')});
- D.rec.forEach(function(o,i){var r=[i+1,o.u.nama,o.u.username||''];D.sess.forEach(function(s){var x=s.rows[o.u.id];r.push(x?x.s+(x.c?' - '+x.c:''):'')});h.push(r)});
+ D.rec.forEach(function(o,i){var r=[i+1,o.u.nama,unAngka(o.u.username)];D.sess.forEach(function(s){var x=s.rows[o.u.id];r.push(x?x.s+(x.c?' - '+x.c:''):'')});h.push(r)});
  var wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(a),w2=XLSX.utils.aoa_to_sheet(h);
  w1['!cols']=[{wch:5},{wch:30},{wch:16},{wch:8},{wch:8},{wch:8},{wch:8},{wch:12},{wch:9}];
  XLSX.utils.book_append_sheet(wb,w1,'Rekap');XLSX.utils.book_append_sheet(wb,w2,'Harian');

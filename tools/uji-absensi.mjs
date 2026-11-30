@@ -20,6 +20,7 @@ const ctx={console,JSON,Math,Date,Array,Object,String,Number,Error,Promise,parse
  viewKatalog:()=>'<k/>',schObsList:l=>l,obsTipe:r=>r&&r.tipe==='siswa'?'siswa':'guru',
  viewAkun:()=>'<div><button type="button" class="btn small" data-act="akunedit" data-v="s1">Ubah</button><button type="button" class="btn small" data-act="akunedit" data-v="g2">Ubah</button></div>'};
 ctx.window=ctx; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(new URL('../js/core.js',import.meta.url),'utf8').match(/function unAngka[^\n]*/)[0],ctx);
 vm.runInContext(fs.readFileSync(new URL('../js/qr.js',import.meta.url),'utf8'),ctx);
 vm.runInContext(fs.readFileSync(new URL('../js/absensi.js',import.meta.url),'utf8')+';this.__x={AB,abIsi,abUrai,abCek,abProses,abSet,abRec,abPay,abBaris,abDocId,abSiswa,abRekapData,abHitungSesi,viewAbsensi,abLembar,abViewRekap,abBuatDet,abMuat,abNative,abPilihan,abRbSiswa,abNamaRombel,abKunci,abInit}',ctx);
 const X=ctx.__x; X.abInit(); X.AB.tgl='2026-11-26'; X.AB.rk.bulan='2026-11';

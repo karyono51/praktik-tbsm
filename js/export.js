@@ -13,7 +13,7 @@ function book(pairs,name){var wb=XLSX.utils.book_new();pairs.forEach(function(p)
 /* ---------- Akun: impor ---------- */
 function cariAkun(un,email){
  un=String(un||'').trim().toLowerCase();email=String(email||'').trim().toLowerCase();
- return S.users.find(function(u){return (un&&String(u.username||'').toLowerCase()===un)||(email&&String(u.email||'').toLowerCase()===email)})||null;
+ return S.users.find(function(u){return (un&&unAngka(u.username).toLowerCase()===unAngka(un))||(email&&String(u.email||'').toLowerCase()===email)})||null;
 }
 async function parseAkun(f){
  if(!needX())throw new Error('Pustaka Excel belum termuat.');
@@ -31,7 +31,7 @@ async function parseAkun(f){
   if(!nama)return bad('Nama kosong');
   if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return bad('Email tidak valid: '+email);
   if(Cloud.on&&!email)return bad('Email wajib pada mode Appwrite');
-  if(!un)un=email?email.split('@')[0]:slug(nama);
+  un=unAngka(un||(email?email.split('@')[0]:slug(nama)));
   var sk=schNorm(r.sekolah);if(r.sekolah&&!sk)return bad('Sekolah tidak dikenali: '+r.sekolah+' (isi DF, MEDINA, atau ALL)');if(!r.sekolah)sk=schKode()||'';
   var peran=normPeran(r.peran),isSw=hasRole({peran:peran},'siswa'),kelas=isSw?normKelas(r.kelas):'';
   if(isSw&&!kelas)return bad('Kelas siswa harus X, XI, atau XII');
@@ -71,7 +71,7 @@ async function applyImport2(imp){
    if(stopL)st='login dilewati (batas Appwrite)';
    else try{var lr=await Cloud.setPw(u.email,r.pw,u.nama);if(lr.created===false)st='sandi login diganti (fungsi akun-admin)';else{st='login dibuat';nl++}}catch(lx){if(/sudah punya akun login/.test((lx&&lx.message)||''))st='login sudah ada, sandi tidak diubah';else{st='login GAGAL: '+((lx&&lx.message)||lx);if(/Terlalu banyak/.test(st))stopL=true}}
   }
-  out.push([r.nama,u.username,u.email,peranLabel(u.peran),u.kelas,r.id?'Diperbarui':'Baru',gen||(Cloud.on?(st||'(daftar sendiri dengan email ini)'):'(sesuai file)')]);
+  out.push([r.nama,unAngka(u.username),u.email,peranLabel(u.peran),u.kelas,r.id?'Diperbarui':'Baru',gen||(Cloud.on?(st||'(daftar sendiri dengan email ini)'):'(sesuai file)')]);
  }
  var n=imp.ok.length;persist();
  if(hasGen&&needX())book([['Hasil impor',[['Nama','Username','Email','Peran','Kelas','Status','Sandi awal']].concat(out),[26,18,28,9,7,12,30]]],'Hasil_Impor_Akun');
@@ -83,7 +83,7 @@ async function applyImport2(imp){
 function xlsAkun(){
  if(!needX())return;
  var L=S.users.filter(schAkunOk).sort(function(a,b){return a.peran.localeCompare(b.peran)||a.nama.localeCompare(b.nama)});
- book([['Akun',[['No','Nama','Username','Email','Peran','Kelas','Sekolah','Status','Dibuat']].concat(L.map(function(u,i){return [i+1,u.nama,u.username,u.email||'',peranLabel(u.peran),u.kelas||'',u.sekolah==='ALL'?'ALL':(SCH_LIST[u.sekolah]?SCH_LIST[u.sekolah].kode:''),u.aktif===false?'Nonaktif':'Aktif',u.dibuat?new Date(u.dibuat).toLocaleDateString('id-ID'):'']})),[5,28,20,30,9,7,10,10,12]]],'Akun_TBSM');
+ book([['Akun',[['No','Nama','Username','Email','Peran','Kelas','Sekolah','Status','Dibuat']].concat(L.map(function(u,i){return [i+1,u.nama,unAngka(u.username),u.email||'',peranLabel(u.peran),u.kelas||'',u.sekolah==='ALL'?'ALL':(SCH_LIST[u.sekolah]?SCH_LIST[u.sekolah].kode:''),u.aktif===false?'Nonaktif':'Aktif',u.dibuat?new Date(u.dibuat).toLocaleDateString('id-ID'):'']})),[5,28,20,30,9,7,10,10,12]]],'Akun_TBSM');
 }
 /* Ekspor akun siswa: pilih dulu rombel atau kelas, baru berkas dibuat. Pilihan: satu rombel, satu tingkat (X, XI, XII), siswa yang belum punya rombel,
    atau semua (satu lembar per rombel). Rombel dibaca dari menu Akademik; bila belum ada rombel, pilihan memakai kelas pada akun. Hanya sekolah yang boleh dilihat. */
@@ -104,7 +104,7 @@ function exSiswaGrup(){
 function exSiswaBuat(D,groups,file){
  if(!groups.length||!groups.some(function(g){return g.list.length})){toast('Tidak ada siswa pada pilihan ini');return}
  var H=['No','NIS','Nama','Username','Email','Rombel','Kelas','Sekolah','Status'],W=[5,12,28,20,30,16,7,10,10],pairs=[],nama={};
- function row(u,i){return [i+1,(typeof akNis==='function'?akNis(u):''),u.nama,u.username,u.email||'',D.used[u.id]||'',u.kelas||'',u.sekolah==='ALL'?'ALL':(SCH_LIST[u.sekolah]?SCH_LIST[u.sekolah].kode:''),u.aktif===false?'Nonaktif':'Aktif']}
+ function row(u,i){return [i+1,(typeof akNis==='function'?akNis(u):''),u.nama,unAngka(u.username),u.email||'',D.used[u.id]||'',u.kelas||'',u.sekolah==='ALL'?'ALL':(SCH_LIST[u.sekolah]?SCH_LIST[u.sekolah].kode:''),u.aktif===false?'Nonaktif':'Aktif']}
  function judul(t){var b=String(t).replace(/[\[\]:*?\/\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,28)||'Lembar',n=b,k=2;while(nama[n.toLowerCase()])n=b+' '+(k++);nama[n.toLowerCase()]=1;return n}
  var tot=0;
  groups.forEach(function(g){if(!g.list.length)return;tot+=g.list.length;pairs.push([judul(g.nama),[H].concat(g.list.map(row)),W])});

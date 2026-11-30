@@ -341,7 +341,7 @@ function akGuruCards(){
  return L.map(function(u){
   var p=akProfil(u.id),tg=akTugasGuruAktif(u.id),mp={};tg.forEach(function(t){var m=akById('mapel',t.mapelId);if(m)mp[m.nama]=1});
   var mk=Object.keys(mp),wali=AKD.D.kelas.filter(function(k){return k.waliId===u.id&&k.aktif!==false});
-  return '<div class="card"><div class="akd-gh"><span class="akd-av" aria-hidden="true">'+esc(String(u.nama||'?').trim().charAt(0).toUpperCase())+'</span><div class="grow"><b>'+esc(u.nama)+'</b><div class="note">'+esc(u.email||u.username||'')+(p&&p.nip?' · NIP '+esc(p.nip):'')+(p&&p.nuptk?' · NUPTK '+esc(p.nuptk):'')+'</div></div>'+akPill(akSek(u.sekolah)?akSekLabel(u.sekolah):(String(u.sekolah||'').toUpperCase()==='ALL'?'Semua sekolah':'Sekolah belum diatur'),akSek(u.sekolah)||String(u.sekolah||'').toUpperCase()==='ALL'?'':'warn')+'</div>'+
+  return '<div class="card"><div class="akd-gh"><span class="akd-av" aria-hidden="true">'+esc(String(u.nama||'?').trim().charAt(0).toUpperCase())+'</span><div class="grow"><b>'+esc(u.nama)+'</b><div class="note">'+esc(u.email||unAngka(u.username))+(p&&p.nip?' · NIP '+esc(p.nip):'')+(p&&p.nuptk?' · NUPTK '+esc(p.nuptk):'')+'</div></div>'+akPill(akSek(u.sekolah)?akSekLabel(u.sekolah):(String(u.sekolah||'').toUpperCase()==='ALL'?'Semua sekolah':'Sekolah belum diatur'),akSek(u.sekolah)||String(u.sekolah||'').toUpperCase()==='ALL'?'':'warn')+'</div>'+
    '<div class="row">'+akPill(akJp(u.id)+' JP/minggu')+wali.map(function(k){return akPill('Wali '+k.nama,'ok')}).join('')+(p&&p.tugasTambahan?akPill(p.tugasTambahan):'')+'</div>'+
    (mk.length?'<div class="note">'+esc(mk.slice(0,4).join(', '))+(mk.length>4?' dan '+(mk.length-4)+' lainnya':'')+'</div>':'<div class="note">Belum ada tugas mengajar.</div>')+
    '<div class="row">'+akBtn('tugas',u.id,'Tugas mengajar')+(ed?akBtn('profil',u.id,'Ubah profil'):'')+'</div></div>';
@@ -386,11 +386,11 @@ function viewAkdKelas(){
 }
 
 /* --- Daftar siswa per kelas --- */
-/* NIS dari username: 26271032 menjadi 2627.1032 (8 angka dipisah titik di tengah); bukan angka tampil apa adanya, kosong bila tidak ada */
+/* NIS dari username (atau bagian depan email): 8 angka ditulis nnnn.nnnn; angka lain tampil tanpa titik; kosong bila tidak ada */
+function nisFormat(s){var d=unAngka(s);return /^\d{8}$/.test(d)?d.slice(0,4)+'.'+d.slice(4):/^\d+$/.test(d)?d:''}
 function akNis(u){
- var n=String((u&&(u.username||String(u.email||'').split('@')[0]))||'').trim();
- if(/^\d{8}$/.test(n))return n.slice(0,4)+'.'+n.slice(4);
- return /^[\d.]+$/.test(n)?n:'';
+ if(!u)return '';
+ return nisFormat(u.username)||nisFormat(String(u.email||'').split('@')[0]);
 }
 function akNisHtml(u){var n=akNis(u);return '<span class="ak-nis'+(n?'':' kosong')+'">'+(n?esc(n):'NIS belum ada')+'</span>'}
 /* urut menurut NIS (naik); yang belum punya NIS di bawah, diurut nama */

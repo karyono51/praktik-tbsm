@@ -20,6 +20,7 @@ const ctx={console,Date,JSON,Math,Promise,Array,Object,String,Number,
  bsFrac:(q,a)=>{if(q.tipe==='pg')return a===q.kunci?1:0;if(q.tipe==='kompleks'){const s=a||[];const b=s.filter(i=>q.kunci.includes(i)).length,x=s.length-b;return Math.max(0,(b-x)/q.kunci.length)}if(q.tipe==='kategori'){let b=0;q.rows.forEach((r,i)=>{if(a[i]===(r[1]?0:1))b++});return b/q.rows.length}return 0},
  rgList:()=>[],rgNomor:()=> ''};
 ctx.window=ctx; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(new URL('../js/core.js',import.meta.url),'utf8').match(/function unAngka[^\n]*/)[0],ctx);
 vm.runInContext(fs.readFileSync(new URL('../js/cetak-siswa.js',import.meta.url),'utf8'),ctx);
 const s={id:'s1',judul:'PTS Mesin',durasi:60,kkm:75};
 const u={nama:'Andi <b>',kelas:'X-1',username:'1234'};

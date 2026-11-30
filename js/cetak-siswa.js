@@ -60,7 +60,7 @@ function halaman(o){
   ['Nama',t(u.nama||h.siswa||'-')],['Sesi ujian',t(s.judul)],
   ['Kelas',t(u.kelas||h.kelas||'-')],['Hari dan tanggal',h.ts?t(tglPanjang(mulaiTs||h.ts)):'-'],
   ['No. peserta',o.no?t(o.no):'-'],['Waktu',(mulaiTs?jamS(mulaiTs)+' sampai ':'')+jamS(h.ts)+(h.detik?' ('+durasiTeks(h.detik)+')':'')],
-  ['Username',t(u.username||'-')],['Durasi sesi',(s.durasi||0)+' menit']
+  ['Username',t(unAngka(u.username)||'-')],['Durasi sesi',(s.durasi||0)+' menit']
  ];
  if(o.rg)info.push(['Ruang',t(o.rg)],['Proktor',t(o.pk||'-')]);
  var ib='';

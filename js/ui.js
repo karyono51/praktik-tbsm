@@ -26,7 +26,7 @@ function render(){
  var rolePill=multi?'<button type="button" class="pill glass role" data-act="switchrole" aria-label="Peran aktif '+PERAN[act]+'. Ketuk untuk berganti peran">'+PERAN[act]+svg(ICO.swap,14)+'</button>':'<span class="pill glass">'+PERAN[act]+'</span>';
  var kls=act==='siswa'&&u.kelas?'<span class="pill glass">Kelas '+esc(u.kelas)+'</span>':'';
  var bsm='<div class="bsm-wrap"><p class="bsm" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p></div>';
- var who='<div class="hi"><p class="hello"><span>Halo,</span> <b>'+esc(String(u.nama).trim().replace(/[,;:]+.*$/,'').split(/\s+/).slice(0,2).join(' '))+'</b></p><p class="mail">'+esc(u.email||u.username||'')+'</p><p class="schname">'+esc(schNama())+'</p><div class="hmeta">'+rolePill+schPill()+kls+'<button type="button" class="pill glass role iconbtn" data-act="refresh" aria-label="Segarkan data" title="Segarkan data">'+svg(ICO.segarkan,17)+'</button></div>'+(home?'':'<div class="netslot" id="netslot" hidden></div>')+'</div>';
+ var who='<div class="hi"><p class="hello"><span>Halo,</span> <b>'+esc(String(u.nama).trim().replace(/[,;:]+.*$/,'').split(/\s+/).slice(0,2).join(' '))+'</b></p><p class="mail">'+esc(u.email||unAngka(u.username))+'</p><p class="schname">'+esc(schNama())+'</p><div class="hmeta">'+rolePill+schPill()+kls+'<button type="button" class="pill glass role iconbtn" data-act="refresh" aria-label="Segarkan data" title="Segarkan data">'+svg(ICO.segarkan,17)+'</button></div>'+(home?'':'<div class="netslot" id="netslot" hidden></div>')+'</div>';
  var moto='<svg class="moto" viewBox="0 0 170 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="66" r="19"/><circle cx="138" cy="66" r="19"/><circle cx="32" cy="66" r="5"/><circle cx="138" cy="66" r="5"/><path d="M32 66 56 42h40l14 24M96 42l12-22h16M108 20 138 66M60 42l-6-8h24M62 66h32l8-14"/></svg>';
  var head=home?
   '<header class="top big"><svg class="rings" viewBox="0 0 220 220" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="150" cy="70" r="30"/><circle cx="150" cy="70" r="60"/><circle cx="150" cy="70" r="90"/></svg>'+moto+bsm+
@@ -40,7 +40,7 @@ function render(){
  var kr=kelasBoleh().map(function(c){return row('lkpd:'+c,'LKPD '+KELAS[c].judul,KELAS[c].sub,'kelas',cur==='lkpd'&&S.kelas===c)}).join('');
  var sh='<div class="scrim" data-act="drawerclose"></div><aside class="sheet" id="drawer" role="dialog" aria-modal="true" aria-label="Menu"><div class="grab" data-act="drawerclose" aria-hidden="true"><i></i></div><div class="sbody">'+
   '<div class="sbrand"><button type="button" class="logobtn" data-act="drawerclose" aria-label="Tutup menu"><img class="logo ring" src="'+LOGO+'" alt=""></button><b>'+schNama()+'</b><address class="addr"><span>'+schEf().a1+'</span><span>'+schEf().a2+'</span></address><span class="bar2"></span></div>'+
-  '<div class="sprofile"><span class="av" aria-hidden="true">'+esc(String(u.nama).trim().charAt(0).toUpperCase())+'</span><div class="grow"><b>'+esc(u.nama)+'</b><div class="note">'+esc(u.email||u.username||'')+'</div></div>'+(multi?'<button type="button" class="pill role" data-act="switchrole" aria-label="Peran aktif '+PERAN[act]+'. Ketuk untuk berganti peran">'+PERAN[act]+svg(ICO.swap,14)+'</button>':'<span class="pill">'+PERAN[act]+'</span>')+'</div>'+
+  '<div class="sprofile"><span class="av" aria-hidden="true">'+esc(String(u.nama).trim().charAt(0).toUpperCase())+'</span><div class="grow"><b>'+esc(u.nama)+'</b><div class="note">'+esc(u.email||unAngka(u.username))+'</div></div>'+(multi?'<button type="button" class="pill role" data-act="switchrole" aria-label="Peran aktif '+PERAN[act]+'. Ketuk untuk berganti peran">'+PERAN[act]+svg(ICO.swap,14)+'</button>':'<span class="pill">'+PERAN[act]+'</span>')+'</div>'+
   row('beranda','Beranda','Ringkasan dan pintasan','beranda',cur==='beranda')+
   '<div class="chip">'+svg(ICO.kelas,16)+(kelasBoleh().length>1?'LKPD praktik':'LKPD praktik kelas saya')+'</div>'+kr+
   '<div class="chip">'+svg(ICO.menu,16)+'Lainnya</div>'+
@@ -93,11 +93,11 @@ function viewRekap(){
 
 function viewAkun(){
  var q=A.q.toLowerCase(),e=A.edit,nGanda=kelompokGanda().reduce(function(t,g){return t+g.hapus.length},0);
- var UL=S.users.filter(schAkunOk),L=UL.filter(function(u){return (A.peran==='ALL'||hasRole(u,A.peran))&&(!q||(u.nama+' '+u.username+' '+(u.email||'')).toLowerCase().indexOf(q)>-1)});
+ var UL=S.users.filter(schAkunOk),L=UL.filter(function(u){return (A.peran==='ALL'||hasRole(u,A.peran))&&(!q||(u.nama+' '+u.username+' '+unAngka(u.username)+' '+(u.email||'')).toLowerCase().indexOf(q)>-1)});
  var chips=['ALL','admin','guru','siswa'].map(function(c){return '<button type="button" data-act="akunfilter" data-v="'+c+'" aria-pressed="'+(A.peran===c)+'">'+(c==='ALL'?'Semua':PERAN[c])+' <span class="mono">'+(c==='ALL'?UL.length:UL.filter(function(u){return hasRole(u,c)}).length)+'</span></button>'}).join('');
  var form=e?'<form class="card" data-form="akun">'+
   '<label class="f">Nama<input name="nama" required value="'+esc(e.nama)+'"></label>'+
-  '<div class="two"><label class="f">Username<input name="username" value="'+esc(e.username)+'" placeholder="otomatis"></label><label class="f">Email<input name="email" type="email" value="'+esc(e.email)+'"'+(Cloud.on?' required':'')+'></label></div>'+
+  '<div class="two"><label class="f">Username<input name="username" value="'+esc(unAngka(e.username))+'" placeholder="otomatis"></label><label class="f">Email<input name="email" type="email" value="'+esc(e.email)+'"'+(Cloud.on?' required':'')+'></label></div>'+
   '<fieldset class="roles"><legend>Peran (boleh lebih dari satu)</legend>'+URUT.map(function(r){return '<label class="chk"><input type="checkbox" name="peran" value="'+r+'"'+(hasRole(e,r)?' checked':'')+'> '+PERAN[r]+'</label>'}).join('')+'</fieldset><label class="f">Kelas (jika siswa)<select name="kelas">'+opt(KLS,e.kelas||'X')+'</select></label><label class="f">Sekolah<select name="sekolah">'+schOpt(String(e.sekolah||'').toUpperCase()||(e.id?'':schKode()),true)+'</select></label>'+
   (Cloud.on?'<label class="f">Sandi login (opsional, minimal 8 karakter)'+(e.id?' · kosongkan jika tidak diubah':'')+'<input name="pw" type="password" autocomplete="new-password" minlength="8"></label><p class="note">Diisi: sandi diatur admin lewat fungsi server. Dikosongkan: pengguna membuat sandi sendiri lewat Daftar memakai email di atas.</p>':'<label class="f">Sandi'+(e.id?' (kosongkan jika tidak diubah)':'')+'<input name="pw" type="password" autocomplete="new-password"'+(e.id?'':' required')+' minlength="6"></label>')+
   '<label class="chk"><input type="checkbox" name="aktif"'+(e.aktif!==false?' checked':'')+'> Akun aktif</label>'+
@@ -109,7 +109,7 @@ function viewAkun(){
   (A.imp.err.length?'<ul class="plain note">'+A.imp.err.slice(0,8).map(function(x){return '<li>Baris '+x.line+': '+esc(x.msg)+'</li>'}).join('')+(A.imp.err.length>8?'<li>dan '+(A.imp.err.length-8)+' lainnya</li>':'')+'</ul>':'')+
   '<div class="row"><button type="button" class="btn" data-act="impcancel">Batal</button><button type="button" class="btn primary grow" data-act="impapply"'+(A.imp.ok.length&&!A.impBusy?'':' disabled')+'>Terapkan '+A.imp.ok.length+' akun</button></div></div>'}
  var rows=L.map(function(u){
-  return '<div class="card user"><div class="row sb"><div class="grow"><b>'+esc(u.nama)+'</b><div class="note">'+esc(u.username)+(u.email?' · '+esc(u.email):'')+'</div></div><span class="pill '+(hasRole(u,'admin')?'warn':hasRole(u,'guru')?'':'plain')+'">'+esc(peranLabel(u.peran))+'</span></div>'+
+  return '<div class="card user"><div class="row sb"><div class="grow"><b>'+esc(u.nama)+'</b><div class="note">'+esc(unAngka(u.username))+(u.email?' · '+esc(u.email):'')+'</div></div><span class="pill '+(hasRole(u,'admin')?'warn':hasRole(u,'guru')?'':'plain')+'">'+esc(peranLabel(u.peran))+'</span></div>'+
   '<div class="row sb"><span class="note">'+(u.sekolah==='ALL'?'Semua sekolah · ':SCH_LIST[u.sekolah]?SCH_LIST[u.sekolah].pendek+' · ':'Sekolah belum diatur · ')+(u.kelas?'Kelas '+u.kelas+' · ':'')+(u.aktif===false?'Nonaktif':'Aktif')+'</span><div class="row"><button type="button" class="btn small" data-act="akunedit" data-v="'+u.id+'">Ubah</button>'+(u.id!==S.user.id?'<button type="button" class="btn small danger" data-act="akundel" data-v="'+u.id+'">Hapus</button>':'')+'</div></div></div>'}).join('');
  return '<div class="row sb"><h2>Akun</h2><button type="button" class="btn small primary" data-act="akunnew">Tambah akun</button></div>'+
   '<div class="row"><label class="btn small filebtn">Impor Excel<input id="impfile" type="file" accept=".xlsx,.xls,.csv" hidden></label><button type="button" class="btn small" data-act="akuntpl">Template</button><button type="button" class="btn small" data-act="akunxls">Ekspor Excel</button><button type="button" class="btn small" data-act="akunsiswa">Ekspor siswa per kelas</button>'+(nGanda?'<button type="button" class="btn small danger" data-act="akunganda">Hapus akun ganda ('+nGanda+')</button>':'')+'</div>'+
@@ -119,11 +119,11 @@ function viewAkun(){
 }
 
 async function saveAkun(d){
- var e=A.edit,nama=(d.nama||'').trim(),em=(d.email||'').trim().toLowerCase(),un=(d.username||'').trim().toLowerCase().replace(/\s+/g,'')||(em?em.split('@')[0]:slug(nama));
+ var e=A.edit,nama=(d.nama||'').trim(),em=(d.email||'').trim().toLowerCase(),un=unAngka((d.username||'').trim().toLowerCase().replace(/\s+/g,'')||(em?em.split('@')[0]:slug(nama)));
  if(!nama)throw new Error('Nama wajib diisi.');
  var pr=URUT.filter(function(r){return (d.peranAll||[]).indexOf(r)>-1});if(!pr.length)throw new Error('Pilih minimal satu peran.');
  if(Cloud.on&&!em)throw new Error('Email wajib diisi.');
- if(S.users.some(function(u){return u.id!==e.id&&(u.username===un||(em&&u.email===em))}))throw new Error('Username atau email sudah dipakai.');
+ if(S.users.some(function(u){return u.id!==e.id&&(unAngka(u.username)===un||(em&&u.email===em))}))throw new Error('Username atau email sudah dipakai.');
  var o=e.id?S.users.find(function(u){return u.id===e.id}):{id:uid(),dibuat:Date.now()};
  if(o.id===S.user.id&&(pr.indexOf('admin')<0||!d.aktif))throw new Error('Akun Anda sendiri tidak bisa diturunkan atau dinonaktifkan.');
  if(!Cloud.on&&d.pw&&d.pw.length<6)throw new Error('Sandi minimal 6 karakter.');

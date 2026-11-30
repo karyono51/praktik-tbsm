@@ -155,6 +155,8 @@ function obuItemHtml(it,d){
 }
 function obuFormView(){
  var d=OU.d,h=obuHitung(d,d.lembar),LB=obuLb(d.lembar);
+ /* NIS yang masih kosong diisi dari akun siswa terpilih (juga untuk observasi lama atau pilihan yang dipulihkan) */
+ if(!d.nis&&d.sel){var su=S.users.find(function(x){return x.id===d.sel});if(su&&typeof akNis==='function')d.nis=akNis(su)}
  var sis=obsOrang('siswa').filter(function(u){return u.kelas===d.kelas||u.id===d.sel});
  var gopt='<option value="">'+(sis.length?'Pilih siswa Kelas '+esc(d.kelas):'Belum ada siswa Kelas '+esc(d.kelas))+'</option>'+sis.map(function(u){return '<option value="'+esc(u.id)+'"'+(d.sel===u.id?' selected':'')+'>'+esc(u.nama)+(u.kelas&&u.kelas!==d.kelas?' ('+esc(u.kelas)+')':'')+'</option>'}).join('')+'<option value="__lain"'+(d.sel==='__lain'?' selected':'')+'>Lainnya (ketik nama)</option>';
  var kopt=Object.keys(KELAS).map(function(k){return '<option value="'+k+'"'+(d.kelas===k?' selected':'')+'>Kelas '+k+'</option>'}).join('');
@@ -421,6 +423,7 @@ document.addEventListener('change',function(e){
  if(t.id==='obulb'){OU.lembar=OBU.lb[t.value]?t.value:'vario';render();return}
  if(!OU.d||OU.mode!=='form'||!t.dataset||!t.dataset.obu)return;
  OU.d[t.dataset.obu]=t.value;
+ if(t.dataset.obu==='nis'&&typeof nisFormat==='function'){OU.d.nis=nisFormat(t.value)||t.value.trim();t.value=OU.d.nis}
  if(t.dataset.obu==='sel'){var u=S.users.find(function(x){return x.id===t.value});if(u&&u.kelas&&KELAS[u.kelas])OU.d.kelas=u.kelas;if(u){var nn='';try{nn=typeof akNis==='function'?akNis(u):''}catch(er){}OU.d.nis=nn||''}else if(!t.value)OU.d.nis='';render()}
  else if(t.dataset.obu==='kelas'){var cu=S.users.find(function(x){return x.id===OU.d.sel});if(cu&&cu.kelas!==OU.d.kelas){OU.d.sel='';OU.d.nis=''}render()}
 });
