@@ -9,7 +9,7 @@ Penyempurnaan tampilan lintas layar. Hanya menambah/menimpa gaya dan merapikan D
 | Kontrol < 40 px per layar | 10–17 | 3–8 (area ketuk diperluas dengan pseudo-elemen) |
 | Kolom tanpa label (Alumni) | 4 | 0 |
 | Kembali + breadcrumb | 2 baris, "Beranda" ganda | 1 baris |
-| Konteks (tahun ajaran, sekolah) | 2 baris | 1 baris, bisa digeser |
+| Konteks (sekolah, tahun ajaran) | 2 baris campur, sekolah terpotong | 2 baris tersusun: sekolah dulu, lalu tahun ajaran |
 | Font kolom | 15 px (iOS memperbesar layar) | 16 px, tinggi 44 px |
 
 ## Isi

@@ -64,10 +64,10 @@ header.top.mini .hi .hmeta{display:none}
  .bc-row>.bc li+li::before{display:none}
  .bc-row>.bc:not(:has(.bc-g)){display:none}
 }
-/* baris konteks (tahun ajaran, sekolah): satu baris yang bisa digeser, bukan bertumpuk */
-.akd-ctx,.jm-head .akd-ctx,.pk-judul .akd-ctx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-right:16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}
-.akd-ctx::-webkit-scrollbar{display:none}
-.akd-ctx>*{flex:none}
+/* baris konteks: sekolah di baris pertama, tahun ajaran di bawahnya (masing-masing satu baris, tidak terpotong) */
+.akd-ctx,.jm-head .akd-ctx,.pk-judul .akd-ctx{display:flex;flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:6px;overflow:visible;padding-right:0;-webkit-mask-image:none;mask-image:none}
+.akd-ctx>*{flex:none;max-width:100%;white-space:normal}
+.akd-ctx>:nth-child(2){order:-1}
 .jm-head{gap:8px}
 
 /* ---------- 4. Beranda ---------- */

@@ -1,6 +1,6 @@
 ## Lapisan UI/UX: header ringkas, satu baris Kembali, target sentuh, beranda, layar lebar
 - Baru `css/ux.css` dan `js/ux.js` (dimuat terakhir, sebelum `rute.js`); layar ujian tidak disentuh. Rincian dan angka audit: `docs-UX.md`.
-- Header sub-halaman 154 menjadi 85 px; Kembali dan breadcrumb satu baris; baris konteks satu baris.
+- Header sub-halaman 154 menjadi 85 px; Kembali dan breadcrumb satu baris; baris konteks tersusun dua baris (sekolah dulu, lalu tahun ajaran).
 - Input 16 px / 44 px, target sentuh diperluas, teks minimal 12 px, label otomatis untuk kolom tanpa label, tombol Lihat sandi.
 - Beranda: catatan nilai kosong, Kelas saya (siswa), Terakhir dibuka. Layar 1024 px ke atas: wadah 1120 px, pintasan 4 kolom, laci menu panel samping.
 - Dari uji di HP: tombol Lanjut ujian tidak terpotong, kepala kartu soal ringkas, jarak formulir admin, kotak peringatan, lencana Soal siap.
