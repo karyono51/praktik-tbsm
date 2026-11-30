@@ -86,7 +86,8 @@ async function hnJalan(){
   HN.log.push('Berhenti karena galat: '+String((e&&e.message)||e).slice(0,160));
  }
  HN.busy=false;render();
- try{if(Cloud.on&&typeof refreshData==='function'){window.TBSM_PENUH=true;refreshData()}}catch(e){}
+ /* Salinan lokal sudah dibersihkan di atas, jadi tidak perlu pembacaan penuh (yang ikut membaca ulang seluruh koleksi akun). Segarkan biasa (bertahap) saja. */
+ try{if(Cloud.on&&typeof refreshData==='function')refreshData()}catch(e){}
 }
 
 function viewHapusNilai(){

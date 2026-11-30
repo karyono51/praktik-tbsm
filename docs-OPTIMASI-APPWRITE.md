@@ -53,3 +53,7 @@ Pantau angka sebenarnya di Console > Databases > Usage, dan kartu Penggunaan dat
 - Ruang ujian (`js/pengawas.js`) memuat ulang tiap 45 detik (sebelumnya 15). Tombol muat ulang manual tetap ada.
 - Pantau CBT (`js/cbt-staf.js`) memuat ulang tiap 20 detik (sebelumnya 10).
 - Tidak ada perubahan fungsi Appwrite, jadi tidak perlu deploy ulang fungsi.
+
+## Putaran 30 Nov 2026 (temuan dari kartu Penggunaan database perangkat ini)
+- `Cloud.list` di `js/core.js` kini benar-benar memakai cache 8 detik dan berbagi Promise untuk permintaan identik (sebelumnya hanya tertulis di dokumen ini, kodenya belum ada di paket). Cache dibersihkan saat `createDocument`, `updateDocument`, `deleteDocument`, `Cloud.flush()` dan `Cloud.remove()`.
+- `js/hapus-nilai.js`: setelah Hapus nilai tidak lagi memaksa pembacaan penuh (`TBSM_PENUH`). Salinan lokal sudah dibersihkan, jadi cukup Segarkan bertahap. Sebelumnya setiap penghapusan ikut membaca ulang seluruh koleksi akun, hasil, LKPD, modul, dan observasi.

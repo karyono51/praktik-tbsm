@@ -86,13 +86,22 @@ var Cloud={on:CLOUD_ON,busy:false,
  init:function(){var c=new Appwrite.Client().setEndpoint(CFG.APPWRITE_ENDPOINT).setProject(CFG.APPWRITE_PROJECT);this.acc=new Appwrite.Account(c);this.db=new Appwrite.Databases(c);
   /* catat waktu penghapusan dokumen di perangkat ini: snapshot yang lebih tua tidak dipakai sebagai dasar pembacaan bertahap (dokumen terhapus akan muncul lagi) */
   var db=this.db,dd=db.deleteDocument;
-  if(typeof dd==='function')db.deleteDocument=function(dbId,col){var a=arguments;return dd.apply(db,a).then(function(r){if(/^(akun|hasil|lkpd|lkpd_modules|observasi)$/.test(col)){try{localStorage.setItem('tbsm-hapus-ts',String(Date.now()))}catch(e){}}return r})}},
+  var cl=this;['createDocument','updateDocument'].forEach(function(m){var f0=db[m];if(typeof f0==='function')db[m]=function(){var a=arguments;return f0.apply(db,a).then(function(r){cl.lcBersih();return r})}});
+  if(typeof dd==='function')db.deleteDocument=function(dbId,col){var a=arguments;cl.lcBersih();return dd.apply(db,a).then(function(r){if(/^(akun|hasil|lkpd|lkpd_modules|observasi)$/.test(col)){try{localStorage.setItem('tbsm-hapus-ts',String(Date.now()))}catch(e){}}return r})}},
  me:async function(){try{return await this.acc.get()}catch(e){if(e&&e.code===401)return null;if(navigator.onLine===false||!(e&&e.code))return 'offline';return null}},
  login:async function(e,p){await this.acc.createEmailPasswordSession(e,p)},
  register:async function(n,e,p){await this.acc.create(Appwrite.ID.unique(),e,p,n);await this.login(e,p)},
  google:function(){this.acc.createOAuth2Session('google',location.href,location.href)},
  logout:async function(){try{await this.acc.deleteSession('current')}catch(e){}},
- list:async function(col,extra){var out=[],cur=null,LIM=500;for(;;){var q=[Appwrite.Query.limit(LIM)].concat(extra||[]);if(cur)q.push(Appwrite.Query.cursorAfter(cur));var r=await this.db.listDocuments(CFG.DB,col,q);out=out.concat(r.documents);if(r.documents.length<LIM)return out;cur=r.documents[r.documents.length-1].$id}},
+ /* Cache singkat 8 detik + berbagi Promise untuk permintaan identik yang berjalan bersamaan (hemat database reads). Dibersihkan saat ada tulis/hapus. */
+ _lc:{},
+ lcBersih:function(){this._lc={}},
+ list:function(col,extra){var self=this,k=col+'|'+JSON.stringify(extra||[]),e=self._lc[k],now=Date.now();
+  if(e&&now-e.t<8000)return e.p.then(function(a){return a.slice()});
+  var p=self._listRaw(col,extra);e={t:now,p:p};self._lc[k]=e;
+  p.catch(function(){if(self._lc[k]===e)delete self._lc[k]});
+  return p.then(function(a){return a.slice()})},
+ _listRaw:async function(col,extra){var out=[],cur=null,LIM=500;for(;;){var q=[Appwrite.Query.limit(LIM)].concat(extra||[]);if(cur)q.push(Appwrite.Query.cursorAfter(cur));var r=await this.db.listDocuments(CFG.DB,col,q);out=out.concat(r.documents);if(r.documents.length<LIM)return out;cur=r.documents[r.documents.length-1].$id}},
  profilFn:async function(){try{
    var cl=(this.acc&&this.acc.client)||new Appwrite.Client().setEndpoint(CFG.APPWRITE_ENDPOINT).setProject(CFG.APPWRITE_PROJECT);
    var ex=await new Appwrite.Functions(cl).createExecution(CFG.FN_AKUN||'akun-admin',JSON.stringify({action:'profil'}),false,'/','POST',{'content-type':'application/json'});
@@ -138,7 +147,7 @@ var Cloud={on:CLOUD_ON,busy:false,
   S.inc={v:INC_V,sc:sc,uid:p.id,db:CFG.DB,c:c};
   S.bacaLog={ts:Date.now(),n:n,penuh:nPenuh,bertahap:ks.length-nPenuh};
   return {users:R.akun&&R.akun.arr,results:R.hasil.arr,lkpd:R.lkpd.arr,mods:R.mods.arr,obs:R.obs&&R.obs.arr}},
- flush:async function(){
+ flush:async function(){this.lcBersih();
   if(!this.on||!S.user||this.busy)return;this.busy=true;
   try{var jobs=[[S.users,'akun',FA],[S.results,'hasil',FH],[S.lkpd||[],'lkpd',FL]];
    for(var i=0;i<jobs.length;i++){var arr=jobs[i][0],col=jobs[i][1],F=jobs[i][2];
@@ -147,7 +156,7 @@ var Cloud={on:CLOUD_ON,busy:false,
      else if(o.d){await this.db.updateDocument(CFG.DB,col,o.id,pick(o,F));o.d=0}}}
   }catch(e){toast('Sinkronisasi gagal: '+(e.message||e))}
   this.busy=false},
- remove:async function(col,id){if(!this.on)return true;try{await this.db.deleteDocument(CFG.DB,col,id);return true}catch(e){toast('Gagal menghapus di server: '+(e.message||e));return false}}
+ remove:async function(col,id){if(!this.on)return true;this.lcBersih();try{await this.db.deleteDocument(CFG.DB,col,id);return true}catch(e){toast('Gagal menghapus di server: '+(e.message||e));return false}}
 };
 
 function snapSegar(){
