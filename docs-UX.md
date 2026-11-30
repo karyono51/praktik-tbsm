@@ -27,6 +27,9 @@ Penyempurnaan tampilan lintas layar. Hanya menambah/menimpa gaya dan merapikan D
 - Saat ujian berjalan (`body.bs-run`), jejak halaman dan baris konteks disembunyikan.
 - Formulir admin: jarak antar kolom dan ke tombol (Akses latihan); pesan galat merah menjadi kotak peringatan; lencana "Soal siap" di baris sendiri; jejak tanpa tombol Kembali rata kiri.
 
+## Beranda lebih padat (HP)
+Hero lebih rendah, gambar motor dekoratif disembunyikan di layar sempit (menabrak pil dan tombol segarkan), ikon dan padding pintasan dikecilkan, dan baris "Terakhir dibuka" memudar di tepi kanan sebagai petunjuk geser.
+
 ## Belum dikerjakan (saran tahap berikut)
 - Layar ujian CBT (pengatur waktu, navigator soal): perlu uji dengan data nyata sebelum diubah.
 - Mode Appwrite dan font Google belum diuji di lingkungan ini.

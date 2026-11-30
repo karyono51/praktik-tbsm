@@ -145,6 +145,23 @@ p.note[style*="var(--bad)"]{padding:10px 12px;border:1px solid color-mix(in srgb
 /* jejak tanpa tombol Kembali (formulir): rata kiri, bukan menggantung di kanan */
 @media(max-width:600px){.bc-row:not(:has(.bc-back))>.bc{text-align:left}.bc-row:not(:has(.bc-back))>.bc ol{justify-content:flex-start}}
 
+/* ---------- 10. Beranda lebih padat: hero lebih rendah, pintasan lebih banyak terlihat tanpa menggulir ---------- */
+@media(max-width:600px){
+ header.top.big{padding-bottom:22px;margin-bottom:12px}
+ header.top.big .logo{width:58px;height:58px}
+ header.top.big .logobtn{width:58px;height:60px}
+ header.top.big .hello b{font-size:clamp(20px,6vw,25px)}
+ header.top.big .hi .mail{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ header.top.big .hi .hmeta{margin-top:6px}
+ /* gambar motor dekoratif disembunyikan di layar sempit: menabrak pil peran/sekolah dan tombol segarkan */
+ header.top.big svg.moto{display:none}
+ .tiles:not(.n5) .tile{padding:12px 6px 10px;gap:8px;border-radius:18px}
+ .tiles:not(.n5) .tile .ico{width:48px;height:48px;border-radius:16px}
+ .tiles.n7 .tile:last-child,.tiles.n13 .tile:last-child{padding:10px 8px}
+ /* "Terakhir dibuka": pudar di tepi kanan sebagai petunjuk bisa digeser */
+ .ux-rc{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
+}
+
 /* ---------- 8. Aksesibilitas ---------- */
 .ux-skip{position:fixed;left:12px;top:-60px;z-index:2000;padding:10px 16px;border:0;border-radius:12px;background:var(--accent);color:var(--onc);font-weight:700;box-shadow:var(--sh)}
 .ux-skip:focus{top:calc(10px + env(safe-area-inset-top))}
