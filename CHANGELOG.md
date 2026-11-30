@@ -1,3 +1,8 @@
+## UKK kelas XI: Pemeriksaan Celah Klep (Honda Supra Fit dan Suzuki Smash)
+- Unit baru `UKK-XI-2` (Honda Supra Fit) dan `UKK-XI-3` (Suzuki Smash), kelas XI, 30 menit, 10 butir; berpasangan dengan lembar **Observasi XI-2** dan **XI-3** (20 aspek tiap lembar); aturan angka untuk celah IN dan EX (rentang); prasyarat praktik 5 soal tiap unit. Rincian dan sumber angka di `docs-OBSERVASI-UKK.md` dan `docs-UKK-GERBANG.md`.
+- Catatan: celah Smash 0,07 mm (toleransi ± 0,02 mm sebagai acuan) dari daftar sekunder; cocokkan ke buku manual Suzuki sebelum dipakai.
+- Uji: `tools/uji-ukk-xi2-xi3.mjs` (38); `uji-ukk-xi1` dan `uji-observasi-editor` disesuaikan.
+
 ## Hemat database reads: siswa hanya membaca LKPD terbit dan aktif
 - `core.js` (`muatData`): untuk siswa, `lkpd_modules` dibaca dengan saringan `status=published` dan `active=true` (memakai indeks `idx_lkpd_modules_status`), jadi draf dan LKPD nonaktif tidak lagi dihitung sebagai reads. Guru/admin tetap membaca semuanya. Bila saringan gagal (indeks hilang), otomatis kembali membaca semua modul seperti semula.
 - Uji: `uji-baca-bertahap` bertambah (draf tidak terbaca siswa; cadangan saat saringan gagal).

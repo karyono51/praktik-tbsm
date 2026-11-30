@@ -48,6 +48,60 @@ OBU.lembar.push({k:'cvt11',tk:'XI',waktu:'30 Menit',nama:'Observasi XI-1 · Komp
   [19,'Mengisi hasil pemeriksaan dengan jujur dan lengkap',''],
   [20,'Menarik kesimpulan sesuai standar/spesifikasi','']]}
 ]});
+/* Lembar kelas XI: Pemeriksaan Celah Klep (Honda Supra Fit), tingkat XI, 30 menit. Angka acuan sama dengan UKK-XI-2. */
+OBU.lembar.push({k:'klep11a',tk:'XI',waktu:'30 Menit',nama:'Observasi XI-2 · Celah Klep Honda Supra Fit (Kelas XI)',judul:'Pemeriksaan Celah Klep',g:[
+ {g:'A. Persiapan',t:[
+  [1,'Memakai pakaian kerja dan APD (wearpack, sepatu tertutup, kacamata pelindung)',''],
+  [2,'Menyiapkan alat dan bahan sesuai kebutuhan pekerjaan (feeler gauge, kunci penyetel, kunci torsi, paking/O-ring cadangan)',''],
+  [3,'Memeriksa kondisi alat ukur sebelum dipakai','Bilah feeler gauge lurus, tidak berkarat, dan ukuran terbaca jelas.'],
+  [4,'Memposisikan sepeda motor dengan aman (standar tengah), kontak OFF, transmisi netral, mesin dingin','']]},
+ {g:'B. Proses kerja (10 item)',t:[
+  [5,'Persiapan pemeriksaan: memastikan mesin dingin dan mengidentifikasi tipe motor','Siswa memastikan mesin dingin (sama dengan suhu ruang) dan mengacu ke buku manual Honda Supra Fit.'],
+  [6,'Membuka tutup kepala silinder dan tutup lubang pemeriksaan','Siswa membuka tutup dengan urutan yang benar, mengelompokkan baut, dan memeriksa paking atau O-ring.'],
+  [7,'Menempatkan piston di TMA langkah kompresi','Siswa memutar rotor sampai tanda T segaris tanda index dan tanda noken as sesuai buku manual, dan memastikan kedua rocker arm longgar (langkah kompresi).'],
+  [8,'Mengukur celah klep IN','Siswa mengukur dengan feeler gauge dan membandingkan hasil dengan standar IN dan EX 0,05 ± 0,02 mm (batas 0,03–0,07 mm).'],
+  [9,'Mengukur celah klep EX','Siswa mengukur dengan feeler gauge dan membandingkan hasil dengan standar IN dan EX 0,05 ± 0,02 mm (batas 0,03–0,07 mm).'],
+  [10,'Menyetel celah klep bila di luar standar','Siswa mengendurkan locknut, memutar adjuster hingga feeler gauge sedikit tertahan, menahan adjuster saat locknut dikencangkan.'],
+  [11,'Memeriksa ulang celah klep setelah locknut dikencangkan','Siswa mengukur ulang IN dan EX dan memastikan keduanya 0,03–0,07 mm.'],
+  [12,'Memeriksa kondisi rocker arm, adjuster, dan ujung batang klep','Siswa memeriksa keausan, goresan, ulir adjuster, dan kebocoran oli.'],
+  [13,'Memasang kembali tutup dan komponen','Siswa memasang paking atau O-ring, mengencangkan baut bersilang sesuai torsi buku manual, dan tidak ada komponen tertinggal.'],
+  [14,'Memutuskan kondisi celah klep dan tindak lanjut','Siswa memutuskan Sesuai atau Tidak sesuai untuk tiap klep, menyebut tindakan dan alasannya.']]},
+ {g:'C. K3 dan lingkungan',t:[
+  [15,'Menerapkan K3 selama bekerja (mesin dingin, tangan jauh dari bagian panas dan berputar)',''],
+  [16,'Menangani oli bekas, kain kotor, dan limbah dengan benar',''],
+  [17,'Merapikan dan membersihkan area kerja serta alat setelah selesai (5R)','']]},
+ {g:'D. Hasil dan waktu',t:[
+  [18,'Menyelesaikan pekerjaan dalam 30 menit',''],
+  [19,'Mengisi hasil pemeriksaan dengan jujur dan lengkap',''],
+  [20,'Menarik kesimpulan sesuai standar/spesifikasi','']]}
+]});
+/* Lembar kelas XI: Pemeriksaan Celah Klep (Suzuki Smash), tingkat XI, 30 menit. Angka acuan sama dengan UKK-XI-3. */
+OBU.lembar.push({k:'klep11b',tk:'XI',waktu:'30 Menit',nama:'Observasi XI-3 · Celah Klep Suzuki Smash (Kelas XI)',judul:'Pemeriksaan Celah Klep',g:[
+ {g:'A. Persiapan',t:[
+  [1,'Memakai pakaian kerja dan APD (wearpack, sepatu tertutup, kacamata pelindung)',''],
+  [2,'Menyiapkan alat dan bahan sesuai kebutuhan pekerjaan (feeler gauge, kunci penyetel, kunci torsi, paking/O-ring cadangan)',''],
+  [3,'Memeriksa kondisi alat ukur sebelum dipakai','Bilah feeler gauge lurus, tidak berkarat, dan ukuran terbaca jelas.'],
+  [4,'Memposisikan sepeda motor dengan aman (standar tengah), kontak OFF, transmisi netral, mesin dingin','']]},
+ {g:'B. Proses kerja (10 item)',t:[
+  [5,'Persiapan pemeriksaan: memastikan mesin dingin dan mengidentifikasi tipe motor','Siswa memastikan mesin dingin (sama dengan suhu ruang) dan mengacu ke buku manual Suzuki Smash.'],
+  [6,'Membuka tutup kepala silinder dan tutup lubang pemeriksaan','Siswa membuka tutup dengan urutan yang benar, mengelompokkan baut, dan memeriksa paking atau O-ring.'],
+  [7,'Menempatkan piston di TMA langkah kompresi','Siswa memutar rotor sampai tanda T segaris tanda index dan tanda noken as sesuai buku manual, dan memastikan kedua rocker arm longgar (langkah kompresi).'],
+  [8,'Mengukur celah klep IN','Siswa mengukur dengan feeler gauge dan membandingkan hasil dengan standar IN dan EX 0,07 mm ± 0,02 mm (verifikasi buku manual Suzuki) (batas 0,05–0,09 mm).'],
+  [9,'Mengukur celah klep EX','Siswa mengukur dengan feeler gauge dan membandingkan hasil dengan standar IN dan EX 0,07 mm ± 0,02 mm (verifikasi buku manual Suzuki) (batas 0,05–0,09 mm).'],
+  [10,'Menyetel celah klep bila di luar standar','Siswa mengendurkan locknut, memutar adjuster hingga feeler gauge sedikit tertahan, menahan adjuster saat locknut dikencangkan.'],
+  [11,'Memeriksa ulang celah klep setelah locknut dikencangkan','Siswa mengukur ulang IN dan EX dan memastikan keduanya 0,05–0,09 mm.'],
+  [12,'Memeriksa kondisi rocker arm, adjuster, dan ujung batang klep','Siswa memeriksa keausan, goresan, ulir adjuster, dan kebocoran oli.'],
+  [13,'Memasang kembali tutup dan komponen','Siswa memasang paking atau O-ring, mengencangkan baut bersilang sesuai torsi buku manual, dan tidak ada komponen tertinggal.'],
+  [14,'Memutuskan kondisi celah klep dan tindak lanjut','Siswa memutuskan Sesuai atau Tidak sesuai untuk tiap klep, menyebut tindakan dan alasannya.']]},
+ {g:'C. K3 dan lingkungan',t:[
+  [15,'Menerapkan K3 selama bekerja (mesin dingin, tangan jauh dari bagian panas dan berputar)',''],
+  [16,'Menangani oli bekas, kain kotor, dan limbah dengan benar',''],
+  [17,'Merapikan dan membersihkan area kerja serta alat setelah selesai (5R)','']]},
+ {g:'D. Hasil dan waktu',t:[
+  [18,'Menyelesaikan pekerjaan dalam 30 menit',''],
+  [19,'Mengisi hasil pemeriksaan dengan jujur dan lengkap',''],
+  [20,'Menarik kesimpulan sesuai standar/spesifikasi','']]}
+]});
 /* Registri lembar: tiap lembar punya judul tugas, grup butir, dan daftar datar sendiri. Lembar lama (tanpa payload.lembar) = 'vario'. */
 /* Aspek punya ID tetap (t[3], bila ada; bawaan = 'u'+nomor) supaya nilai observasi lama tidak bergeser saat urutan atau nomor aspek diubah di editor (js/observasi-editor.js). */
 function obuBangun(L){

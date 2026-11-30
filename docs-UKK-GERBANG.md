@@ -19,6 +19,8 @@ Siswa harus lulus **prasyarat praktik** sebelum memulai unit UKK. Aturannya disa
 | `UKK-X-1` Pengukuran Arus, Tegangan, dan Hambatan pada Rangkaian Lampu | X | multimeter VDC dan jack, rata-rata tiga kali ukur (standar min. 12,4 V), bahaya ammeter paralel, ohmmeter dan nol alat, kasus data rangkaian |
 | `UKK-XI-1` Pemeriksaan Komponen Sistem CVT | XI | V-belt (nilai terkecil terhadap batas servis 17,5 mm), mangkok kopling (batas servis 112,5 mm), SST dan pegas puli sekunder, roller dan kanvas satu set, kasus keputusan Layak pakai atau Ganti |
 
+| `UKK-XI-2` Pemeriksaan Celah Klep (Honda Supra Fit) | XI | posisi TMA langkah kompresi dan mesin dingin, keputusan IN 0,10 mm terhadap 0,05 ± 0,02 mm, akibat celah terlalu rapat, prosedur penyetelan (feeler gauge, locknut, ukur ulang), kasus IN 0,04 mm dan EX 0,10 mm |
+| `UKK-XI-3` Pemeriksaan Celah Klep (Suzuki Smash) | XI | tanda rocker arm bebas pada TMA kompresi, keputusan IN 0,03 mm dan EX 0,08 mm terhadap 0,05 sampai 0,09 mm, adjuster ikut berputar saat locknut dikencangkan, akibat celah terlalu longgar, kasus IN 0,06 mm dan EX 0,11 mm |
 Soal bawaan ada di `UKK_GERBANG` (kunci ID unit); guru dapat menggantinya lewat editor. Unit lain (UKK-1 sampai UKK-4) tidak berprasyarat. Unit hasil **Duplikat** (ID baru) tidak membawa soal, tetapi gerbangnya dapat dibuat di editor (bagian Editor prasyarat).
 
 ## Alur siswa

@@ -139,3 +139,17 @@ Unit UKK-X-1 dan UKK-XI-1 memiliki prasyarat praktik sebelum siswa memulai unit 
 **Penyimpanan**: dokumen `jenis:'obsukk'` di koleksi `lkpd_modules` (id `OBSUKK-<kode lembar>`, status draft, sehingga siswa tidak membacanya), ikut sinkronisasi dan antrean offline, tanpa perubahan skema Appwrite. `reset:true` = kembali ke bawaan, `dihapus:true` = lembar buatan diarsipkan. Draf otomatis di perangkat: `tbsm-obs-editor-draft:<kode>`.
 
 **Catatan**: lembar dipakai bersama semua sekolah (judul, waktu, dan kendaraan di layar dan PDF tetap mengikuti unit yang terhubung). Excel rekap memuat satu kolom per lembar yang terdaftar, termasuk lembar buatan.
+
+## Unit UKK kelas XI: Pemeriksaan Celah Klep (UKK-XI-2 Honda Supra Fit, UKK-XI-3 Suzuki Smash)
+- Dua unit baru di `js/data.js` (kelas XI, 30 menit, 10 butir, butir 9 kritis): `UKK-XI-2` **Honda Supra Fit** dan `UKK-XI-3` **Suzuki Smash**. Urutan butir: persiapan (mesin dingin), membuka tutup, piston TMA langkah kompresi, celah IN, celah EX, penyetelan, ukur ulang setelah locknut dikencangkan, kondisi rocker arm dan adjuster, pemasangan, keputusan dan tindak lanjut.
+- Berpasangan dengan lembar **Observasi XI-2** (`klep11a`) dan **Observasi XI-3** (`klep11b`), masing-masing 20 aspek (4+10+3+3) di `js/observasi-ukk.js`; pasangan bawaan di `UO_BAWAAN` (`js/ukk-observasi.js`).
+- Aturan angka (`js/ukk-aturan.js`): butir 4 (IN), 5 (EX), dan 7 (IN; EX setelah disetel) berangka dengan rentang. Celah di luar rentang (terlalu rapat atau terlalu longgar) harus diputuskan Tidak sesuai dan Catatan tindakan wajib terisi.
+- Prasyarat praktik: 5 soal tiap unit (3 PG, 1 PG kompleks, 1 PG kategori) di `UKK_GERBANG` (`js/ukk-gerbang.js`); dapat diganti lewat Editor prasyarat.
+
+| Unit | Motor | Celah IN dan EX (mesin dingin) | Rentang dalam aturan |
+|---|---|---|---|
+| UKK-XI-2 | Honda Supra Fit | 0,05 ± 0,02 mm | 0,03 sampai 0,07 mm |
+| UKK-XI-3 | Suzuki Smash | 0,07 mm (toleransi ± 0,02 mm dipakai sebagai acuan) | 0,05 sampai 0,09 mm |
+
+**Verifikasi angka.** Supra Fit 0,05 ± 0,02 mm mengacu ke tabel setelan klep Honda (Buku Pedoman Reparasi AHASS, dikutip situs dealer). Smash 0,07 mm bersumber dari daftar sekunder (Moladin); toleransi ± 0,02 mm adalah asumsi. **Cocokkan ke buku manual Suzuki Smash sebelum dipakai untuk UKK.** Untuk mengubah angka: `js/ukk-aturan.js` (kunci `UKK-XI-3-3`, `-4`, `-6`), teks standar di `js/data.js` (unit `UKK-XI-3`), soal di `js/ukk-gerbang.js` (kunci `UKK-XI-3`), dan keterangan lembar `klep11b` di `js/observasi-ukk.js`. Standar tiap butir juga dapat diubah dari editor unit.
+- Uji: `tools/uji-ukk-xi2-xi3.mjs` (38). Uji `uji-ukk-xi1.mjs` dan `uji-observasi-editor.mjs` disesuaikan (8 unit UKK, 8 lembar bawaan).

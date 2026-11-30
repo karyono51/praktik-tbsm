@@ -35,7 +35,13 @@ var UKK_ATURAN={
  'UKK-XI-1-2':{p:[{min:17.3}],h:'Diameter terkecil (mm)'},
  'UKK-XI-1-3':{p:[{min:2}],tk:1,h:'Tebal kanvas (mm) dan kondisi pegas'},
  'UKK-XI-1-6':{p:[{max:112.5}],h:'Diameter dalam (mm)'},
- 'UKK-XI-1-7':{p:[{min:124.7}],tk:1,h:'Panjang bebas (mm) dan kekenduran'}
+ 'UKK-XI-1-7':{p:[{min:124.7}],tk:1,h:'Panjang bebas (mm) dan kekenduran'},
+ 'UKK-XI-2-3':{p:[{r:[0.03,0.07]}],h:'Celah IN (mm)'},
+ 'UKK-XI-2-4':{p:[{r:[0.03,0.07]}],h:'Celah EX (mm)'},
+ 'UKK-XI-2-6':{p:[{r:[0.03,0.07]},{r:[0.03,0.07]}],h:'IN; EX setelah disetel (mm)'},
+ 'UKK-XI-3-3':{p:[{r:[0.05,0.09]}],h:'Celah IN (mm)'},
+ 'UKK-XI-3-4':{p:[{r:[0.05,0.09]}],h:'Celah EX (mm)'},
+ 'UKK-XI-3-6':{p:[{r:[0.05,0.09]},{r:[0.05,0.09]}],h:'IN; EX setelah disetel (mm)'}
 };
 var UKK_EPS=1e-9;
 var UKK_KURANG={hasil:'hasil aktual',status:'status',angka:'angka',teks:'teks',catatan:'catatan'};

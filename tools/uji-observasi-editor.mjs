@@ -55,8 +55,8 @@ const lb = (k) => run(`OBU.lb['${k}']`);
 const asli = () => run("OBE.BASE.filter(function(b){return b.k==='tegangan'})[0]");
 
 /* ---- 1. Keadaan awal ---- */
-T('6 lembar terdaftar', run('OBU.lembar.length') === 6);
-T('BASE menyimpan 6 lembar', run('OBE.BASE.length') === 6);
+T('8 lembar terdaftar', run('OBU.lembar.length') === 8);
+T('BASE menyimpan 8 lembar', run('OBE.BASE.length') === 8);
 T('lembar X dan XI dapat diedit', run("obeBolehEdit('tegangan')&&obeBolehEdit('cvt11')"));
 T('lembar XII tidak dapat diedit', run("!obeBolehEdit('vario')&&!obeBolehEdit('cvt')&&!obeBolehEdit('rem')&&!obeBolehEdit('bodi')"));
 T('status awal Bawaan', run("obeStatus('tegangan')") === 'Bawaan');
@@ -186,7 +186,7 @@ ketik({ obef: 'ad', gi: '1', ii: '0' }, 'Batas servis sesuai buku manual.');
 klik({ obe: 'i-tambah', gi: '1' });
 ketik({ obef: 'at', gi: '1', ii: '1' }, 'Memeriksa minyak rem');
 klik({ obe: 'simpan' });
-T('lembar baru tersimpan', lb(kb) && lb(kb).tk === 'XI' && lb(kb).flat.length === 12 && run('OBU.lembar.length') === 7);
+T('lembar baru tersimpan', lb(kb) && lb(kb).tk === 'XI' && lb(kb).flat.length === 12 && run('OBU.lembar.length') === 9);
 T('lembar baru ada di daftar pilihan unit', run("OBU.lembar.filter(function(L){return L.tk==='XI'}).map(function(L){return L.k}).indexOf('" + kb + "')") > -1);
 T('lembar baru: waktu dan nama', lb(kb).waktu === '20 Menit' && lb(kb).nama === 'Observasi XI-2 · Sistem Rem (Kelas XI)');
 T('lembar baru: status Buatan guru', run(`obeStatus('${kb}')`) === 'Buatan guru');
@@ -201,7 +201,7 @@ T('salinan: 20 aspek dan nama (salinan)', st().baru && run('obeTotal(OBE.st)') =
 T('salinan: ID aspek asli dipertahankan, kode lembar baru', st().g[0].items[0].id === 'u1' && st().k !== 'cvt11');
 ketik({ obef: 'nama' }, 'Observasi XI-3 · Salinan CVT');
 klik({ obe: 'simpan' });
-T('salinan tersimpan terpisah dari asli', run('OBU.lembar.length') === 8 && lb('cvt11').flat.length === 20 && run("OBU.lembar.filter(function(L){return /Salinan CVT/.test(L.nama)}).length") === 1);
+T('salinan tersimpan terpisah dari asli', run('OBU.lembar.length') === 10 && lb('cvt11').flat.length === 20 && run("OBU.lembar.filter(function(L){return /Salinan CVT/.test(L.nama)}).length") === 1);
 const kSalin = run("OBU.lembar.filter(function(L){return /Salinan CVT/.test(L.nama)})[0].k");
 /* ganti tingkat saat membuat baru */
 klik({ obe: 'baru', tk: 'X' }); ubah({ obef: 'b-tk' }, 'XI'); T('ganti tingkat memperbarui pilihan', st().tk === 'XI' && /Salinan: Observasi XI-1/.test(html()));
@@ -213,13 +213,13 @@ run('JOBS.push(__job)');
 klik({ obe: 'daftar' }); await tunggu(); klik({ obe: 'edit', k: kSalin });
 T('lembar buatan punya tombol Hapus, tanpa Kembalikan bawaan', /data-obe="hapus"/.test(html()) && !/data-obe="reset"/.test(html()));
 toasts.length = 0; klik({ obe: 'hapus' }); await Promise.resolve(); await Promise.resolve();
-T('hapus ditolak bila dipakai unit', toasts.some((m) => /masih dipakai unit UKK-XI-9/.test(m)) && run('OBU.lembar.length') === 8);
+T('hapus ditolak bila dipakai unit', toasts.some((m) => /masih dipakai unit UKK-XI-9/.test(m)) && run('OBU.lembar.length') === 10);
 run('JOBS.pop()');
 /* simpan observasi lama atas lembar ini, lalu hapus */
 ctx.__obs = { id: 'o1', tipe: 'ukk', payload: JSON.stringify({ v: 2, lembar: kSalin, nilai: { u1: 80 }, lvl: { u1: 3 } }) };
 run('S.observasi.push(__obs)');
 klik({ obe: 'hapus' }); await Promise.resolve(); await Promise.resolve();
-T('lembar buatan terhapus dari pilihan', run('OBU.lembar.length') === 7 && run(`OBU.lembar.every(function(L){return L.k!=='${kSalin}'})`));
+T('lembar buatan terhapus dari pilihan', run('OBU.lembar.length') === 9 && run(`OBU.lembar.every(function(L){return L.k!=='${kSalin}'})`));
 T('lembar yang dihapus diarsipkan: observasi lama tetap terbaca', !!lb(kSalin) && run('obuKey(S.observasi[0])') === kSalin && lb(kSalin).flat.length === 20);
 T('dokumen ditandai dihapus, bukan dibuang', run(`S.lkpdModules.filter(function(d){return d.k==='${kSalin}'})[0].dihapus`) === true);
 T('lembar yang dihapus tidak dapat diedit', run(`!obeBolehEdit('${kSalin}')`));

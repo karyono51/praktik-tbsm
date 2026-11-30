@@ -132,7 +132,29 @@ JOBS=[
    {id:"UKK-XI-1-6",a:'R',no:7,t:"Mangkok kopling CVT (diameter dalam dan keausan)",std:"112,0–112,2 mm; batas servis 112,5 mm; permukaan tidak bergelombang",k:false},
    {id:"UKK-XI-1-7",a:'R',no:8,t:"Per CVT (panjang bebas dan kekenduran)",std:"Panjang bebas 127,5 mm; batas servis 124,7 mm",k:false},
    {id:"UKK-XI-1-8",a:'R',no:9,t:"Memasang komponen CVT",std:"Sesuai urutan buku manual; mur dikencangkan dengan kunci torsi sesuai manual; V-belt dan puli bebas dari oli dan gemuk",k:true},
-   {id:"UKK-XI-1-9",a:'R',no:10,t:"Keputusan kondisi komponen dan tindak lanjut",std:"Tiap komponen diputuskan Layak pakai atau Ganti menurut batas servis (bukan rentang standar); roller dan kanvas diganti satu set; alasan dicatat",k:false}]}
+   {id:"UKK-XI-1-9",a:'R',no:10,t:"Keputusan kondisi komponen dan tindak lanjut",std:"Tiap komponen diputuskan Layak pakai atau Ganti menurut batas servis (bukan rentang standar); roller dan kanvas diganti satu set; alasan dicatat",k:false}]},
+ {id:'UKK-XI-2',kelas:'XI',judul:"Pemeriksaan Celah Klep",unit:"Honda Supra Fit",menit:30,ukk:true,skkni:'unit 027 (usulan, verifikasi)',form:FORM_UKK,
+  items:[{id:"UKK-XI-2-0",a:'R',no:1,t:"Persiapan: mesin dingin, motor di standar tengah, alat disiapkan",std:"Mesin dingin (suhu mesin sama dengan suhu ruang); kontak OFF, transmisi netral; feeler gauge, kunci pas/obeng penyetel, dan alat pembuka tutup siap dan bersih",k:false},
+   {id:"UKK-XI-2-1",a:'R',no:2,t:"Membuka tutup kepala silinder dan tutup lubang pemeriksaan",std:"Bagian dikelompokkan menurut letaknya; paking atau O-ring diperiksa; tidak ada kotoran masuk ke kepala silinder",k:false},
+   {id:"UKK-XI-2-2",a:'R',no:3,t:"Menempatkan piston di TMA langkah kompresi",std:"Tanda T pada rotor segaris tanda index dan tanda noken as sesuai buku manual (tanda T rotor segaris index); kedua rocker arm longgar (bebas)",k:false},
+   {id:"UKK-XI-2-3",a:'R',no:4,t:"Celah klep IN (feeler gauge)",std:"IN dan EX 0,05 ± 0,02 mm; batas 0,03–0,07 mm (mesin dingin); feeler gauge masuk sedikit tertahan",k:false},
+   {id:"UKK-XI-2-4",a:'R',no:5,t:"Celah klep EX (feeler gauge)",std:"IN dan EX 0,05 ± 0,02 mm; batas 0,03–0,07 mm (mesin dingin); feeler gauge masuk sedikit tertahan",k:false},
+   {id:"UKK-XI-2-5",a:'R',no:6,t:"Penyetelan celah klep",std:"Locknut dikendurkan, adjuster diputar sampai feeler gauge sedikit tertahan, adjuster ditahan saat locknut dikencangkan; hanya klep di luar batas yang disetel",k:false},
+   {id:"UKK-XI-2-6",a:'R',no:7,t:"Pemeriksaan ulang celah setelah locknut dikencangkan",std:"IN dan EX diukur ulang dan berada pada 0,03–0,07 mm; adjuster tidak bergeser saat locknut dikencangkan",k:false},
+   {id:"UKK-XI-2-7",a:'R',no:8,t:"Kondisi rocker arm, adjuster, dan ujung batang klep",std:"Tidak aus, tergores, atau berlubang; adjuster dan locknut tidak cacat ulir; tidak ada kebocoran oli",k:false},
+   {id:"UKK-XI-2-8",a:'R',no:9,t:"Memasang kembali tutup dan komponen",std:"Paking atau O-ring terpasang baik; baut dikencangkan bersilang dan sesuai torsi buku manual; tanda dan komponen tidak tertinggal",k:true},
+   {id:"UKK-XI-2-9",a:'R',no:10,t:"Keputusan kondisi celah klep dan tindak lanjut",std:"Tiap klep diputuskan Sesuai atau Tidak sesuai terhadap standar; tindakan (disetel, atau cek komponen) dan alasannya dicatat",k:false}]},
+ {id:'UKK-XI-3',kelas:'XI',judul:"Pemeriksaan Celah Klep",unit:"Suzuki Smash",menit:30,ukk:true,skkni:'unit 027 (usulan, verifikasi)',form:FORM_UKK,
+  items:[{id:"UKK-XI-3-0",a:'R',no:1,t:"Persiapan: mesin dingin, motor di standar tengah, alat disiapkan",std:"Mesin dingin (suhu mesin sama dengan suhu ruang); kontak OFF, transmisi netral; feeler gauge, kunci pas/obeng penyetel, dan alat pembuka tutup siap dan bersih",k:false},
+   {id:"UKK-XI-3-1",a:'R',no:2,t:"Membuka tutup kepala silinder dan tutup lubang pemeriksaan",std:"Bagian dikelompokkan menurut letaknya; paking atau O-ring diperiksa; tidak ada kotoran masuk ke kepala silinder",k:false},
+   {id:"UKK-XI-3-2",a:'R',no:3,t:"Menempatkan piston di TMA langkah kompresi",std:"Tanda T pada rotor segaris tanda index dan tanda noken as sesuai buku manual (tanda T rotor segaris index); kedua rocker arm longgar (bebas)",k:false},
+   {id:"UKK-XI-3-3",a:'R',no:4,t:"Celah klep IN (feeler gauge)",std:"IN dan EX 0,07 mm (toleransi ± 0,02 mm, verifikasi buku manual Suzuki); batas 0,05–0,09 mm (mesin dingin); feeler gauge masuk sedikit tertahan",k:false},
+   {id:"UKK-XI-3-4",a:'R',no:5,t:"Celah klep EX (feeler gauge)",std:"IN dan EX 0,07 mm (toleransi ± 0,02 mm, verifikasi buku manual Suzuki); batas 0,05–0,09 mm (mesin dingin); feeler gauge masuk sedikit tertahan",k:false},
+   {id:"UKK-XI-3-5",a:'R',no:6,t:"Penyetelan celah klep",std:"Locknut dikendurkan, adjuster diputar sampai feeler gauge sedikit tertahan, adjuster ditahan saat locknut dikencangkan; hanya klep di luar batas yang disetel",k:false},
+   {id:"UKK-XI-3-6",a:'R',no:7,t:"Pemeriksaan ulang celah setelah locknut dikencangkan",std:"IN dan EX diukur ulang dan berada pada 0,05–0,09 mm; adjuster tidak bergeser saat locknut dikencangkan",k:false},
+   {id:"UKK-XI-3-7",a:'R',no:8,t:"Kondisi rocker arm, adjuster, dan ujung batang klep",std:"Tidak aus, tergores, atau berlubang; adjuster dan locknut tidak cacat ulir; tidak ada kebocoran oli",k:false},
+   {id:"UKK-XI-3-8",a:'R',no:9,t:"Memasang kembali tutup dan komponen",std:"Paking atau O-ring terpasang baik; baut dikencangkan bersilang dan sesuai torsi buku manual; tanda dan komponen tidak tertinggal",k:true},
+   {id:"UKK-XI-3-9",a:'R',no:10,t:"Keputusan kondisi celah klep dan tindak lanjut",std:"Tiap klep diputuskan Sesuai atau Tidak sesuai terhadap standar; tindakan (disetel, atau cek komponen) dan alasannya dicatat",k:false}]}
 ];
 JOBS_ARSIP=JOBS_ARSIP.concat(JOBS);
 function jobById(id){return JOBS.filter(function(j){return j.id===id})[0]||JOBS_ARSIP.filter(function(j){return j.id===id})[0]}
