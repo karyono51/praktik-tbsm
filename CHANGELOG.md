@@ -1,3 +1,9 @@
+## Beranda publik sebelum login dengan alat bantu otomotif
+- `js/publik.js` (baru) dan `css/publik.css` (baru): tampilan awal bukan lagi formulir login. Pengunjung melihat hero, **empat alat bantu otomotif gratis** (kalkulator mesin: volume silinder, rasio kompresi, konsumsi BBM, jadwal servis; arti lampu indikator; cek gejala per langkah dengan ceklis; kamus istilah), ringkasan fitur untuk warga sekolah, serta kartu dua sekolah dengan tautan peta dan tombol masuk.
+- Login dibuka lewat tombol **Masuk** (alamat `#masuk`, tombol back kembali ke Beranda). Tautan `tentang.html` ke `?s=df#masuk` dan `?s=medina#masuk` langsung ke login sekolah itu. Pengguna yang sesinya masih aktif tetap langsung masuk.
+- Semua alat berjalan di perangkat: tanpa server, tanpa data pengguna, ikut tersimpan di cache offline. Lembar alat memakai state `{sheet:'pb'}` sehingga tombol back HP menutup lembar (back.js mengabaikannya). Mode gelap, reduced-motion, dan tombol Pasang di HP dan Bagikan ikut didukung.
+- `viewLogin()` dibungkus; layar login lama tidak berubah selain tombol Beranda. Uji: `tools/uji-publik.mjs` (17). Dokumen: `docs-PUBLIK.md`.
+
 ## Akses latihan dibuka guru dan pembacaan bank soal lebih hemat (CBT tetap mode aman)
 - `js/akses-latihan.js` (baru) dan `js/banksoal.js`: siswa hanya bisa memulai **Latihan** bila guru/admin membuka aksesnya (per tingkat X/XI/XII atau semua, jadwal buka/tutup opsional). Tanpa akses, kartu Latihan menampilkan "Latihan belum dibuka oleh guru" dan aksi Mulai latihan ditolak. Ujian tetap lewat sesi (aktif, jadwal, token).
 - Kartu **Akses latihan siswa** ada di CBT Online guru (tab Sesi): Buka akses latihan, Tutup/Buka, Hapus.
