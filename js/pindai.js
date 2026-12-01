@@ -739,7 +739,7 @@ function pdOcrPustaka(){
  if(window.Tesseract&&window.Tesseract.createWorker)return Promise.resolve(true);
  if(pdOcrJanji)return pdOcrJanji;
  pdOcrJanji=new Promise(function(res){
-  var sc=document.createElement('script');sc.src=PD_OCR_JS;sc.integrity='sha384-x6URQJIpUembdvHMRULePqlNucmjbzA1M+zntAl+KLgR33ZB74jAO1gdQ1qqIEtc';sc.crossOrigin='anonymous';
+  var sc=document.createElement('script');sc.src=PD_OCR_JS;sc.crossOrigin='anonymous';
   sc.onload=function(){var ok=!!(window.Tesseract&&window.Tesseract.createWorker);if(!ok)pdOcrJanji=null;res(ok)};
   sc.onerror=function(){pdOcrJanji=null;res(false)};
   document.head.appendChild(sc);
