@@ -31,23 +31,45 @@ function pdOtsu(y){
  for(i=0;i<256;i++){wB+=h[i];if(!wB)continue;wF=n-wB;if(!wF)break;sB+=i*h[i];mB=sB/wB;mF=(sum-sB)/wF;v=wB*wF*(mB-mF)*(mB-mF);if(v>mx){mx=v;t=i}}
  return t;
 }
-/* komponen terhubung (4 arah) terbesar pada topeng biner; mengembalikan luas dan empat titik ekstrem */
-function pdKomponen(m,w,h){
- var N=w*h,lab=new Int32Array(N),st=new Int32Array(N),id=0,best=null,i,sp,p,x,y,n,s,t,e;
+/* komponen terhubung (4 arah) pada topeng biner; mengembalikan daftar terbesar (maks. 6): luas, empat titik ekstrem,
+   titik berat, dan jumlah piksel yang menempel tepi foto */
+function pdKomponenSemua(m,w,h){
+ var N=w*h,lab=new Int32Array(N),st=new Int32Array(N),id=0,out=[],i,sp,p,x,y,n,s,t,e,sx,sy,tp;
  for(i=0;i<N;i++){
   if(!m[i]||lab[i])continue;
-  id++;sp=0;st[sp++]=i;lab[i]=id;n=0;e={tl:[0,0,1e9],br:[0,0,-1e9],tr:[0,0,-1e9],bl:[0,0,1e9]};
+  id++;sp=0;st[sp++]=i;lab[i]=id;n=0;sx=sy=tp=0;e={tl:[0,0,1e9],br:[0,0,-1e9],tr:[0,0,-1e9],bl:[0,0,1e9]};
   while(sp){
-   p=st[--sp];x=p%w;y=(p-x)/w;n++;s=x+y;t=x-y;
+   p=st[--sp];x=p%w;y=(p-x)/w;n++;s=x+y;t=x-y;sx+=x;sy+=y;
+   if(x===0||y===0||x===w-1||y===h-1)tp++;
    if(s<e.tl[2])e.tl=[x,y,s];if(s>e.br[2])e.br=[x,y,s];if(t>e.tr[2])e.tr=[x,y,t];if(t<e.bl[2])e.bl=[x,y,t];
    if(x>0&&m[p-1]&&!lab[p-1]){lab[p-1]=id;st[sp++]=p-1}
    if(x<w-1&&m[p+1]&&!lab[p+1]){lab[p+1]=id;st[sp++]=p+1}
    if(y>0&&m[p-w]&&!lab[p-w]){lab[p-w]=id;st[sp++]=p-w}
    if(y<h-1&&m[p+w]&&!lab[p+w]){lab[p+w]=id;st[sp++]=p+w}
   }
-  if(!best||n>best.n)best={n:n,tl:e.tl,tr:e.tr,br:e.br,bl:e.bl};
+  out.push({n:n,tl:e.tl,tr:e.tr,br:e.br,bl:e.bl,cx:sx/n,cy:sy/n,tepi:tp});
  }
- return best;
+ out.sort(function(a,b){return b.n-a.n});
+ return out.slice(0,6);
+}
+function pdKomponen(m,w,h){var l=pdKomponenSemua(m,w,h);return l.length?l[0]:null}
+/* pembukaan morfologi (erosi lalu dilasi, jendela persegi radius r): memutus jembatan tipis antara kertas dan benda terang di dekatnya */
+function pdBuka(m,w,h,r){
+ var N=w*h,a=new Uint8Array(N),b=new Uint8Array(N),o=new Uint8Array(N),x,y,k,v;
+ function geser(src,dst,hor,min){
+  var i,j,lim=hor?w:h,len=hor?h:w,nv;
+  for(j=0;j<len;j++)for(i=0;i<lim;i++){
+   v=min?1:0;
+   for(k=-r;k<=r;k++){
+    nv=i+k;
+    if(nv<0||nv>=lim){if(min){v=0;break}else continue}
+    if(src[hor?j*w+nv:nv*w+j]){if(!min){v=1;break}}else if(min){v=0;break}
+   }
+   dst[hor?j*w+i:i*w+j]=v;
+  }
+ }
+ geser(m,a,true,true);geser(a,b,false,true);geser(b,a,true,false);geser(a,o,false,false);
+ return o;
 }
 function pdLuas(p){var a=0,i,j;for(i=0;i<p.length;i++){j=(i+1)%p.length;a+=p[i].x*p[j].y-p[j].x*p[i].y}return Math.abs(a)/2}
 function pdKonveks(p){
@@ -58,21 +80,88 @@ function pdKonveks(p){
 }
 var PD_PENUH=[{x:.04,y:.04},{x:.96,y:.04},{x:.96,y:.96},{x:.04,y:.96}];
 /* Deteksi kertas: pisahkan terang/gelap dengan Otsu (dua kemungkinan: kertas lebih terang atau lebih gelap dari alas),
-   ambil komponen terbesar, titik ekstremnya jadi sudut. Hasil {ok, c:[TL,TR,BR,BL] (0..1)}; bila tak yakin ok=false dan c = hampir seluruh foto. */
-function pdDeteksi(im){
+   lalu buka topeng (memutus benda terang yang menempel, mis. kotak plastik) dan nilai beberapa komponen terbesar:
+   persegi panjang (luas komponen dibanding luas segi empatnya), letak dekat tengah, rasio sisi mendekati kertas (A4/F4),
+   dan tidak menempel tepi foto. Titik ekstrem komponen terbaik jadi sudut. Hasil {ok, c:[TL,TR,BR,BL] (0..1)};
+   bila tak yakin ok=false dan c = hampir seluruh foto. */
+/* tepi kuat (selisih luma antar tetangga) dipakai memotong topeng: benda terang yang menempel pada kertas biasanya
+   terpisah oleh tepi tegas, sedangkan bayangan pada kertas berubah halus */
+function pdTepi(y,w,h,ambang){
+ var e=new Uint8Array(w*h),x,yy,i,gx,gy;
+ for(yy=1;yy<h-1;yy++)for(x=1;x<w-1;x++){i=yy*w+x;gx=y[i+1]-y[i-1];gy=y[i+w]-y[i-w];if(gx<0)gx=-gx;if(gy<0)gy=-gy;if(gx>ambang||gy>ambang)e[i]=1}
+ return e;
+}
+/* komponen dari topeng yang sudah dipotong; label lalu diperluas d piksel ke topeng asli (tanpa menyatukan komponen)
+   supaya sudutnya kembali ke tepi kertas yang sebenarnya */
+function pdKomponenPotong(m,cut,w,h,d){
+ var N=w*h,lab=new Int32Array(N),st=new Int32Array(N),id=0,i,sp,p,x,y,pass,nl,tmp,out,n,s,t,e,sx,sy,tp,res={},c,ids;
+ for(i=0;i<N;i++){
+  if(!cut[i]||lab[i])continue;
+  id++;sp=0;st[sp++]=i;lab[i]=id;
+  while(sp){p=st[--sp];x=p%w;y=(p-x)/w;
+   if(x>0&&cut[p-1]&&!lab[p-1]){lab[p-1]=id;st[sp++]=p-1}
+   if(x<w-1&&cut[p+1]&&!lab[p+1]){lab[p+1]=id;st[sp++]=p+1}
+   if(y>0&&cut[p-w]&&!lab[p-w]){lab[p-w]=id;st[sp++]=p-w}
+   if(y<h-1&&cut[p+w]&&!lab[p+w]){lab[p+w]=id;st[sp++]=p+w}}
+ }
+ for(pass=0;pass<d;pass++){
+  nl=new Int32Array(lab);
+  for(y=0;y<h;y++)for(x=0;x<w;x++){i=y*w+x;if(lab[i]||!m[i])continue;
+   if(x>0&&lab[i-1])nl[i]=lab[i-1];else if(x<w-1&&lab[i+1])nl[i]=lab[i+1];else if(y>0&&lab[i-w])nl[i]=lab[i-w];else if(y<h-1&&lab[i+w])nl[i]=lab[i+w]}
+  lab=nl;
+ }
+ for(i=0;i<N;i++){id=lab[i];if(!id)continue;x=i%w;y=(i-x)/w;s=x+y;t=x-y;
+  c=res[id];if(!c){c=res[id]={n:0,sx:0,sy:0,tepi:0,tl:[0,0,1e9],br:[0,0,-1e9],tr:[0,0,-1e9],bl:[0,0,1e9]}}
+  c.n++;c.sx+=x;c.sy+=y;if(x===0||y===0||x===w-1||y===h-1)c.tepi++;
+  if(s<c.tl[2])c.tl=[x,y,s];if(s>c.br[2])c.br=[x,y,s];if(t>c.tr[2])c.tr=[x,y,t];if(t<c.bl[2])c.bl=[x,y,t]}
+ out=[];for(ids in res){c=res[ids];c.cx=c.sx/c.n;c.cy=c.sy/c.n;out.push(c)}
+ out.sort(function(a,b){return b.n-a.n});
+ return out.slice(0,6);
+}
+/* seberapa banyak titik di sisi segi empat yang punya tepi gambar di dekatnya (0..1); sisi yang menempel tepi foto dianggap selaras.
+   Gabungan kertas + benda lain punya sisi yang memotong isi gambar, jadi nilainya rendah. */
+function pdSelaras(q,e,w,h){
+ var j,s,t,a,b,x,y,dx,dy,ok=0,tot=0,xx,yy,ada,R=24;
+ for(j=0;j<4;j++){a=q[j];b=q[(j+1)%4];
+  for(s=0;s<R;s++){t=(s+.5)/R;x=Math.round(a.x+(b.x-a.x)*t);y=Math.round(a.y+(b.y-a.y)*t);tot++;
+   if(x<=1||y<=1||x>=w-2||y>=h-2){ok++;continue}
+   ada=false;for(dy=-2;dy<=2&&!ada;dy++)for(dx=-2;dx<=2;dx++){xx=x+dx;yy=y+dy;if(xx>=0&&yy>=0&&xx<w&&yy<h&&e[yy*w+xx]){ada=true;break}}
+   if(ada)ok++}}
+ return ok/tot;
+}
+function pdNilai(c,w,h,e){
+ var N=w*h,diag=Math.hypot(w,h),q=[{x:c.tl[0],y:c.tl[1]},{x:c.tr[0],y:c.tr[1]},{x:c.br[0],y:c.br[1]},{x:c.bl[0],y:c.bl[1]}],
+  a=pdLuas(q),fr=a/N,rc,mn=1e9,j,b,s1,s2,rasio,asp,pus,keluar,sk,al;
+ if(fr<.1||fr>.97)return null;
+ rc=c.n/Math.max(1,a);if(rc<.72)return null;
+ if(!pdKonveks(q))return null;
+ for(j=0;j<4;j++){b=q[(j+1)%4];mn=Math.min(mn,Math.hypot(b.x-q[j].x,b.y-q[j].y))}
+ if(mn<.08*diag)return null;
+ s1=(Math.hypot(q[1].x-q[0].x,q[1].y-q[0].y)+Math.hypot(q[2].x-q[3].x,q[2].y-q[3].y))/2;
+ s2=(Math.hypot(q[2].x-q[1].x,q[2].y-q[1].y)+Math.hypot(q[3].x-q[0].x,q[3].y-q[0].y))/2;
+ rasio=Math.max(s1,s2)/Math.max(1,Math.min(s1,s2));
+ asp=Math.max(.35,Math.exp(-Math.pow((rasio-1.45)/.55,2)));
+ pus=1-.7*Math.min(1,Math.hypot(c.cx-w/2,c.cy-h/2)/(.5*diag));
+ keluar=c.tepi/(2*(w+h));
+ al=pdSelaras(q,e,w,h);
+ sk=Math.pow(Math.min(1,rc),2)*Math.sqrt(fr)*asp*pus*(keluar>.12?.6:1)*Math.max(.1,Math.pow(al,3));
+ return {sk:sk,q:q};
+}
+/* ringan=true: dipakai garis hijau langsung di kamera (lebih sedikit ambang dan bukaan, supaya HP lama tidak tersendat) */
+function pdDeteksi(im,ringan){
  var k=Math.min(1,200/Math.max(im.width,im.height)),w=Math.max(8,Math.round(im.width*k)),h=Math.max(8,Math.round(im.height*k)),
-  sm=pdKecilkan(im,w,h),y=pdLuma(sm),t=pdOtsu(y),N=w*h,diag=Math.hypot(w,h),best=null,pol,m,i,c,q,fr,rc,sk,j,mn,a,b;
+  sm=pdKecilkan(im,w,h),y=pdLuma(sm),t0=pdOtsu(y),N=w*h,best=null,pol,m,i,ri,rad,cs,ci,v,radii=ringan?[0,4]:[0,2,4],tp=pdTepi(y,w,h,10),te=pdTepi(y,w,h,7),cut,ti,ts,tt;
+ function coba(list){for(var j=0;j<list.length;j++){v=pdNilai(list[j],w,h,te);if(v&&(!best||v.sk>best.sk*1.02))best=v}}
  for(pol=0;pol<2;pol++){
-  m=new Uint8Array(N);for(i=0;i<N;i++)m[i]=pol?(y[i]<=t?1:0):(y[i]>t?1:0);
-  c=pdKomponen(m,w,h);if(!c)continue;
-  q=[{x:c.tl[0],y:c.tl[1]},{x:c.tr[0],y:c.tr[1]},{x:c.br[0],y:c.br[1]},{x:c.bl[0],y:c.bl[1]}];
-  a=pdLuas(q);fr=a/N;if(fr<.12||fr>.97)continue;
-  rc=c.n/Math.max(1,a);if(rc<.72)continue;
-  if(!pdKonveks(q))continue;
-  mn=1e9;for(j=0;j<4;j++){b=q[(j+1)%4];mn=Math.min(mn,Math.hypot(b.x-q[j].x,b.y-q[j].y))}
-  if(mn<.08*diag)continue;
-  sk=Math.min(1,rc)*Math.sqrt(fr);
-  if(!best||sk>best.sk)best={sk:sk,q:q};
+  /* satu ambang Otsu bisa menggeser sisi kertas yang terkena bayangan bila ada benda sangat terang di foto: coba beberapa ambang */
+  ts=pol?[t0,Math.min(235,t0*1.15),Math.min(240,t0*1.3)]:[t0,t0*.82,t0*.66];
+  if(ringan)ts=ts.slice(0,2);
+  for(ti=0;ti<ts.length;ti++){
+   tt=ts[ti];m=new Uint8Array(N);for(i=0;i<N;i++)m[i]=pol?(y[i]<=tt?1:0):(y[i]>tt?1:0);
+   for(ri=0;ri<radii.length;ri++){rad=radii[ri];coba(pdKomponenSemua(rad?pdBuka(m,w,h,rad):m,w,h))}
+   cut=new Uint8Array(N);for(i=0;i<N;i++)cut[i]=(m[i]&&!tp[i])?1:0;
+   coba(pdKomponenPotong(m,cut,w,h,2));
+  }
  }
  if(!best)return {ok:false,c:PD_PENUH.map(function(p){return {x:p.x,y:p.y}})};
  return {ok:true,c:best.q.map(function(p){return {x:Math.max(0,Math.min(1,(p.x+.5)/w)),y:Math.max(0,Math.min(1,(p.y+.5)/h))}})};
@@ -350,7 +439,7 @@ function pkScan(opt){
     var w=vid.videoWidth,h=vid.videoHeight,k=Math.min(1,240/Math.max(w,h));
     if(!tc)tc=pdCanvas(1,1);tc.width=Math.max(8,Math.round(w*k));tc.height=Math.max(8,Math.round(h*k));
     tc.getContext('2d').drawImage(vid,0,0,tc.width,tc.height);
-    var r=pdDeteksi(pdBacaGambar(tc));gambarGaris(r);hint(r.ok?'Dokumen terdeteksi. Ketuk tombol bulat.':'Sejajarkan halaman di dalam bingkai');
+    var r=pdDeteksi(pdBacaGambar(tc),true);gambarGaris(r);hint(r.ok?'Dokumen terdeteksi. Ketuk tombol bulat.':'Sejajarkan halaman di dalam bingkai');
    }catch(e){}
   }
   timer=setTimeout(pantau,450);

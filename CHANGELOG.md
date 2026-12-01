@@ -1,3 +1,10 @@
+## Pemindai: tombol terbaca di layar gelap, deteksi kertas tidak lagi tertipu benda terang
+- Perbaikan: tombol putih (Deteksi otomatis, Seluruh foto, Putar 90°, Atur ulang, Batal) tampak kosong karena `.btn` berlatar terang sedangkan teks pemindai putih. `css/app.css` memberi `.pk-sc .btn` warna sendiri (latar transparan, teks putih; Simpan halaman/Buat PDF hijau).
+- Perbaikan: deteksi otomatis menangkap kotak plastik, bukan kertas. `pdDeteksi` kini menilai beberapa kandidat, bukan hanya komponen terang terbesar: beberapa ambang terang (satu ambang Otsu menggeser sisi kertas yang kena bayangan bila ada benda sangat terang), pembukaan morfologi dan pemotongan di tepi gambar yang kuat (memisahkan benda yang menempel), lalu skor dari kepersegian, letak dekat tengah, rasio sisi mendekati A4/F4, tidak menempel tepi foto, dan keselarasan sisi dengan tepi gambar.
+- Garis hijau langsung di kamera memakai mode ringan (`pdDeteksi(im,true)`), sekitar 30 ms per bingkai di komputer.
+- Uji: `tools/uji-pindai.mjs` bertambah 3 (kotak terang terpisah, menempel dengan jembatan, lebar di bawah kertas); sekarang 52. Regresi penuh 2904 pemeriksaan, 0 gagal.
+- Belum diuji dengan foto asli dari HP (foto di tangkapan layar tidak ikut terbaca di sini), hanya dengan foto sintetis. Bila masih meleset, geser keempat titik atau ketuk Seluruh foto.
+
 ## Pemindai dokumen v2: potong perspektif, filter, urutan halaman
 - Baru `js/pindai.js` (menggantikan pemindai lama di `pkl.js`): deteksi tepi kertas dengan garis langsung di kamera, potong empat titik yang bisa digeser (kaca pembesar), filter Dokumen (hapus bayangan) / Warna asli / Abu-abu / Hitam putih, kecerahan, kontras, putar, edit ulang dari foto asli, geser dan hapus halaman, mode Cepat, ukuran PDF A4 atau sesuai halaman, PDF otomatis dikecilkan bila melewati batas.
 - Perbaikan: toast dan dialog konfirmasi tertutup lapisan pemindai; Buat PDF diblokir bila plugin autoTable belum termuat; Batal/Escape membuang halaman tanpa konfirmasi.

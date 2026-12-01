@@ -29,3 +29,7 @@ Mode **Cepat** (kamera): tiap foto langsung dipotong otomatis dan disimpan sebag
 
 ## Uji
 `node tools/uji-pindai.mjs`: inti pengolah gambar dengan foto sintetis (kertas miring berperspektif, bayangan, teks, cap merah) dan alur antarmuka dengan DOM tiruan. Yang tidak bisa diuji di sana: kamera sungguhan, EXIF, kecepatan di HP, tampilan. Coba sekali di HP sebelum dipakai siswa.
+
+
+## Deteksi kertas: cara memilih kandidat
+`pdDeteksi` memisahkan terang/gelap pada beberapa ambang, memutus benda yang menempel (pembukaan morfologi dan pemotongan di tepi gambar yang kuat), lalu menilai tiap komponen: persegi panjang, dekat tengah, rasio sisi mendekati A4/F4, tidak menempel tepi foto, dan sisi-sisinya jatuh di tepi gambar. Yang nilainya tertinggi jadi empat sudut. Garis langsung di kamera memakai mode ringan agar HP lama tidak tersendat. Bila tak ada kandidat yang layak, hasilnya seluruh foto dan titik digeser manual.

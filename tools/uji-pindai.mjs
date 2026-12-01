@@ -16,13 +16,14 @@ const halamanPutih = (u, v) => {               // isi halaman datar: 255, baris 
   if (u > 20 && u < PW - 20 && v >= 30 && v < PH - 80 && ((v - 30) % 28) < 6) return [25, 25, 25];
   return [255, 255, 255];
 };
-function foto({ q, terang = true, bayangan = true }) {
+function foto({ q, terang = true, bayangan = true, kotak = [] }) {
   const im = P.pdImg(W, H), Hm = P.pdHomografi([{ x: 0, y: 0 }, { x: PW, y: 0 }, { x: PW, y: PH }, { x: 0, y: PH }], q);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const dn = Hm[6] * x + Hm[7] * y + 1, u = (Hm[0] * x + Hm[1] * y + Hm[2]) / dn, v = (Hm[3] * x + Hm[4] * y + Hm[5]) / dn, i = (y * W + x) * 4;
     let c;
     if (u >= 0 && u < PW && v >= 0 && v < PH) { c = halamanPutih(u, v).slice(); const sh = bayangan ? 1 - 0.32 * (u / PW) : 1; c = c.map((k) => k * sh * (terang ? 0.92 : 1)); if (!terang) c = c.map((k) => 255 - k); }
     else c = terang ? [70, 72, 68] : [225, 224, 226];
+    for (const b of kotak) if (x >= b[0] && x < b[2] && y >= b[1] && y < b[3]) c = [b[4], b[4], b[4] - 4];   // benda terang (kotak plastik) di atas foto
     const n = ((x * 7 + y * 13) % 5) - 2;      // derau ringan
     im.data[i] = c[0] + n; im.data[i + 1] = c[1] + n; im.data[i + 2] = c[2] + n; im.data[i + 3] = 255;
   }
@@ -40,6 +41,14 @@ T('kertas gelap di alas terang (kebalikan): terdeteksi', r.ok && dekat(r, Q, 5))
 const kosong = P.pdImg(W, H); kosong.data.fill(128);
 r = P.pdDeteksi(kosong);
 T('foto seragam: tidak yakin, hasil seluruh foto', r.ok === false && r.c.length === 4 && r.c[0].x === P.PD_PENUH[0].x);
+// kertas di atas meja, ditambah kotak plastik yang lebih terang dari kertas (kasus dari HP: deteksi menangkap kotaknya)
+const QB = [{ x: 150, y: 30 }, { x: 400, y: 45 }, { x: 392, y: 330 }, { x: 140, y: 318 }];
+r = P.pdDeteksi(foto({ q: QB, kotak: [[0, 60, 110, 300, 250]] }));
+T('kotak terang terpisah di samping kertas: yang dipilih kertasnya', r.ok && dekat(r, QB, 8), r.c.map((p) => [Math.round(p.x * W), Math.round(p.y * H)]));
+r = P.pdDeteksi(foto({ q: QB, kotak: [[0, 150, 140, 300, 250], [130, 170, 155, 175, 250]] }));
+T('kotak terang menempel langsung di sisi kertas (ada jembatan): kertasnya yang dipilih', r.ok && dekat(r, QB, 8), r.c.map((p) => [Math.round(p.x * W), Math.round(p.y * H)]));
+r = P.pdDeteksi(foto({ q: QB, kotak: [[60, 334, 480, 360, 250], [250, 324, 260, 334, 250]] }));
+T('kotak terang lebar di bawah kertas, tersambung: kertasnya yang dipilih', r.ok && dekat(r, QB, 8), r.c.map((p) => [Math.round(p.x * W), Math.round(p.y * H)]));
 T('kuadrilateral bersilang ditolak, normal diterima', P.pdKuadSah([{ x: 0, y: 0 }, { x: 100, y: 100 }, { x: 100, y: 0 }, { x: 0, y: 100 }], 200, 200) === false && P.pdKuadSah([{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }], 200, 200) === true);
 T('empat titik berimpit ditolak', P.pdKuadSah([{ x: 5, y: 5 }, { x: 6, y: 5 }, { x: 6, y: 6 }, { x: 5, y: 6 }], 400, 400) === false);
 

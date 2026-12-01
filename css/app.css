@@ -672,6 +672,13 @@ header.top,header.top .logo{transition:none}
 .pk-sc-cam[hidden],.pk-sc-ed[hidden],.pk-sc-pgbar[hidden]{display:none}
 .pk-sc~.toast{z-index:3100}
 .pk-sc~.ui-ov{z-index:3200}
+/* tombol .btn berlatar terang, sedangkan teks pemindai putih: di layar gelap tombol jadi tampak kosong. Beri warna sendiri. */
+.pk-sc .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}
+.pk-sc .btn:hover:not(:disabled){border-color:#fff;background:rgba(255,255,255,.22)}
+.pk-sc .btn.primary{background:#16a34a;border-color:#16a34a;color:#fff}
+.pk-sc .btn.primary:hover:not(:disabled){filter:brightness(1.1)}
+.pk-sc .btn:disabled{opacity:.4}
+.pk-sc .btn.small{min-height:40px}
 .pk-sc-gar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pk-sc-gar[hidden]{display:none}
 .pk-sc-th{border:0;background:none;padding:0;cursor:pointer}
