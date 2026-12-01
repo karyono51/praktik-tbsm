@@ -67,7 +67,7 @@ ok(T.bodySiap().includes('checkbox') && T.bodyGejala().includes('checkbox'), 'da
 const idxJ = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(idx)[1]);
 ok(idxJ['@graph'].some((x) => x['@type'] === 'WebSite') && idxJ['@graph'].some((x) => x['@type'] === 'CollectionPage'), 'JSON-LD beranda: WebSite dan CollectionPage');
 const smap = r('sitemap.xml'), judulSemua = [];
-for (const f of ['kalkulator-motor.html', 'cek-gejala-motor.html', 'siap-berkendara.html', 'kamus-otomotif.html', 'tips-rawat-motor.html']) {
+for (const f of ['kalkulator-motor.html', 'cek-gejala-motor.html', 'siap-berkendara.html', 'kamus-otomotif.html', 'cek-aki-motor.html', 'rasio-gir-motor.html', 'torsi-tenaga-motor.html', 'konversi-satuan-motor.html', 'tips-rawat-motor.html']) {
   const p = r(f), t = /<title>(.*?)<\/title>/.exec(p)[1], d = /name="description" content="(.*?)"/.exec(p)[1];
   ok(p.includes('<link rel="canonical" href="https://karyono51.github.io/praktik-tbsm/' + f + '">'), f + ': canonical');
   ok((p.match(/<h1>/g) || []).length === 1, f + ': satu h1');
@@ -78,6 +78,15 @@ for (const f of ['kalkulator-motor.html', 'cek-gejala-motor.html', 'siap-berkend
 }
 ok(new Set(judulSemua).size === judulSemua.length, 'judul halaman unik');
 ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html').includes('10,38 : 1'), 'contoh hitung di halaman kalkulator sama dengan alat');
+{ const a = r('cek-aki-motor.html'), g = r('rasio-gir-motor.html'), q = r('torsi-tenaga-motor.html'), k = r('konversi-satuan-motor.html');
+  ok(a.includes('13,5 sampai 15 V') && a.includes('kamus-otomotif.html#kiprok') && a.includes('#alat-aki'), 'halaman aki: batas tegangan, tautan ke kamus, tombol ke alat');
+  ok(g.includes('57,9 km/jam') && g.includes('8.292 rpm') && g.includes('1,809 m') && g.includes('#alat-gear'), 'halaman gir: contoh hitung sama dengan alat');
+  ok(q.includes('8,5 PS') && q.includes('6,28 kW') && q.includes('#alat-daya'), 'halaman tenaga: contoh hitung sama dengan alat');
+  ok(k.includes('1,0197 kgf·m') && k.includes('206,8427') && k.includes('#alat-konv'), 'halaman konversi: angka dari tabel KV yang sama dengan alat');
+  const idj = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(idx)[1])['@graph'].find((x) => x['@type'] === 'CollectionPage').mainEntity.itemListElement;
+  ok(idj.length === 9 && idj.every((x, i) => x.position === i + 1), 'ItemList beranda: 9 panduan, posisi berurutan');
+  ok(!/Lewat 200|NaN|undefined/.test(a + g + q + k), 'halaman baru tanpa NaN atau undefined');
+  ok((smap.match(/<loc>/g) || []).length === 11 && smap.includes('2026-12-02'), 'sitemap: 11 alamat, tanggal diperbarui'); }
 /* alat baru: aki, gir, tenaga, konversi, pencarian */
 ctx.A.err = ''; ctx.location.hash = '';
 ok(T.TOOLS.length === 8 && T.TOOLS.every((x) => x.length === 4), 'delapan alat, tiap alat punya kata kunci pencarian');

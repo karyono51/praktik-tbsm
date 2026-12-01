@@ -1,3 +1,8 @@
+## SEO: empat halaman panduan baru dan data terstruktur diperbarui
+- `tools/bangun-seo.mjs`, `js/publik.js`: halaman statis **cek-aki-motor**, **rasio-gir-motor**, **torsi-tenaga-motor**, **konversi-satuan-motor** (rumus, contoh hitung, tabel acuan, tautan istilah ke kamus), tiga tanya jawab baru di beranda, tanggal sitemap 2026-12-02.
+- `index.html`: deskripsi, Open Graph, dan Twitter memuat alat baru; ItemList JSON-LD menjadi 9 panduan; tautan di splash dan noscript. `service-worker.js`: halaman baru masuk cache offline.
+- `tools/uji-publik.mjs`: 70 menjadi 97 pemeriksaan (canonical, h1, panjang judul, JSON-LD, sitemap, contoh hitung sama dengan alat). Dokumen: `docs-PUBLIK.md`.
+
 ## Beranda publik: alat bertambah menjadi delapan, pencarian cepat, dan interaksi baru
 - `js/publik.js`, `css/publik.css`: empat alat baru untuk teknik sepeda motor: **Cek aki dan pengisian**, **Gir dan kecepatan**, **Torsi dan tenaga**, **Konversi satuan** (kolom saling terhubung). Ditambah kolom **Cari cepat** (alat, istilah kamus, gejala), deretan **Motor bermasalah?** yang langsung membuka langkah periksa, tombol **Salin hasil**, tombol **Masuk** melayang saat menggulir, lembar alat bisa ditutup dengan menggeser gagang, dan tautan langsung `#alat-aki`, `#alat-gear`, `#alat-daya`, `#alat-konv`.
 - `index.html`: featureList data terstruktur ditambah empat alat.

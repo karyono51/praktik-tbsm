@@ -41,7 +41,10 @@ Semua data ada di bagian atas `js/publik.js`: `TOOLS` (nama, deskripsi, kata kun
 - Uji: `node tools/uji-publik.mjs`.
 
 ## SEO
-- Data di `js/publik.js` (TOOLS, PAGES, FAQ, SV, G, KM, SP, TIPS) adalah satu sumber. Setelah mengubahnya jalankan `node tools/bangun-seo.mjs` untuk membuat ulang 5 halaman statis dan `sitemap.xml`, lalu commit hasilnya.
+- Data di `js/publik.js` (TOOLS, PAGES, FAQ, SV, G, KM, SP, TIPS) adalah satu sumber. Setelah mengubahnya jalankan `node tools/bangun-seo.mjs` untuk membuat ulang 9 halaman statis dan `sitemap.xml`, lalu commit hasilnya.
 - Setelah deploy, di Search Console: kirim ulang `sitemap.xml`, lalu Inspeksi URL tiap halaman baru dan Minta pengindeksan. Pasang tautan ke halaman panduan dari situs atau media sosial sekolah.
 - Data terstruktur FAQ sengaja tidak dipasang: Google hanya menampilkannya untuk situs tertentu. Jawaban FAQ tetap terbaca sebagai teks di beranda.
 - Bila alamat situs berganti, ubah juga `BASE` di `tools/bangun-seo.mjs`.
+- Sembilan halaman panduan: kalkulator, cek gejala, siap berkendara, kamus, **cek aki, rasio gir, torsi dan tenaga, konversi satuan**, dan tips rawat. Empat halaman baru memuat rumus, contoh hitung yang angkanya dihitung dari rumus yang sama dengan alat (diuji di `uji-publik`), tabel acuan, dan tautan istilah ke anchor di halaman kamus. Tabel konversi diambil dari `KV` di `js/publik.js`.
+- Halaman baru wajib didaftarkan di tiga tempat: `PAGES` di `js/publik.js`, daftar `LOCAL` di `service-worker.js`, dan tautan di `index.html` (splash, noscript, ItemList JSON-LD). `uji-publik` memeriksa ketiganya.
+- Pengajuan: kirim ulang `sitemap.xml` di Search Console, lalu Inspeksi URL empat alamat baru dan Minta pengindeksan. Tiga tanya jawab baru (tegangan aki, rasio gir, torsi ke tenaga) ada di bagian Pertanyaan umum beranda.
