@@ -16,4 +16,6 @@ ok(o.some(r=>r.tipe==='Latihan'),'Latihan tidak disentuh');
 ok(ukkTerbaik(L,jl).length===5,'mode Latihan tidak digabung');
 ok(!/ukkGabungTerbaik/.test(act+src),'tidak ada lagi penimpaan oleh siswa');
 ok(/col==='hasil'&&!isStaff\(\)&&\/not authorized/.test(core),'update hasil ditolak server tidak menahan sinkron siswa');
+const pwa=fs.readFileSync(new URL('../js/pwa.js',import.meta.url),'utf8');
+ok(/!wasNew&&col==='hasil'&&!isStaff\(\)&&\/not authorized\|401\/i/.test(pwa),'Cloud.flush (pwa.js) melepas update hasil yang ditolak server untuk siswa');
 console.log(lulus+' lulus, '+gagal+' gagal');process.exit(gagal?1:0);
