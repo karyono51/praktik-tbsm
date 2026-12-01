@@ -16,10 +16,12 @@ Mode **Cepat** (kamera): tiap foto langsung dipotong otomatis dan disimpan sebag
 - Total PDF: 5.000.000 karakter (server `foto-drive`: 6.000.000). Mode lokal (tanpa Appwrite): 690.000, dikecilkan otomatis.
 
 ## Algoritma (semua di perangkat, tanpa internet kecuali memuat jsPDF)
-- Deteksi: foto diperkecil ke 200 px, ambang Otsu, komponen terhubung terbesar (dua kemungkinan: kertas lebih terang atau lebih gelap dari alas), empat titik ekstrem; ditolak bila luas di luar 12–97% foto, tidak cembung, atau bentuknya kurang menyerupai segi empat.
-- Luruskan: homografi 4 titik dan interpolasi bilinear. Rasio hampir A4 (1,414) atau F4 (1,571) dibulatkan ke rasio bakunya.
-- Filter Dokumen: perataan latar (peta terang per wilayah dari filter maksimum lalu diburamkan, piksel dibagi peta itu), titik hitam 25 dan putih 240, sisa abu-abu muda jadi putih.
-- Hitam putih: setelah perataan latar, ambang 170 dikurangi Kecerahan.
+- **Deteksi** (`pdDeteksi`): foto diperkecil ke 200 px (160 px untuk garis langsung di kamera). Tepi Canny; Hough bertanda mencari garis dengan normal searah gradien; segi empat disusun dari dua pasang garis berlawanan yang saling tegak (sisi maya di tepi foto bila kertas terpotong); tiap segi empat dinilai: dukungan tepi di sepanjang sisi, kontras dalam-luar, luas, rasio sisi mendekati A4/F4, letak dekat tengah. Bila belum meyakinkan, kandidat komponen terang/gelap (cara lama) dinilai dengan penilai yang sama dan ambang tepi yang lebih rendah dicoba.
+- **Perapian sudut** (`pdRapikanTepi`, hanya saat memotong foto, bukan di kamera): tiap sisi dicocokkan ke gradien terkuat pada foto sekitar 640 px, garis dihitung kuadrat terkecil, sudut = perpotongan garis.
+- **Luruskan**: homografi 4 titik dan interpolasi bilinear. Rasio sisi dikoreksi dari perspektif (`pdRasioSejati`, metode Zhang dan He, pusat optik di tengah foto); hampir A4 (1,414) atau F4 (1,571) dibulatkan ke rasio bakunya.
+- **Rapikan hasil** (`pdRapikan`): `pdPangkas` membuang pita latar di tepi, `pdMiringTeks` meluruskan baris teks (profil proyeksi) bila yakin; tepi hasil putaran diisi piksel tepi.
+- **Filter Dokumen**: perataan latar (peta terang per wilayah dari filter maksimum lalu diburamkan, piksel dibagi peta itu), kurva nada netral (hitam 30, putih 238, gamma 2) dan kurva lembut untuk warna jenuh, penajaman tipis, sisa abu-abu muda jadi putih.
+- **Hitam putih**: setelah perataan latar, ambang adaptif Sauvola (jendela sekitar 1/12 lebar, k 0,2) dikurangi Kecerahan.
 
 ## Yang diperbaiki dari pemindai lama
 - Toast dan dialog konfirmasi tidak terlihat di atas pemindai (lapisannya lebih rendah). Sekarang di atasnya.
@@ -32,4 +34,4 @@ Mode **Cepat** (kamera): tiap foto langsung dipotong otomatis dan disimpan sebag
 
 
 ## Deteksi kertas: cara memilih kandidat
-`pdDeteksi` memisahkan terang/gelap pada beberapa ambang, memutus benda yang menempel (pembukaan morfologi dan pemotongan di tepi gambar yang kuat), lalu menilai tiap komponen: persegi panjang, dekat tengah, rasio sisi mendekati A4/F4, tidak menempel tepi foto, dan sisi-sisinya jatuh di tepi gambar. Yang nilainya tertinggi jadi empat sudut. Garis langsung di kamera memakai mode ringan agar HP lama tidak tersendat. Bila tak ada kandidat yang layak, hasilnya seluruh foto dan titik digeser manual.
+Lihat bagian Algoritma. Benda terang yang menempel (kotak plastik) kalah karena sisinya tidak punya dukungan tepi yang searah, atau kontras dalam-luarnya terbalik. Garis langsung di kamera memakai mode ringan (satu lintasan tepi, tanpa perapian) agar HP lama tidak tersendat. Bila tak ada kandidat yang layak, hasilnya seluruh foto dan titik digeser manual. Tepi yang tidak tampak (mis. kop hijau di atas alas hijau tanpa margin putih) tidak bisa dideteksi: geser titiknya.

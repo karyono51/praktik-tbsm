@@ -6,7 +6,7 @@ let pass = 0, fail = 0;
 const T = (n, c, i) => { if (c) pass++; else fail++; console.log((c ? '  ok   ' : '  GAGAL ') + n + (c ? '' : ' ' + JSON.stringify(i))); };
 const baca = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const ctx = { console, Math, JSON, Object, Array, Number, String, Date, Promise, Uint8ClampedArray, Uint8Array, Int32Array, Float32Array, setTimeout, clearTimeout };
-vm.createContext(ctx); vm.runInContext(baca('js/pindai.js') + '\n;this.PD={pdImg,pdKecilkan,pdLuma,pdOtsu,pdDeteksi,pdHomografi,pdWarp,pdUkuran,pdFilter,pdKuadSah,pdKonveks,pdLuas,PD_PENUH};', ctx);
+vm.createContext(ctx); vm.runInContext(baca('js/pindai.js') + '\n;this.PD={pdRapikan,pdPangkas,pdMiringTeks,pdRotasi,pdRasioSejati,pdRapikanTepi,pdCanny,pdHough,pdGradien,pdImg,pdKecilkan,pdLuma,pdOtsu,pdDeteksi,pdHomografi,pdWarp,pdUkuran,pdFilter,pdKuadSah,pdKonveks,pdLuas,PD_PENUH};', ctx);
 const P = ctx.PD;
 
 /* ---- foto sintetis ---- */
@@ -35,7 +35,9 @@ const dekat = (r, q, tol) => r.c.every((p, i) => Math.hypot(p.x * W - q[i].x, p.
 console.log('Deteksi kertas');
 let im = foto({ q: Q });
 let r = P.pdDeteksi(im);
-T('kertas terang di alas gelap: terdeteksi, empat sudut dalam 5 px', r.ok && dekat(r, Q, 5), r.c.map((p) => [Math.round(p.x * W), Math.round(p.y * H)]));
+T('kertas terang di alas gelap: terdeteksi kasar, empat sudut dalam 7 px', r.ok && dekat(r, Q, 7), r.c.map((p) => [Math.round(p.x * W), Math.round(p.y * H)]));
+r = P.pdDeteksi(im, false, true);
+T('dengan perapian tepi: empat sudut dalam 2 px', r.ok && dekat(r, Q, 2), r.c.map((p) => [Math.round(p.x * W), Math.round(p.y * H)]));
 r = P.pdDeteksi(foto({ q: Q, terang: false }));
 T('kertas gelap di alas terang (kebalikan): terdeteksi', r.ok && dekat(r, Q, 5));
 const kosong = P.pdImg(W, H); kosong.data.fill(128);
@@ -100,6 +102,79 @@ const besar = P.pdImg(1000, 1400); for (let i = 0; i < besar.data.length; i += 4
 const tt = Date.now(); P.pdFilter(besar, 'dok', 0, 0);
 T('filter Dokumen 1000x1400 selesai < 4 dtk', Date.now() - tt < 4000, Date.now() - tt);
 T('filter semua mode pada gambar mungil 8x8 tidak melempar galat', ['dok', 'abu', 'bw', 'warna'].every((m) => { try { P.pdFilter(P.pdImg(8, 8), m, 0, 0); return true } catch (e) { return false } }));
+
+console.log('Deteksi v3 (Canny, Hough, perapian), pangkas, luruskan, rasio, filter teks pucat');
+const HIJAU = [60, 130, 70];
+const fotoB = (o) => { const im = foto(o); if (o.alas) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { /* ganti alas gelap bawaan dengan warna alas */
+  const i = (y * W + x) * 4; if (im.data[i] < 80 && im.data[i + 1] < 80 && im.data[i + 2] < 80) { const n = ((x * 7 + y * 13) % 5) - 2; im.data[i] = o.alas[0] + n; im.data[i + 1] = o.alas[1] + n; im.data[i + 2] = o.alas[2] + n } } return im };
+const Q2 = [{ x: 70, y: 30 }, { x: 420, y: 48 }, { x: 402, y: 330 }, { x: 50, y: 312 }];
+r = P.pdDeteksi(fotoB({ q: Q2, alas: HIJAU }), false, true);
+T('kertas di alas hijau: sudut dalam 2 px', r.ok && dekat(r, Q2, 2), r.c.map((p) => [Math.round(p.x * W), Math.round(p.y * H)]));
+const Q3 = [{ x: 60, y: -60 }, { x: 430, y: -40 }, { x: 420, y: 330 }, { x: 40, y: 318 }];
+r = P.pdDeteksi(fotoB({ q: Q3, alas: HIJAU }), false, true);
+T('foto terlalu dekat (atas kertas terpotong): sisi bawah, kiri, kanan tepat; sudut atas di tepi foto', r.ok && Math.hypot(r.c[2].x * W - 420, r.c[2].y * H - 330) <= 3 && Math.hypot(r.c[3].x * W - 40, r.c[3].y * H - 318) <= 3 && r.c[0].y * H <= 3 && r.c[1].y * H <= 3 && Math.abs(r.c[0].x * W - 57) <= 6 && Math.abs(r.c[1].x * W - 429) <= 6, r.c.map((p) => [Math.round(p.x * W), Math.round(p.y * H)]));
+const Q4 = [{ x: 10, y: 12 }, { x: 470, y: 8 }, { x: 476, y: 350 }, { x: 6, y: 352 }];
+r = P.pdDeteksi(fotoB({ q: Q4, alas: HIJAU }), false, true);
+T('kertas hampir memenuhi bingkai: tepi asli dipilih, bukan tepi foto (dalam 3 px)', r.ok && dekat(r, Q4, 3), r.c.map((p) => [Math.round(p.x * W), Math.round(p.y * H)]));
+r = P.pdDeteksi(fotoB({ q: Q, alas: [225, 224, 226], terang: false }), false, true);
+const tm0 = Date.now(); for (let n = 0; n < 5; n++) P.pdDeteksi(im, false); const tp = (Date.now() - tm0) / 5;
+const tm1 = Date.now(); for (let n = 0; n < 5; n++) P.pdDeteksi(im, true); const tr = (Date.now() - tm1) / 5;
+T('kecepatan deteksi (foto 480x360): penuh < 400 ms, ringan < 200 ms', tp < 400 && tr < 200, [tp, tr]);
+
+/* kamera lubang jarum: kertas 210x297 mm diputar lalu diproyeksikan (f = 1000 px, foto 1200x900) */
+function kamera(rx, ry, rz, tx, ty, tz) {
+  const cA = Math.cos(rx), sA = Math.sin(rx), cB = Math.cos(ry), sB = Math.sin(ry), cC = Math.cos(rz), sC = Math.sin(rz), f = 1000;
+  return [[-105, -148.5], [105, -148.5], [105, 148.5], [-105, 148.5]].map(([X, Y]) => {
+    let x = X * cC - Y * sC, y = X * sC + Y * cC, z = 0;
+    let y1 = y * cA - z * sA, z1 = y * sA + z * cA; y = y1; z = z1;
+    let x1 = x * cB + z * sB, z2 = -x * sB + z * cB; x = x1; z = z2;
+    x += tx; y += ty; z += tz; return { x: 600 + f * x / z, y: 450 + f * y / z };
+  });
+}
+let galatRasio = 0, naifJelek = 0;
+for (const pose of [[.5, .2, .1, 0, 0, 900], [.7, -.3, 0, 20, -10, 1000], [-.4, .5, .15, -30, 10, 1000], [.3, .6, -.1, 0, 0, 1200]]) {
+  const pp = kamera(...pose), w = (Math.hypot(pp[1].x - pp[0].x, pp[1].y - pp[0].y) + Math.hypot(pp[2].x - pp[3].x, pp[2].y - pp[3].y)) / 2, h = (Math.hypot(pp[3].x - pp[0].x, pp[3].y - pp[0].y) + Math.hypot(pp[2].x - pp[1].x, pp[2].y - pp[1].y)) / 2;
+  const rs = P.pdRasioSejati(pp, 600, 450); galatRasio = Math.max(galatRasio, Math.abs(rs / (210 / 297) - 1)); naifJelek = Math.max(naifJelek, Math.abs((w / h) / (210 / 297) - 1));
+  const u = P.pdUkuran(pp, 5000, { x: 600, y: 450 });
+  T('perspektif keras: ukuran hasil memakai rasio A4 sebenarnya (tinggi/lebar 1,4142)', Math.abs(u.h / u.w - 1.4142) < .01, [u.w, u.h, rs]);
+}
+T('rasio sejati dari perspektif akurat dalam 2% pada 4 pose, padahal rasio sisi mentah meleset > 5%', galatRasio < .02 && naifJelek > .05, [galatRasio, naifJelek]);
+T('kertas sejajar kamera: rasio sejati tidak dihitung (0) dan ukuran memakai sisi', P.pdRasioSejati([{ x: 100, y: 100 }, { x: 400, y: 100 }, { x: 400, y: 524 }, { x: 100, y: 524 }], 250, 300) === 0);
+
+/* pangkas sisa latar */
+const hal = (w, h, f) => { const m = P.pdImg(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = f(x, y), i = (y * w + x) * 4; m.data[i] = c[0]; m.data[i + 1] = c[1]; m.data[i + 2] = c[2]; m.data[i + 3] = 255 } return m };
+const teksMiring = (deg) => (x, y) => { const v = (y - x * Math.tan(deg * Math.PI / 180) + 4000) % 28; return (x > 40 && x < 560 && y > 40 && y < 760 && v < 6) ? [30, 30, 30] : [250, 250, 250] };
+const dgBorder = hal(600, 800, (x, y) => (y < 14 || x < 10) ? HIJAU : teksMiring(0)(x, y));
+const pg = P.pdPangkas(dgBorder);
+const yg = (m) => { const a = []; for (let i = 0; i < m.width * m.height; i++) a.push(.299 * m.data[i * 4] + .587 * m.data[i * 4 + 1] + .114 * m.data[i * 4 + 2]); return a };
+const barisTepi = (m) => { const a = yg(m); let g = 0; for (let x = 0; x < m.width; x++) { if (a[x] < 150) g++; if (a[(m.height - 1) * m.width + x] < 150) g++ } for (let y = 0; y < m.height; y++) { if (a[y * m.width] < 150) g++; if (a[y * m.width + m.width - 1] < 150) g++ } return g };
+T('pangkas: pita hijau di atas dan kiri terbuang, tepi tak lagi gelap', pg.height <= 800 - 14 && pg.width <= 600 - 10 && pg.height >= 770 && barisTepi(pg) === 0, [pg.width, pg.height, barisTepi(pg)]);
+const bersih = hal(600, 800, teksMiring(0));
+T('pangkas: halaman tanpa sisa latar tidak berubah', P.pdPangkas(bersih) === bersih);
+const tabelGelap = hal(600, 800, (x, y) => (y > 790) ? [20, 20, 20] : [250, 250, 250]);
+T('pangkas: pita gelap tipis (di bawah 2 px) tidak memangkas apa pun, tinggi tetap 800', P.pdPangkas(hal(600, 800, (x, y) => (y > 798) ? [20, 20, 20] : [250, 250, 250])).height >= 797);
+
+/* luruskan teks miring */
+let mk = P.pdMiringTeks(hal(600, 800, teksMiring(2.5)));
+T('teks miring +2,5 derajat: sudut koreksi sekitar -2,5', Math.abs(mk + 2.5) <= .3, mk);
+mk = P.pdMiringTeks(hal(600, 800, teksMiring(-3.2)));
+T('teks miring -3,2 derajat: sudut koreksi sekitar +3,2', Math.abs(mk - 3.2) <= .3, mk);
+T('teks sudah lurus: tidak diputar', P.pdMiringTeks(hal(600, 800, teksMiring(0))) === 0);
+T('foto tanpa teks (gradasi mulus): tidak diputar', P.pdMiringTeks(hal(600, 800, (x, y) => { const v = 200 + 40 * Math.sin(x / 90) * Math.cos(y / 120); return [v, v, v] })) === 0);
+const tajam = (m) => { const a = yg(m), w = m.width, h = m.height, x0 = Math.round(w * .2), x1 = Math.round(w * .8); const rs = []; for (let y = Math.round(h * .2); y < Math.round(h * .8); y++) { let s = 0; for (let x = x0; x < x1; x++) s += a[y * w + x]; rs.push(s / (x1 - x0)) } const mu = rs.reduce((p, c) => p + c, 0) / rs.length; return rs.reduce((p, c) => p + (c - mu) * (c - mu), 0) / rs.length };
+const miring = hal(600, 800, teksMiring(2.5)), lurus = P.pdRapikan(miring);
+T('pdRapikan: baris teks jadi mendatar (ketajaman profil baris naik > 2x)', tajam(lurus) > 2 * tajam(miring), [tajam(miring), tajam(lurus)]);
+const rt = P.pdRotasi(P.pdRotasi(hal(300, 300, (x, y) => (x > 100 && x < 200 && y > 120 && y < 180) ? [0, 0, 0] : [255, 255, 255]), 20), -20); let kembali = 0; for (let y = 120; y < 180; y += 4) for (let x = 110; x < 190; x += 4) if (rt.data[(y * 300 + x) * 4] < 60) kembali++;
+T('pdRotasi: putar 20 lalu -20 mengembalikan isi', kembali > 260, kembali);
+
+/* teks pucat pada kolom kanan */
+const pucat = hal(600, 800, (x, y) => { const baris = ((y - 40) % 28) < 6 && y > 40 && y < 760; const sh = 1 - .25 * (x / 600); let v = 250 * sh; if (baris && x > 40 && x < 300) v = 150 * sh; else if (baris && x >= 340 && x < 560) v = 185 * sh; return [v, v, v] });
+const dkP = P.pdFilter(pucat, 'dok', 0, 0), bwP = P.pdFilter(pucat, 'bw', 0, 0);
+const rata = (m, x0, x1, kondisi) => { let s = 0, n = 0; for (let y = 60; y < 740; y++) { if (!(((y - 40) % 28) >= 1 && ((y - 40) % 28) <= 4)) continue; for (let x = x0; x < x1; x++) { s += m.data[(y * m.width + x) * 4]; n++ } } return s / n };
+T('Dokumen: teks abu sedang (150) digelapkan jauh (rata-rata < 110)', rata(dkP, 60, 280) < 110, rata(dkP, 60, 280));
+T('Dokumen: teks pucat di kolom kanan (185 di bawah bayangan) cukup gelap (rata-rata < 150)', rata(dkP, 350, 540) < 150, rata(dkP, 350, 540));
+T('Dokumen: kertas tetap putih bersih di sela baris', (() => { let s = 0, n = 0; for (let y = 55; y < 740; y++) { if (((y - 40) % 28) < 10) continue; for (let x = 60; x < 540; x += 3) { s += dkP.data[(y * 600 + x) * 4]; n++ } } return s / n })() > 252);
+T('Hitam putih: teks pucat (185) di kolom kanan menjadi hitam (> 90% piksel inti baris)', (() => { let h = 0, n = 0; for (let y = 60; y < 740; y++) { if (!(((y - 40) % 28) >= 1 && ((y - 40) % 28) <= 4)) continue; for (let x = 350; x < 540; x++) { n++; if (bwP.data[(y * 600 + x) * 4] === 0) h++ } } return h / n })() > .9);
 
 /* ================= Bagian 2: antarmuka dengan DOM tiruan ================= */
 console.log('Alur antarmuka (DOM dan canvas tiruan)');

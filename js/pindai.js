@@ -147,24 +147,374 @@ function pdNilai(c,w,h,e){
  sk=Math.pow(Math.min(1,rc),2)*Math.sqrt(fr)*asp*pus*(keluar>.12?.6:1)*Math.max(.1,Math.pow(al,3));
  return {sk:sk,q:q};
 }
-/* ringan=true: dipakai garis hijau langsung di kamera (lebih sedikit ambang dan bukaan, supaya HP lama tidak tersendat) */
-function pdDeteksi(im,ringan){
- var k=Math.min(1,200/Math.max(im.width,im.height)),w=Math.max(8,Math.round(im.width*k)),h=Math.max(8,Math.round(im.height*k)),
-  sm=pdKecilkan(im,w,h),y=pdLuma(sm),t0=pdOtsu(y),N=w*h,best=null,pol,m,i,ri,rad,cs,ci,v,radii=ringan?[0,4]:[0,2,4],tp=pdTepi(y,w,h,10),te=pdTepi(y,w,h,7),cut,ti,ts,tt;
- function coba(list){for(var j=0;j<list.length;j++){v=pdNilai(list[j],w,h,te);if(v&&(!best||v.sk>best.sk*1.02))best=v}}
+/* ===== Deteksi v3: Canny + Hough bertanda + penilaian segi empat (alur umum Office Lens / OpenCV) =====
+   1. Tepi Canny (gradien Sobel, penipisan, ambang ganda dengan histeresis) pada foto kecil.
+   2. Transformasi Hough bertanda: tiap piksel tepi memilih garis dengan normal searah gradiennya (terang -> gelap diketahui),
+      jadi empat sisi kertas harus punya normal yang semuanya menghadap ke dalam (kertas lebih terang) atau semuanya ke luar.
+   3. Segi empat disusun dari dua pasang garis yang berlawanan arah dan saling tegak (toleransi perspektif), termasuk tepi foto
+      sebagai sisi maya bila kertas terpotong. Penilaian: dukungan tepi sepanjang tiap sisi, kontras dalam-luar, luas, rasio, letak.
+   4. Kandidat dari komponen terang/gelap (cara lama) ikut dinilai dengan penilai yang sama; yang tertinggi menang.
+   5. Sudut dirapikan pada foto yang lebih besar: tiap sisi dicocokkan ulang ke gradien terkuat lalu garisnya dihitung kuadrat terkecil. */
+function pdAngBeda(a,b){var d=Math.abs(a-b)%360;return d>180?360-d:d}
+function pdLumAt(Y,w,h,x,y){
+ var xi=Math.round(x),yi=Math.round(y);
+ if(xi<0)xi=0;else if(xi>=w)xi=w-1;if(yi<0)yi=0;else if(yi>=h)yi=h-1;
+ return Y[yi*w+xi];
+}
+function pdLumBil(Y,w,h,x,y){
+ var x0,y0,dx,dy;
+ if(x<0)x=0;else if(x>w-1.001)x=w-1.001;if(y<0)y=0;else if(y>h-1.001)y=h-1.001;
+ x0=x|0;y0=y|0;dx=x-x0;dy=y-y0;
+ return (Y[y0*w+x0]*(1-dx)+Y[y0*w+x0+1]*dx)*(1-dy)+(Y[(y0+1)*w+x0]*(1-dx)+Y[(y0+1)*w+x0+1]*dx)*dy;
+}
+function pdPersen(a,p){
+ var mx=0,i,n=a.length,hs=new Int32Array(256),k,c=0,t;
+ for(i=0;i<n;i++)if(a[i]>mx)mx=a[i];
+ k=255/Math.max(1e-6,mx);
+ for(i=0;i<n;i++)hs[Math.min(255,(a[i]*k)|0)]++;
+ t=n*p;
+ for(i=0;i<256;i++){c+=hs[i];if(c>=t)return (i+1)/k}
+ return mx;
+}
+/* gradien Sobel (dibagi 4 supaya sama dengan selisih luma); ang = arah naik terang, derajat 0..359 (y ke bawah) */
+function pdGradien(y,w,h){
+ var N=w*h,mag=new Float32Array(N),ang=new Int16Array(N),x,yy,i,gx,gy,a;
+ for(yy=1;yy<h-1;yy++)for(x=1;x<w-1;x++){
+  i=yy*w+x;
+  gx=(y[i-w+1]+2*y[i+1]+y[i+w+1])-(y[i-w-1]+2*y[i-1]+y[i+w-1]);
+  gy=(y[i+w-1]+2*y[i+w]+y[i+w+1])-(y[i-w-1]+2*y[i-w]+y[i-w+1]);
+  mag[i]=Math.sqrt(gx*gx+gy*gy)/4;
+  a=Math.round(Math.atan2(gy,gx)*180/Math.PI);if(a<0)a+=360;if(a>=360)a-=360;ang[i]=a;
+ }
+ return {mag:mag,ang:ang};
+}
+/* Canny: penipisan non-maksimum searah gradien, lalu histeresis (benih >= hi, tumbuh lewat >= lo, 8 tetangga) */
+function pdCanny(G,w,h,lo,hi){
+ var mag=G.mag,ang=G.ang,N=w*h,nms=new Float32Array(N),e=new Uint8Array(N),st=new Int32Array(N),sp=0,i,x,yy,a,m,d1,d2,p,q,k,nb=[-w-1,-w,-w+1,-1,1,w-1,w,w+1];
+ for(yy=1;yy<h-1;yy++)for(x=1;x<w-1;x++){
+  i=yy*w+x;m=mag[i];if(m<lo)continue;
+  a=ang[i]%180;
+  if(a<22.5||a>=157.5){d1=i-1;d2=i+1}
+  else if(a<67.5){d1=i-w-1;d2=i+w+1}
+  else if(a<112.5){d1=i-w;d2=i+w}
+  else{d1=i-w+1;d2=i+w-1}
+  if(m>=mag[d1]&&m>=mag[d2])nms[i]=m;
+ }
+ for(i=0;i<N;i++){
+  if(nms[i]<hi||e[i])continue;
+  e[i]=1;st[sp++]=i;
+  while(sp){p=st[--sp];for(k=0;k<8;k++){q=p+nb[k];if(q>=0&&q<N&&nms[q]>=lo&&!e[q]){e[q]=1;st[sp++]=q}}}
+ }
+ return e;
+}
+/* Hough bertanda: garis x cos(th)+y sin(th)=rho, th 0..359 adalah arah normal = arah gradien (menuju sisi lebih terang).
+   Tiap piksel tepi memilih th dalam +-6 derajat dari arah gradiennya. Akumulator dihaluskan, puncak lokal diambil. */
+function pdHough(E,ang,w,h,minVote,maks){
+ var diag=Math.hypot(w,h),off=Math.ceil(diag)+2,nr=2*off+1,acc=new Float32Array(360*nr),S=new Float32Array(360*nr),cs=new Float32Array(360),sn=new Float32Array(360),
+  t,x,y,i,a,k,th,r,dt,dr,tt,v,out=[],ok,u,rr,R1;
+ for(t=0;t<360;t++){cs[t]=Math.cos(t*Math.PI/180);sn[t]=Math.sin(t*Math.PI/180)}
+ for(y=0;y<h;y++)for(x=0;x<w;x++){
+  i=y*w+x;if(!E[i])continue;a=ang[i];
+  for(k=-6;k<=6;k++){th=(a+k+360)%360;r=Math.round(x*cs[th]+y*sn[th])+off;acc[th*nr+r]+=1}
+ }
+ R1=new Float32Array(360*nr);
+ for(t=0;t<360;t++)for(r=1;r<nr-1;r++)R1[t*nr+r]=acc[t*nr+r-1]+acc[t*nr+r]+acc[t*nr+r+1];
+ for(t=0;t<360;t++)for(r=1;r<nr-1;r++){
+  v=0;for(dt=-2;dt<=2;dt++)v+=R1[((t+dt+360)%360)*nr+r];
+  S[t*nr+r]=v;
+ }
+ for(t=0;t<360;t++)for(r=2;r<nr-2;r++){
+  v=S[t*nr+r];if(v<minVote)continue;
+  ok=true;
+  for(dt=-6;dt<=6&&ok;dt++){tt=(t+dt+360)%360;for(dr=-5;dr<=5;dr++){
+   rr=r+dr;if(rr<0||rr>=nr)continue;u=S[tt*nr+rr];
+   if(u>v||(u===v&&(dt<0||(dt===0&&dr<0)))){ok=false;break}}}
+  if(ok)out.push({th:t,rho:r-off,v:v});
+ }
+ out.sort(function(p,q){return q.v-p.v});
+ return out.slice(0,maks);
+}
+function pdPotong(a,b){
+ var ca=Math.cos(a.th*Math.PI/180),sa=Math.sin(a.th*Math.PI/180),cb=Math.cos(b.th*Math.PI/180),sb=Math.sin(b.th*Math.PI/180),det=ca*sb-sa*cb;
+ if(Math.abs(det)<.17)return null;
+ return {x:(a.rho*sb-sa*b.rho)/det,y:(ca*b.rho-a.rho*cb)/det};
+}
+/* urut TL,TR,BR,BL: berputar searah jarum jam mulai dari sudut dengan x+y terkecil */
+function pdUrutSudut(p){
+ var cx=0,cy=0,i,s,m=1e9,st=0,o;
+ for(i=0;i<4;i++){cx+=p[i].x/4;cy+=p[i].y/4}
+ o=p.slice().sort(function(a,b){return Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx)});
+ for(i=0;i<4;i++){s=o[i].x+o[i].y;if(s<m){m=s;st=i}}
+ return [o[st],o[(st+1)%4],o[(st+2)%4],o[(st+3)%4]];
+}
+/* nilai segi empat q (piksel foto kecil, TL,TR,BR,BL) memakai peta tepi F={e,ang,y,w,h}; null bila tidak layak.
+   Hasil {sk, pol (+1 kertas lebih terang dari sekitarnya), q} */
+function pdSkorKuad(q,F){
+ var w=F.w,h=F.h,N=w*h,diag=Math.hypot(w,h),fr=pdLuas(q)/N,j,b,a0,mn=1e9,cx=0,cy=0,R=22,d=Math.max(3,Math.round(.02*diag)),E=F.e,A=F.ang,Y=F.y,
+  sides=[],cin=0,cout=0,s,t,px,py,nx,ny,ux,uy,len,phi,mi,mo,bd,dx,dy,xx,yy,idx,da,ip,op,cs,cn,fi,fo,pol,sup,c1,ct=0,cc=0,nb=0,G=1,minSup=1,
+  s1,s2,rasio,asp,pus,ctm,sk;
+ if(fr<.1||fr>.985)return null;
+ if(!pdKonveks(q))return null;
+ for(j=0;j<4;j++){b=q[(j+1)%4];mn=Math.min(mn,Math.hypot(b.x-q[j].x,b.y-q[j].y));cx+=q[j].x/4;cy+=q[j].y/4}
+ if(mn<.08*diag)return null;
+ for(j=0;j<4;j++){
+  a0=q[j];b=q[(j+1)%4];len=Math.hypot(b.x-a0.x,b.y-a0.y);ux=(b.x-a0.x)/len;uy=(b.y-a0.y)/len;nx=-uy;ny=ux;
+  if((cx-a0.x)*nx+(cy-a0.y)*ny<0){nx=-nx;ny=-ny}
+  phi=Math.atan2(ny,nx)*180/Math.PI;if(phi<0)phi+=360;
+  mi=mo=bd=cn=0;cs=0;
+  for(s=0;s<R;s++){
+   t=(s+.5)/R;px=a0.x+(b.x-a0.x)*t;py=a0.y+(b.y-a0.y)*t;
+   if(px<=1.5||py<=1.5||px>=w-2.5||py>=h-2.5){bd++;continue}
+   cn++;fi=fo=false;
+   for(dy=-2;dy<=2;dy++){
+    xx=Math.round(px+nx*dy);yy=Math.round(py+ny*dy);if(xx<0||yy<0||xx>=w||yy>=h)continue;
+    idx=yy*w+xx;if(!E[idx])continue;da=pdAngBeda(A[idx],phi);if(da<=28)fi=true;else if(da>=152)fo=true;
+   }
+   if(fi)mi++;if(fo)mo++;
+   ip=pdLumAt(Y,w,h,px+nx*d,py+ny*d);op=pdLumAt(Y,w,h,px-nx*d,py-ny*d);cs+=ip-op;
+  }
+  sides.push({mi:mi,mo:mo,bd:bd,cn:cn,cs:cs});cin+=mi;cout+=mo;
+ }
+ pol=cin>=cout?1:-1;
+ for(j=0;j<4;j++){
+  s=sides[j];sup=((pol>0?s.mi:s.mo)+.7*s.bd)/R;
+  if(s.bd>R*.6)nb++;
+  if(s.cn>3){c1=pol*s.cs/s.cn;if(c1<6)sup*=.5;ct+=c1;cc++}
+  sup=Math.max(.04,sup);if(sup<minSup)minSup=sup;G*=sup;
+ }
+ if(nb>2||minSup<.3)return null;
+ G=Math.pow(G,.25);
+ s1=(Math.hypot(q[1].x-q[0].x,q[1].y-q[0].y)+Math.hypot(q[2].x-q[3].x,q[2].y-q[3].y))/2;
+ s2=(Math.hypot(q[2].x-q[1].x,q[2].y-q[1].y)+Math.hypot(q[3].x-q[0].x,q[3].y-q[0].y))/2;
+ rasio=Math.max(s1,s2)/Math.max(1,Math.min(s1,s2));
+ asp=Math.max(.35,Math.exp(-Math.pow((rasio-1.45)/.55,2)));
+ pus=1-.7*Math.min(1,Math.hypot(cx-w/2,cy-h/2)/(.5*diag));
+ ctm=cc?Math.max(0,Math.min(1,(ct/cc)/30)):.4;
+ sk=G*G*(.5+.5*ctm)*Math.sqrt(fr)*asp*pus*Math.pow(.85,nb);
+ return {sk:sk,pol:pol,q:q,nb:nb};
+}
+/* kandidat segi empat dari garis Hough (dua pasang garis berlawanan arah, saling tegak); tepi foto jadi sisi maya (maks 2) */
+function pdKandidatHough(F,minVote){
+ var w=F.w,h=F.h,L=pdHough(F.e,F.ang,w,h,minVote,16),maya=[],lines,pairs=[],i,j,k,l,p1,p2,ax,ay,bs,ks,cn,c,ok,nv,nr,P,cx,cy,qs,cheap=[],out=[],sd,m=.12,t,ln;
+ maya=[
+  {th:90,rho:0,P:1,v:0,maya:1},{th:270,rho:-(h-1),P:1,v:0,maya:1},{th:0,rho:0,P:1,v:0,maya:1},{th:180,rho:-(w-1),P:1,v:0,maya:1},
+  {th:270,rho:0,P:-1,v:0,maya:1},{th:90,rho:h-1,P:-1,v:0,maya:1},{th:180,rho:0,P:-1,v:0,maya:1},{th:0,rho:w-1,P:-1,v:0,maya:1}];
+ lines=L.map(function(g){return {th:g.th,rho:g.rho,P:0,v:g.v,maya:0}}).concat(maya);
+ for(i=0;i<lines.length;i++)for(j=i+1;j<lines.length;j++){
+  if(lines[i].maya&&lines[j].maya&&lines[i].P!==lines[j].P)continue;
+  if(pdAngBeda(lines[i].th,lines[j].th)<145)continue;
+  pairs.push([i,j]);
+ }
+ for(k=0;k<pairs.length;k++)for(l=k+1;l<pairs.length;l++){
+  p1=pairs[k];p2=pairs[l];
+  if(p1[0]===p2[0]||p1[0]===p2[1]||p1[1]===p2[0]||p1[1]===p2[1])continue;
+  ln=[lines[p1[0]],lines[p1[1]],lines[p2[0]],lines[p2[1]]];
+  nv=0;P=0;ok=true;
+  for(t=0;t<4;t++)if(ln[t].maya){nv++;if(P&&P!==ln[t].P)ok=false;P=ln[t].P}
+  if(!ok||nv>2||nv>=3)continue;
+  ax=ln[0].th%180;ay=ln[2].th%180;sd=Math.abs(ax-ay);sd=Math.min(sd,180-sd);
+  if(sd<50)continue;
+  c=[pdPotong(ln[0],ln[2]),pdPotong(ln[0],ln[3]),pdPotong(ln[1],ln[3]),pdPotong(ln[1],ln[2])];
+  if(!c[0]||!c[1]||!c[2]||!c[3])continue;
+  for(t=0;t<4;t++){if(c[t].x<-m*w||c[t].x>(1+m)*w||c[t].y<-m*h||c[t].y>(1+m)*h){ok=false;break}}
+  if(!ok)continue;
+  c=c.map(function(p){return {x:Math.max(0,Math.min(w-1,p.x)),y:Math.max(0,Math.min(h-1,p.y))}});
+  cx=(c[0].x+c[1].x+c[2].x+c[3].x)/4;cy=(c[0].y+c[1].y+c[2].y+c[3].y)/4;
+  /* kutub: pada kertas lebih terang (P=+1) normal tiap garis menghadap titik tengah; kebalikannya untuk -1 */
+  var pos=0,neg=0;
+  for(t=0;t<4;t++){
+   var th=ln[t].th*Math.PI/180,sg=Math.cos(th)*cx+Math.sin(th)*cy-ln[t].rho;
+   if(sg>0)pos++;else neg++;
+  }
+  if(pos!==4&&neg!==4)continue;
+  P=pos===4?1:-1;
+  for(t=0;t<4;t++)if(ln[t].maya&&ln[t].P!==P)ok=false;
+  if(!ok)continue;
+  if(pdLuas(c)<.1*w*h)continue;
+  cheap.push({q:pdUrutSudut(c),c:pdLuas(c)*(ln[0].v+ln[1].v+ln[2].v+ln[3].v+1)});
+ }
+ cheap.sort(function(a,b){return b.c-a.c});
+ return cheap.slice(0,70).map(function(z){return z.q});
+}
+/* kandidat dari komponen terang/gelap (cara lama): sampai 6 segi empat terbaik menurut penilai lama */
+function pdKandidatLama(y8,w,h,ringan){
+ var t0=pdOtsu(y8),N=w*h,pol,m,i,ri,rad,radii=ringan?[0,4]:[0,2,4],tp=pdTepi(y8,w,h,10),te=pdTepi(y8,w,h,7),cut,ti,ts,tt,out=[];
+ function coba(list){for(var j=0;j<list.length;j++){var v=pdNilai(list[j],w,h,te);if(v)out.push(v)}}
  for(pol=0;pol<2;pol++){
-  /* satu ambang Otsu bisa menggeser sisi kertas yang terkena bayangan bila ada benda sangat terang di foto: coba beberapa ambang */
   ts=pol?[t0,Math.min(235,t0*1.15),Math.min(240,t0*1.3)]:[t0,t0*.82,t0*.66];
   if(ringan)ts=ts.slice(0,2);
   for(ti=0;ti<ts.length;ti++){
-   tt=ts[ti];m=new Uint8Array(N);for(i=0;i<N;i++)m[i]=pol?(y[i]<=tt?1:0):(y[i]>tt?1:0);
+   tt=ts[ti];m=new Uint8Array(N);for(i=0;i<N;i++)m[i]=pol?(y8[i]<=tt?1:0):(y8[i]>tt?1:0);
    for(ri=0;ri<radii.length;ri++){rad=radii[ri];coba(pdKomponenSemua(rad?pdBuka(m,w,h,rad):m,w,h))}
    cut=new Uint8Array(N);for(i=0;i<N;i++)cut[i]=(m[i]&&!tp[i])?1:0;
    coba(pdKomponenPotong(m,cut,w,h,2));
   }
  }
- if(!best)return {ok:false,c:PD_PENUH.map(function(p){return {x:p.x,y:p.y}})};
- return {ok:true,c:best.q.map(function(p){return {x:Math.max(0,Math.min(1,(p.x+.5)/w)),y:Math.max(0,Math.min(1,(p.y+.5)/h))}})};
+ out.sort(function(a,b){return b.sk-a.sk});
+ return out.slice(0,6).map(function(v){return v.q});
+}
+/* rapikan sudut pada foto im (dianjurkan <= 800 px): tiap sisi dicocokkan ke gradien terkuat sepanjang normalnya
+   (searah kutub pol), garis dihitung kuadrat terkecil dengan membuang pencilan, sudut = perpotongan garis bersebelahan */
+function pdRapikanTepi(im,c,pol){
+ var w=im.width,h=im.height,n=w*h,y8=pdLuma(im),Y=new Float32Array(n),i,diag=Math.hypot(w,h),S=Math.max(4,Math.round(.012*diag)),M=44,q=[],ln=[],j,a,b,len,ux,uy,nx,ny,cx=0,cy=0,
+  s,t,px,py,kk,g,best,bk,pts,it,mx,my,sxx,sxy,syy,th,dx,dy,r,keep,A,B,nw,ok;
+ for(i=0;i<n;i++)Y[i]=y8[i];
+ Y=pdBlur(Y,w,h,1);
+ for(j=0;j<4;j++){q.push({x:c[j].x*w-.5,y:c[j].y*h-.5});cx+=q[j].x/4;cy+=q[j].y/4}
+ for(j=0;j<4;j++){
+  a=q[j];b=q[(j+1)%4];len=Math.hypot(b.x-a.x,b.y-a.y)||1;ux=(b.x-a.x)/len;uy=(b.y-a.y)/len;
+  ln.push({px:a.x,py:a.y,dx:ux,dy:uy});
+  if((a.x<=2&&b.x<=2)||(a.y<=2&&b.y<=2)||(a.x>=w-3&&b.x>=w-3)||(a.y>=h-3&&b.y>=h-3))continue;
+  nx=-uy;ny=ux;if((cx-a.x)*nx+(cy-a.y)*ny<0){nx=-nx;ny=-ny}
+  pts=[];
+  for(s=0;s<M;s++){
+   t=.08+.84*(s+.5)/M;px=a.x+(b.x-a.x)*t;py=a.y+(b.y-a.y)*t;best=-1e9;bk=0;
+   for(kk=-S;kk<=S;kk+=.5){
+    g=pol*(pdLumBil(Y,w,h,px+nx*(kk+1.5),py+ny*(kk+1.5))-pdLumBil(Y,w,h,px+nx*(kk-1.5),py+ny*(kk-1.5)));
+    if(g>best){best=g;bk=kk}
+   }
+   if(best>=10)pts.push({x:px+nx*bk,y:py+ny*bk});
+  }
+  if(pts.length<14)continue;
+  for(it=0;it<3;it++){
+   mx=my=0;for(i=0;i<pts.length;i++){mx+=pts[i].x;my+=pts[i].y}mx/=pts.length;my/=pts.length;
+   sxx=sxy=syy=0;for(i=0;i<pts.length;i++){dx=pts[i].x-mx;dy=pts[i].y-my;sxx+=dx*dx;sxy+=dx*dy;syy+=dy*dy}
+   th=.5*Math.atan2(2*sxy,sxx-syy);dx=Math.cos(th);dy=Math.sin(th);
+   if(dx*ux+dy*uy<0){dx=-dx;dy=-dy}
+   keep=[];for(i=0;i<pts.length;i++){r=Math.abs((pts[i].x-mx)*(-dy)+(pts[i].y-my)*dx);if(r<=(it<2?1.8:1.2))keep.push(pts[i])}
+   if(keep.length<10)break;
+   pts=keep;
+  }
+  if(pts.length<10)continue;
+  mx=my=0;for(i=0;i<pts.length;i++){mx+=pts[i].x;my+=pts[i].y}mx/=pts.length;my/=pts.length;
+  sxx=sxy=syy=0;for(i=0;i<pts.length;i++){dx=pts[i].x-mx;dy=pts[i].y-my;sxx+=dx*dx;sxy+=dx*dy;syy+=dy*dy}
+  th=.5*Math.atan2(2*sxy,sxx-syy);dx=Math.cos(th);dy=Math.sin(th);if(dx*ux+dy*uy<0){dx=-dx;dy=-dy}
+  /* garis hasil cocokan tak boleh berputar jauh dari garis kasar */
+  if(Math.abs(dx*uy-dy*ux)>.12)continue;
+  ln[j]={px:mx,py:my,dx:dx,dy:dy};
+ }
+ nw=[];ok=true;
+ for(j=0;j<4;j++){
+  A=ln[(j+3)%4];B=ln[j];
+  var det=A.dx*(-B.dy)-A.dy*(-B.dx),tt;
+  if(Math.abs(det)<.2){nw.push(q[j]);continue}
+  tt=((B.px-A.px)*(-B.dy)-(B.py-A.py)*(-B.dx))/det;
+  var P={x:A.px+A.dx*tt,y:A.py+A.dy*tt};
+  nw.push(Math.hypot(P.x-q[j].x,P.y-q[j].y)<=.04*diag?P:q[j]);
+ }
+ if(!pdKonveks(nw))return c;
+ return nw.map(function(p){return {x:Math.max(0,Math.min(1,(p.x+.5)/w)),y:Math.max(0,Math.min(1,(p.y+.5)/h))}});
+}
+/* ringan=true: dipakai garis hijau langsung di kamera (satu lintasan tepi, tanpa perapian). halus=true: rapikan sudut pada foto im. */
+function pdDeteksi(im,ringan,halus){
+ var k=Math.min(1,(ringan?160:200)/Math.max(im.width,im.height)),w=Math.max(16,Math.round(im.width*k)),h=Math.max(16,Math.round(im.height*k)),
+  sm=pdKecilkan(im,w,h),y8=pdLuma(sm),y=new Float32Array(w*h),i,Yb,G,p90,hi,passes,pi,E,F,cands,best=null,v,j,qs=null,minVote,r,Fs=[];
+ for(i=0;i<w*h;i++)y[i]=y8[i];
+ Yb=pdBlur(y,w,h,1);G=pdGradien(Yb,w,h);
+ p90=Math.max(8,pdPersen(G.mag,.9));
+ passes=ringan?[p90]:[p90,p90*.5];
+ minVote=5*.24*Math.min(w,h);
+ function nilai(list,F){for(var j=0;j<list.length;j++){var v=pdSkorKuad(list[j],F);if(v&&(!best||v.sk>best.sk*1.02))best=v}}
+ for(pi=0;pi<passes.length;pi++){
+  hi=Math.max(6,passes[pi]);E=pdCanny(G,w,h,hi*.45,hi);
+  F={e:E,ang:G.ang,y:Yb,w:w,h:h};Fs.push(F);
+  nilai(pdKandidatHough(F,minVote).slice(0,ringan?24:48),F);
+  if(best&&best.nb===0&&best.sk>=.5)break;       /* sisi maya (tepi foto) tidak cukup meyakinkan: coba ambang tepi yang lebih rendah */
+ }
+ if(!best||best.nb>0||best.sk<.5){
+  /* cara lama (komponen terang/gelap) ikut dinilai bila Hough belum meyakinkan */
+  qs=pdKandidatLama(y8,w,h,ringan).slice(0,ringan?3:6);
+  for(pi=0;pi<Fs.length;pi++)nilai(qs,Fs[pi]);
+ }
+ if(!best||best.sk<.08)return {ok:false,c:PD_PENUH.map(function(p){return {x:p.x,y:p.y}})};
+ r=best.q.map(function(p){return {x:Math.max(0,Math.min(1,(p.x+.5)/w)),y:Math.max(0,Math.min(1,(p.y+.5)/h))}});
+ if(halus){try{r=pdRapikanTepi(im,r,best.pol)}catch(e){}}
+ return {ok:true,c:r,sk:best.sk};
+}
+/* ===== Perapian hasil luruskan: pangkas sisa latar, luruskan teks miring, rasio kertas dari perspektif ===== */
+/* pangkas sisa latar di tepi hasil luruskan: baris/kolom di tepi yang hampir seluruhnya jauh lebih gelap dari kertas
+   (alas meja yang ikut terpotong) dibuang, maksimal 8% per sisi dan hanya yang bersambung dari tepi */
+function pdPangkas(im){
+ var w=im.width,h=im.height,d=im.data,y=pdLuma(im),n=w*h,i,x,yy,hs=new Int32Array(256),c=0,pb,ang,bar=new Int32Array(h),kol=new Int32Array(w),
+  t0=0,t1=h,l0=0,l1=w,mx=Math.round(h*.08),mxw=Math.round(w*.08),gelap,r;
+ if(w<40||h<40)return im;
+ for(i=0;i<n;i++)hs[y[i]]++;
+ for(i=0;i<256;i++){c+=hs[i];if(c>=n*.85){pb=i;break}}
+ if(!pb||pb<90)return im;
+ gelap=pb*.72;
+ for(yy=0;yy<h;yy++)for(x=0;x<w;x++)if(y[yy*w+x]<gelap){bar[yy]++;kol[x]++}
+ while(t0<mx&&bar[t0]>w*.6)t0++;
+ while(t1>h-mx&&bar[t1-1]>w*.6)t1--;
+ while(l0<mxw&&kol[l0]>h*.6)l0++;
+ while(l1>w-mxw&&kol[l1-1]>h*.6)l1--;
+ if(t0<2&&l0<2&&h-t1<2&&w-l1<2)return im;
+ /* sisakan 1 piksel ekstra supaya garis tepi tipis tidak tersisa */
+ t0=Math.min(t0?t0+1:0,h-20);l0=Math.min(l0?l0+1:0,w-20);t1=Math.max(t1<h?t1-1:h,t0+20);l1=Math.max(l1<w?l1-1:w,l0+20);
+ r=pdImg(l1-l0,t1-t0);
+ for(yy=t0;yy<t1;yy++)for(x=l0;x<l1;x++){i=(yy*w+x)*4;c=((yy-t0)*(l1-l0)+(x-l0))*4;r.data[c]=d[i];r.data[c+1]=d[i+1];r.data[c+2]=d[i+2];r.data[c+3]=255}
+ return r;
+}
+/* putar gambar deg derajat searah jarum jam (sumbu y ke bawah) di sekitar pusat; di luar bidang piksel tepi diulang (bukan putih, supaya perataan latar tidak terganggu) */
+function pdRotasi(im,deg){
+ var w=im.width,h=im.height,s=im.data,o=pdImg(w,h),d=o.data,a=deg*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cx=(w-1)/2,cy=(h-1)/2,x,y,sx,sy,x0,y0,dx,dy,i,j,p,q,r,e;
+ for(y=0;y<h;y++)for(x=0;x<w;x++){
+  sx=(x-cx)*ca+(y-cy)*sa+cx;sy=-(x-cx)*sa+(y-cy)*ca+cy;j=(y*w+x)*4;
+  if(sx<0)sx=0;else if(sx>w-1.001)sx=w-1.001;if(sy<0)sy=0;else if(sy>h-1.001)sy=h-1.001;
+  x0=sx|0;y0=sy|0;dx=sx-x0;dy=sy-y0;i=(y0*w+x0)*4;p=(1-dx)*(1-dy);q=dx*(1-dy);r=(1-dx)*dy;e=dx*dy;
+  d[j]=s[i]*p+s[i+4]*q+s[i+w*4]*r+s[i+w*4+4]*e;
+  d[j+1]=s[i+1]*p+s[i+5]*q+s[i+w*4+1]*r+s[i+w*4+5]*e;
+  d[j+2]=s[i+2]*p+s[i+6]*q+s[i+w*4+2]*r+s[i+w*4+6]*e;
+  d[j+3]=255;
+ }
+ return o;
+}
+/* sudut (derajat, searah jarum jam) yang harus diterapkan agar baris teks mendatar; 0 bila tidak yakin.
+   Profil proyeksi: titik tinta diputar, dihitung jumlah per baris, dipilih sudut yang membuat histogram baris paling tajam. */
+function pdMiringTeks(im){
+ var k=Math.min(1,600/Math.max(im.width,im.height)),w=Math.max(16,Math.round(im.width*k)),h=Math.max(16,Math.round(im.height*k)),sm=pdKecilkan(im,w,h),y=pdLuma(sm),
+  P=pdPeta(sm),xa=new Float32Array(w*h),ya=new Float32Array(w*h),nx=0,x,yy,i,gx,gy,B,mx=Math.round(w*.03),my=Math.round(h*.03),cx=w/2,cy=h/2,best=0,bs,s0,sc,a,
+  nb=Math.ceil(Math.hypot(w,h))+4,sa,ca,hs=new Int32Array(nb),bin,j,sk,st,n;
+ for(yy=my;yy<h-my;yy++)for(x=mx;x<w-mx;x++){
+  i=yy*w+x;gx=Math.min(P.gw-1,Math.floor(x*P.gw/w));gy=Math.min(P.gh-1,Math.floor(yy*P.gh/h));B=P.g[gy*P.gw+gx];
+  if(B>60&&y[i]<B*.78){xa[nx]=x-cx;ya[nx]=yy-cy;nx++}
+ }
+ if(nx<300||nx>w*h*.45)return 0;
+ st=Math.max(1,Math.floor(nx/30000));                 /* paling banyak sekitar 30 ribu titik tinta */
+ function skor(deg){
+  sa=Math.sin(deg*Math.PI/180);ca=Math.cos(deg*Math.PI/180);hs.fill(0);
+  for(j=0;j<nx;j+=st){bin=(xa[j]*sa+ya[j]*ca+nb/2+.5)|0;if(bin>=0&&bin<nb)hs[bin]++}
+  sk=0;for(j=0;j<nb;j++)sk+=hs[j]*hs[j];return sk;
+ }
+ s0=skor(0);best=0;bs=s0;
+ for(a=-6;a<=6.001;a+=.5){sc=skor(a);if(sc>bs){bs=sc;best=a}}
+ if(Math.abs(best)>=5.99)return 0;
+ for(a=best-.5;a<=best+.5001;a+=.1){sc=skor(a);if(sc>bs){bs=sc;best=a}}
+ if(Math.abs(best)<.3||bs<s0*1.06)return 0;
+ return Math.round(best*10)/10;
+}
+/* pangkas latar lalu luruskan teks; hasil gambar baru */
+function pdRapikan(im){
+ var a=pdPangkas(im),al=pdMiringTeks(a);
+ if(al)a=pdRotasi(a,al);
+ return a;
+}
+/* rasio lebar/tinggi kertas sebenarnya dari empat sudut perspektif (Zhang dan He, pemindaian papan tulis): kamera berpiksel persegi,
+   titik pusat di tengah foto. p = TL,TR,BR,BL (piksel), (cx,cy) = tengah foto. 0 bila tidak dapat dihitung. */
+function pdRasioSejati(p,cx,cy){
+ var m1=[p[0].x-cx,p[0].y-cy,1],m2=[p[1].x-cx,p[1].y-cy,1],m3=[p[3].x-cx,p[3].y-cy,1],m4=[p[2].x-cx,p[2].y-cy,1],
+  cr=function(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]},dt=function(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]},
+  k2,k3,n2,n3,f2,a2,a3,d2,d3;
+ d2=dt(cr(m2,m4),m3);d3=dt(cr(m3,m4),m2);
+ if(Math.abs(d2)<1e-9||Math.abs(d3)<1e-9)return 0;
+ k2=dt(cr(m1,m4),m3)/d2;k3=dt(cr(m1,m4),m2)/d3;
+ n2=[k2*m2[0]-m1[0],k2*m2[1]-m1[1],k2*m2[2]-m1[2]];n3=[k3*m3[0]-m1[0],k3*m3[1]-m1[1],k3*m3[2]-m1[2]];
+ if(Math.abs(k2-1)<.015&&Math.abs(k3-1)<.015)return 0;       /* hampir sejajar kamera: perspektif terlalu kecil untuk ditaksir */
+ if(Math.abs(n2[2])<1e-6||Math.abs(n3[2])<1e-6)return 0;
+ f2=-((n2[0]*n3[0]+n2[1]*n3[1])/(n2[2]*n3[2]));
+ if(!(f2>0)||!isFinite(f2))return 0;
+ a2=(n2[0]*n2[0]+n2[1]*n2[1])/f2+n2[2]*n2[2];a3=(n3[0]*n3[0]+n3[1]*n3[1])/f2+n3[2]*n3[2];
+ if(!(a3>0))return 0;
+ return Math.sqrt(a2/a3);
 }
 function pdPx(c,w,h){return c.map(function(p){return {x:p.x*w,y:p.y*h}})}
 /* sudut sah: cembung, tiap sisi minimal 6% diagonal foto */
@@ -190,13 +540,16 @@ function pdHomografi(s,d){
  for(i=n-1;i>=0;i--){t=b[i];for(j=i+1;j<n;j++)t-=A[i][j]*h[j];h[i]=t/A[i][i]}
  return h;
 }
-/* ukuran hasil dari panjang sisi; hampir A4 atau F4 dibulatkan ke rasio bakunya (perspektif membuat sisi tampak berbeda) */
-function pdUkuran(p,maks){
+/* ukuran hasil dari panjang sisi. Bila pusat foto diberikan, rasio sisi dikoreksi dari perspektif (pdRasioSejati);
+   hampir A4 atau F4 dibulatkan ke rasio bakunya (toleransi 4%) */
+function pdUkuran(p,maks,pusat){
  var w=(Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y)+Math.hypot(p[2].x-p[3].x,p[2].y-p[3].y))/2,
-  h=(Math.hypot(p[3].x-p[0].x,p[3].y-p[0].y)+Math.hypot(p[2].x-p[1].x,p[2].y-p[1].y))/2,r,B=[1.4142,1.5714],i,pot=w>h;
- if(pot){var t=w;w=h;h=t}                      /* h = sisi panjang */
- r=h/w;for(i=0;i<2;i++)if(Math.abs(r/B[i]-1)<.035){h=w*B[i];break}
- if(pot){var t2=w;w=h;h=t2}
+  h=(Math.hypot(p[3].x-p[0].x,p[3].y-p[0].y)+Math.hypot(p[2].x-p[1].x,p[2].y-p[1].y))/2,r,B=[1.4142,1.5714],i,pot,rs,r0,t;
+ if(pusat){rs=pdRasioSejati(p,pusat.x,pusat.y);r0=w/Math.max(1,h);if(rs>0&&rs>r0*.8&&rs<r0*1.25)h=w/rs}
+ pot=w>h;
+ if(pot){t=w;w=h;h=t}                      /* h = sisi panjang */
+ r=h/w;for(i=0;i<2;i++)if(Math.abs(r/B[i]-1)<.04){h=w*B[i];break}
+ if(pot){t=w;w=h;h=t}
  var s=Math.min(1,maks/Math.max(w,h));
  return {w:Math.max(40,Math.round(w*s)),h:Math.max(40,Math.round(h*s))};
 }
@@ -235,15 +588,18 @@ function pdPeta(im){
  for(i=0;i<gw*gh;i++)L[i]=sm.data[i*4]*.299+sm.data[i*4+1]*.587+sm.data[i*4+2]*.114;
  return {g:pdBlur(pdMaks(L,gw,gh,r),gw,gh,r),gw:gw,gh:gh};
 }
-/* filter: 'dok' (warna dipertahankan, bayangan dan warna kertas dihapus), 'abu', 'bw' (hitam putih), 'warna' (hanya kecerahan dan kontras).
-   kec dan kon -50..50. Mengembalikan gambar baru. */
+/* filter: 'dok' (warna dipertahankan, bayangan dan warna kertas dihapus, teks pucat digelapkan, ditajamkan),
+   'abu' (sama, abu-abu), 'bw' (hitam putih, ambang adaptif Sauvola), 'warna' (hanya kecerahan dan kontras).
+   kec dan kon -50..50. Mengembalikan gambar baru.
+   Alur Dokumen: peta latar (maks lalu haluskan) membagi tiap piksel -> kertas jadi putih, bayangan hilang; kurva nada
+   (titik hitam 30, putih 238, gamma 2) menggelapkan tinta yang pucat tanpa menggelapkan kertas; penajaman tipis. */
 function pdFilter(im,mode,kec,kon){
  kec=+kec||0;kon=+kon||0;
- var w=im.width,h=im.height,s=im.data,o=pdImg(w,h),d=o.data,x,y,i,r,g,b,sc,B,cf=(259*(kon+255))/(255*(259-kon)),kb=kec*1.5,
-  thr=170-kec,P=null,X0,X1,FX,y0,y1,fy,fx,gy,gx,G,gw,L;
+ var w=im.width,h=im.height,s=im.data,o=pdImg(w,h),d=o.data,x,y,i,r,g,b,sc,B,cf=(259*(kon+255))/(255*(259-kon)),kb=kec*1.5,P=null,X0,X1,FX,y0,y1,fy,fx,gy,gx,G,gw,L,n=w*h,
+  tone=new Uint8Array(256),lembut=new Uint8Array(256),v,Lf,Lb,dl,j4,wj;
  var bc=function(v){v=cf*(v-128)+128+kb;return v<0?0:v>255?255:v};
  if(mode==='warna'||!mode){
-  for(i=0;i<w*h*4;i+=4){d[i]=bc(s[i]);d[i+1]=bc(s[i+1]);d[i+2]=bc(s[i+2]);d[i+3]=255}
+  for(i=0;i<n*4;i+=4){d[i]=bc(s[i]);d[i+1]=bc(s[i+1]);d[i+2]=bc(s[i+2]);d[i+3]=255}
   return o;
  }
  P=pdPeta(im);G=P.g;gw=P.gw;
@@ -255,15 +611,46 @@ function pdFilter(im,mode,kec,kon){
    fx=FX[x];B=(G[y0*gw+X0[x]]*(1-fx)+G[y0*gw+X1[x]]*fx)*(1-fy)+(G[y1*gw+X0[x]]*(1-fx)+G[y1*gw+X1[x]]*fx)*fy;
    sc=255/(B<50?50:B);i=(y*w+x)*4;
    r=s[i]*sc;g=s[i+1]*sc;b=s[i+2]*sc;if(r>255)r=255;if(g>255)g=255;if(b>255)b=255;
-   if(mode==='bw'){L=.299*r+.587*g+.114*b;r=g=b=L<thr?0:255}
-   else{
-    r=(r-25)*1.186;g=(g-25)*1.186;b=(b-25)*1.186;          /* titik hitam 25, titik putih 240 */
-    r=bc(r);g=bc(g);b=bc(b);
-    if(mode==='abu'){L=.299*r+.587*g+.114*b;r=g=b=L}
-    if(r>232&&g>232&&b>232){r=g=b=255}                      /* sisa warna kertas jadi putih bersih */
-   }
    d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255;
   }
+ }
+ if(mode==='bw'){
+  /* Sauvola pada peta kasar (rata-rata blok, jendela sekitar 1/12 lebar): T = m(1+k(s/R-1)); tinta bila L < T - kecerahan */
+  var gw2=Math.max(8,Math.min(500,Math.round(w/4))),gh2=Math.max(8,Math.round(gw2*h/w)),sm=pdKecilkan(o,gw2,gh2),rg=Math.max(2,Math.round(gw2/12)),
+   I1=new Float64Array((gw2+1)*(gh2+1)),I2=new Float64Array((gw2+1)*(gh2+1)),Tg=new Float32Array(gw2*gh2),sw=gw2+1,rr,cc,a0,b0,a1,b1,cnt,m,sd,l,sa,sb;
+  for(rr=0;rr<gh2;rr++){sa=0;sb=0;for(cc=0;cc<gw2;cc++){l=.299*sm.data[(rr*gw2+cc)*4]+.587*sm.data[(rr*gw2+cc)*4+1]+.114*sm.data[(rr*gw2+cc)*4+2];sa+=l;sb+=l*l;I1[(rr+1)*sw+cc+1]=I1[rr*sw+cc+1]+sa;I2[(rr+1)*sw+cc+1]=I2[rr*sw+cc+1]+sb}}
+  for(rr=0;rr<gh2;rr++)for(cc=0;cc<gw2;cc++){
+   a0=Math.max(0,cc-rg);a1=Math.min(gw2,cc+rg+1);b0=Math.max(0,rr-rg);b1=Math.min(gh2,rr+rg+1);cnt=(a1-a0)*(b1-b0);
+   m=(I1[b1*sw+a1]-I1[b0*sw+a1]-I1[b1*sw+a0]+I1[b0*sw+a0])/cnt;
+   sd=Math.sqrt(Math.max(0,(I2[b1*sw+a1]-I2[b0*sw+a1]-I2[b1*sw+a0]+I2[b0*sw+a0])/cnt-m*m));
+   Tg[rr*gw2+cc]=m*(1+.2*(sd/128-1));
+  }
+  for(y=0;y<h;y++){
+   gy=(y+.5)*gh2/h-.5;if(gy<0)gy=0;if(gy>gh2-1)gy=gh2-1;y0=gy|0;y1=Math.min(gh2-1,y0+1);fy=gy-y0;
+   for(x=0;x<w;x++){
+    gx=(x+.5)*gw2/w-.5;if(gx<0)gx=0;if(gx>gw2-1)gx=gw2-1;var x0=gx|0,x1=Math.min(gw2-1,x0+1);fx=gx-x0;
+    v=(Tg[y0*gw2+x0]*(1-fx)+Tg[y0*gw2+x1]*fx)*(1-fy)+(Tg[y1*gw2+x0]*(1-fx)+Tg[y1*gw2+x1]*fx)*fy;
+    i=(y*w+x)*4;L=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+    r=(L<v-kec&&L<225)?0:255;d[i]=d[i+1]=d[i+2]=r;
+   }
+  }
+  return o;
+ }
+ for(i=0;i<256;i++){v=(i-30)/208;v=v<0?0:v>1?1:v;tone[i]=Math.round(Math.pow(v,2)*255);v=(i-25)*1.186;lembut[i]=v<0?0:v>255?255:Math.round(v)}
+ Lf=new Float32Array(n);
+ for(i=0;i<n;i++){
+  j4=i*4;r=d[j4];g=d[j4+1];b=d[j4+2];
+  /* warna netral (tinta abu/hitam) dapat kurva kuat; warna jenuh (kop berwarna, cap) kurva lembut agar tidak menjadi hitam */
+  wj=(Math.max(r,g,b)-Math.min(r,g,b))/60;if(wj>1)wj=1;
+  r=bc(tone[r]*(1-wj)+lembut[r]*wj);g=bc(tone[g]*(1-wj)+lembut[g]*wj);b=bc(tone[b]*(1-wj)+lembut[b]*wj);
+  if(mode==='abu'){L=.299*r+.587*g+.114*b;r=g=b=L}
+  if(r>232&&g>232&&b>232){r=g=b=255}                      /* sisa warna kertas jadi putih bersih */
+  d[j4]=r;d[j4+1]=g;d[j4+2]=b;Lf[i]=.299*d[j4]+.587*d[j4+1]+.114*d[j4+2];
+ }
+ Lb=pdBlur(Lf,w,h,1);
+ for(i=0;i<n;i++){
+  dl=(Lf[i]-Lb[i])*.6;if(dl>-1&&dl<1)continue;j4=i*4;
+  r=d[j4]+dl;g=d[j4+1]+dl;b=d[j4+2]+dl;d[j4]=r<0?0:r>255?255:r;d[j4+1]=g<0?0:g>255?255:g;d[j4+2]=b<0?0:b>255?255:b;
  }
  return o;
 }
@@ -294,15 +681,16 @@ function pdMuat(src){
  });
 }
 function pdDeteksiCanvas(c){
- var k=Math.min(1,240/Math.max(c.width,c.height)),t=pdCanvas(Math.max(8,Math.round(c.width*k)),Math.max(8,Math.round(c.height*k)));
- t.getContext('2d').drawImage(c,0,0,t.width,t.height);return pdDeteksi(pdBacaGambar(t));
+ var k=Math.min(1,640/Math.max(c.width,c.height)),t=pdCanvas(Math.max(8,Math.round(c.width*k)),Math.max(8,Math.round(c.height*k)));
+ t.getContext('2d').drawImage(c,0,0,t.width,t.height);return pdDeteksi(pdBacaGambar(t),false,true);
 }
 /* render akhir satu halaman: potong perspektif, filter, putar. rot 0/90/180/270 */
 function pdHasil(src,cor,f,kec,kon,rot){
- var w=src.width,h=src.height,pts=pdPx(cor,w,h);
+ var w=src.width,h=src.height,pts=pdPx(cor,w,h),wr;
  if(!pdKuadSah(pts,w,h))pts=pdPx(PD_PENUH,w,h);
- var u=pdUkuran(pts,PD_OUT),wr=pdWarp(pdBacaGambar(src),pts,u.w,u.h);
+ var u=pdUkuran(pts,PD_OUT,{x:w/2,y:h/2});wr=pdWarp(pdBacaGambar(src),pts,u.w,u.h);
  if(!wr)return null;
+ wr=pdRapikan(wr);
  return pdPutar(wr,pdFilter(wr,f,kec,kon),rot);
 }
 function pdPutar(wr,fl,rot){
@@ -528,8 +916,8 @@ function pkScan(opt){
   if(!ed.ps){ed.ps=pdCanvas(Math.max(1,Math.round(s.width*k)),Math.max(1,Math.round(s.height*k)));ed.ps.getContext('2d').drawImage(s,0,0,ed.ps.width,ed.ps.height)}
   var pts=pdPx(ed.c,ed.ps.width,ed.ps.height);
   if(!pdKuadSah(pts,ed.ps.width,ed.ps.height))return false;
-  var u=pdUkuran(pts,PD_PREV),wp=pdWarp(pdBacaGambar(ed.ps),pts,u.w,u.h);
-  if(!wp)return false;ed.wp=wp;return true;
+  var u=pdUkuran(pts,PD_PREV,{x:ed.ps.width/2,y:ed.ps.height/2}),wp=pdWarp(pdBacaGambar(ed.ps),pts,u.w,u.h);
+  if(!wp)return false;ed.wp=pdRapikan(wp);return true;
  }
  function gambarEd(){
   if(!ed)return;
