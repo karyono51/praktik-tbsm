@@ -5,7 +5,7 @@
 .pb-logos{display:flex;gap:6px}.pb-top .logo{width:34px;height:34px;border-radius:10px}
 .pb-hero{position:relative;overflow:hidden;margin-top:14px;padding:26px 20px 22px;border-radius:26px;color:#fff;background:radial-gradient(120% 90% at 100% 0,#1E9E5A,transparent 60%),linear-gradient(135deg,#053D22,#0B6B3A);box-shadow:var(--sh);animation:pbr .5s ease both}
 .pb-hero::after{content:"";position:absolute;right:-34px;bottom:-34px;width:130px;height:130px;border-radius:50%;border:26px solid rgba(208,16,30,.6);pointer-events:none}
-.pb-hero .moto{position:absolute;right:14px;top:16px;width:128px;opacity:.16;color:#fff;pointer-events:none}
+.pb-hero .moto{position:absolute;right:16px;bottom:34px;width:112px;opacity:.16;color:#fff;pointer-events:none}
 .pb-hero h1{position:relative;margin:6px 0 10px;max-width:14em;font-size:clamp(25px,7.2vw,33px);line-height:1.14;letter-spacing:-.02em}
 .pb-hero p{position:relative;margin:0;max-width:32em;opacity:.92}
 .pb-hero .pb-eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;opacity:.85}

@@ -1,3 +1,6 @@
+## Beranda publik: perapian tampilan HP
+- `css/publik.css`: ornamen motor di kartu utama dipindah ke kanan bawah agar tidak menimpa teks (terlihat pada tautan `?s=df`), dan tab Kalkulator mesin dipendekkan (Volume cc, Kompresi, BBM, Servis) agar muat satu baris.
+
 ## SEO beranda publik: halaman panduan statis, data terstruktur, dan FAQ
 - **Lima halaman statis** yang bisa diindeks (`kalkulator-motor.html`, `cek-gejala-motor.html`, `siap-berkendara.html`, `kamus-otomotif.html`, `tips-rawat-motor.html`), dibangun oleh `tools/bangun-seo.mjs` dari data yang sama dengan alat di `js/publik.js` (satu sumber). Tiap halaman punya judul dan deskripsi unik, canonical, Open Graph, JSON-LD (Article atau DefinedTermSet, BreadcrumbList), dan satu h1. Tombol "Buka alatnya" membuka alat interaktif lewat `#alat-kalk`, `#alat-siap`, `#alat-gejala`, `#alat-kamus`.
 - `index.html`: judul dan deskripsi baru berisi kata kunci, twitter card, JSON-LD ditambah WebSite, CollectionPage (ItemList panduan), dan featureList; tautan panduan ada di HTML mentah (splash dan noscript), bukan hanya setelah JavaScript jalan.

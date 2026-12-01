@@ -67,7 +67,7 @@ function chips(arr,cur,a){return '<div class="chips pb-chips" role="group">'+arr
 
 /* ---------- isi lembar ---------- */
 function bodyKalk(){
- var T=[['cc','Volume silinder'],['kr','Rasio kompresi'],['bbm','BBM'],['sv','Servis']],h=chips(T,P.tab,'tab'),b='';
+ var T=[['cc','Volume cc'],['kr','Kompresi'],['bbm','BBM'],['sv','Servis']],h=chips(T,P.tab,'tab'),b='';
  if(P.tab==='cc')b=inp('b','Diameter silinder / bore (mm)','mis. 52,4')+inp('s','Langkah piston / stroke (mm)','mis. 57,9')+inp('n','Jumlah silinder','1');
  else if(P.tab==='kr')b=inp('vs','Volume langkah Vs (cc)','mis. 124,8')+inp('vc','Volume ruang bakar Vc (cc)','mis. 12,5');
  else if(P.tab==='bbm')b=inp('km','Jarak tempuh (km)','mis. 180')+inp('l','BBM terpakai, isi penuh ke penuh (liter)','mis. 3,2')+inp('hg','Harga per liter, opsional (Rp)','mis. 13000');
