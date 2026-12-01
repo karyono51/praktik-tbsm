@@ -455,6 +455,12 @@ document.addEventListener('click',function(e){
  else if(a==='ukm-dup'&&j){ukeNew(ukkDocOf(j.id)||ukkDocFromJob(j),'dup');render();window.scrollTo(0,0)}
  else if(a==='ukm-prev'&&j){UKS.prev=v;UKS.ed=null;render();window.scrollTo(0,0)}
  else if(a==='ukm-prev-close'){UKS.prev=null;render();window.scrollTo(0,0)}
+ else if((a==='ukm-pdf-kosong'||a==='ukm-cetak-kosong')&&j){
+  if(typeof needP==='function'&&!needP())return;
+  var stK=ukkKosongState(j),dK=ukkPdfDoc(stK);
+  if(a==='ukm-pdf-kosong')dK.save('UKK_lembar-kosong_'+j.id+'.pdf');
+  else{var wK=window.open(dK.output('bloburl'),'_blank');if(!wK)toast('Izinkan pop-up untuk membuka PDF cetak, atau pakai Unduh PDF')}
+ }
  else if(a==='ukm-toggle'&&j){
   var show=!ukkTampil(j),err=ukkToggle(v,show);
   if(err){toast(err);return}

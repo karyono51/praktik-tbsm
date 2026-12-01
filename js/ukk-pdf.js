@@ -17,6 +17,12 @@ function ukkPdfState(){
   tgl:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})};
 }
 
+/* Lembar kosong untuk guru/admin (dari Pratinjau unit): tanpa nama, NIS, hasil, dan nilai */
+function ukkKosongState(j){
+ return {job:j,nama:'',nis:'',sec:0,catatan:'',kkm:S.kkm,fin:false,score:0,kompeten:false,hs:{},hn:{},ck:{},fo:{},
+  tgl:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})};
+}
+
 /* Rincian yang disimpan bersama satu hasil. key = '*' untuk kelompok, nama siswa untuk per siswa. */
 function ukkDetail(key,r){
  var j=V.job,ck=V.cks[key]||{},hs=(V.hs||{})[key]||{},hn=(V.hn||{})[key]||{};
