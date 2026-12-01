@@ -2,10 +2,10 @@
    Isinya alat bantu otomotif yang berguna untuk siapa saja dan berjalan penuh di perangkat (tanpa server, tanpa data pengguna).
    Memakai viewLogin() yang sudah ada sebagai layar masuk; dimuat sebelum rute.js. Lembar alat memakai state {sheet:'pb'} agar tombol back HP menutup lembar (back.js mengabaikannya). */
 (function(){
-var P={tool:'',tab:'cc',q:'',g:0,w:'',on:{}};
+var P={tool:'',tab:'cc',q:'',g:0,on:{}};
 var IC={
  kalk:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
- lampu:'<path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3zM9.5 19h5M10.5 21.5h3"/>',
+ siap:'<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="M9 12l2 2 4-4"/>',
  gejala:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.2-.6-.6-2.2z"/>',
  kamus:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',
  pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
@@ -14,24 +14,10 @@ var IC={
  bagi:'<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>',
  kembali:'<path d="M15 5l-7 7 7 7"/>'
 };
-var TOOLS=[['kalk','Kalkulator mesin','cc, rasio kompresi, BBM, jadwal servis'],['lampu','Lampu indikator','Arti warna dan simbol di dasbor'],['gejala','Cek gejala','Urutan periksa kerusakan umum'],['kamus','Kamus otomotif','Istilah mesin dan kelistrikan']];
-var FIT=[['LKPD praktik','Kelas X sampai XII dengan foto bukti'],['UKK','Latihan dan penilaian uji kompetensi'],['CBT dan bank soal','Latihan serta ujian berbasis komputer'],['PKL','Absensi, jurnal, dan monitoring'],['Absensi barcode','Presensi cepat lewat kamera'],['Rekap nilai','Ekspor Excel dan PDF']];
+var TOOLS=[['kalk','Kalkulator mesin','cc, rasio kompresi, BBM, jadwal servis'],['siap','Siap berkendara','Daftar periksa sebelum jalan'],['gejala','Cek gejala','Urutan periksa kerusakan umum'],['kamus','Kamus otomotif','Istilah mesin dan kelistrikan']];
+var TIPS=[['Tekanan ban','Cek tiap minggu. Tekanan kurang membuat boros dan ban cepat aus; angkanya ada di label motor.'],['Oli sesuai jadwal','Oli lama kehilangan daya lumas dan membuat mesin cepat aus.'],['Gas dan rem halus','Tarikan kasar dan rem mendadak memboroskan BBM serta merusak komponen.'],['Panaskan sebentar','Mesin injeksi cukup dipanaskan singkat, lalu jalan pelan sampai suhu normal.'],['Jaga beban','Beban berlebih membuat mesin dan CVT bekerja lebih berat dan boros.'],['Rantai dan CVT','Rantai kering atau V-belt aus menambah beban mesin. Bersihkan dan setel berkala.']];
 var SV=[['Oli mesin',3000],['Oli gardan (matic)',8000],['Busi',12000],['Filter udara',12000],['V-belt dan roller CVT',24000],['Minyak rem',20000]];
-var LP=[
- ['m','Tekanan oli','Tekanan atau level oli mesin rendah.','Matikan mesin, cek level oli, jangan berkendara sebelum penyebabnya jelas.'],
- ['m','Suhu mesin (overheat)','Mesin berpendingin cairan terlalu panas.','Menepi dan matikan mesin. Jangan buka tutup radiator saat panas; cek air radiator setelah dingin.'],
- ['m','Aki atau pengisian','Sistem pengisian tidak bekerja dengan baik.','Kurangi pemakaian listrik, lalu periksa aki, kiprok, dan spul.'],
- ['m','Standar samping','Standar samping masih turun.','Naikkan standar. Pada banyak motor mesin mati atau tidak mau hidup bila standar turun.'],
- ['k','Check engine / FI','Sistem injeksi mendeteksi gangguan sensor atau aktuator.','Bawa ke bengkel untuk dibaca kodenya. Kedipan lampu bisa menunjukkan kode gangguan.'],
- ['k','ABS','Sistem ABS tidak aktif atau bermasalah.','Rem biasa tetap berfungsi, tetapi tanpa ABS. Segera periksa.'],
- ['k','BBM menipis','Bahan bakar tinggal sedikit.','Isi BBM segera agar pompa BBM tidak kering.'],
- ['k','Kunci (immobilizer)','Berkedip pelan saat mesin mati: pengaman aktif (normal).','Bila menyala terus saat kunci ON dan mesin tidak hidup, kunci tidak terbaca. Coba kunci cadangan.'],
- ['h','Idling stop','Mesin mati otomatis saat berhenti (fitur idling stop).','Normal. Putar gas untuk menyalakan kembali.'],
- ['h','Sein','Lampu sein menyala.','Berkedip terlalu cepat berarti salah satu bohlam sein mati.'],
- ['h','Netral (N)','Transmisi di posisi netral.','Informasi saja.'],
- ['b','Lampu jauh','Lampu utama di posisi jauh.','Turunkan ke lampu dekat saat berpapasan.']
-];
-var WN={m:['Merah','Hentikan dan periksa'],k:['Kuning','Segera periksa'],h:['Hijau','Informasi'],b:['Biru','Informasi']};
+var SP=['Ban: tekanan cukup, tidak ada benjol, sobek, atau paku.','Rem depan dan belakang: tuas tidak terlalu dalam, tidak berbunyi, tidak seret.','Lampu utama, lampu rem, sein, dan klakson berfungsi.','Oli mesin: level di antara batas bawah dan atas (motor tegak).','BBM cukup untuk perjalanan.','Rantai atau V-belt: tidak kendur, terlumasi, tidak ada suara aneh.','Spion terpasang rapi; gas dan tuas kembali halus.','Starter tegas dan tidak ada kabel terkelupas.','Tidak ada tetesan oli, bensin, atau minyak rem di bawah motor.','Perlengkapan: helm berstandar SNI, jaket, sarung tangan, SIM, dan STNK.'];
 var G=[
  ['Mesin sulit hidup',['Pastikan BBM cukup. Pada motor injeksi, dengarkan dengung pompa BBM sekitar 2 detik saat kunci ON.','Cek aki: tegangan sehat sekitar 12,4 sampai 12,8 V. Bersihkan terminal yang kotor atau kendur.','Cek saklar pengunci starter: standar samping, rem, dan posisi netral.','Lepas dan periksa busi: basah, hitam, atau tanpa percikan berarti perlu dibersihkan atau diganti.','Periksa filter udara yang tersumbat, kabel busi, dan koil.','Bila semuanya normal, ukur kompresi silinder dan cek celah klep.']],
  ['Mesin brebet',['Ganti atau bersihkan busi yang aus atau kotor.','Periksa filter udara yang kotor.','Curigai BBM kotor atau bercampur air; kuras tangki dan saringan.','Bersihkan injektor atau karburator (jet dan saluran).','Periksa koil, kabel busi, dan sambungan kelistrikan.','Cek celah klep dan kebocoran udara di saluran masuk.']],
@@ -101,10 +87,12 @@ function hitung(){
    return '<div class="pb-row"><span><b>'+x[0]+'</b><small>ganti di '+f(due,0)+' km</small></span><span class="pill '+c+'">'+t+'</span></div>'}).join('')}
  o.innerHTML=h||'Isi data di atas untuk melihat hasil.';
 }
-function bodyLampu(){
- var T=[['','Semua'],['m','Merah'],['k','Kuning'],['h','Hijau'],['b','Biru']];
- return chips(T,P.w,'warna')+'<div class="pb-list">'+LP.filter(function(x){return !P.w||x[0]===P.w}).map(function(x){
-  return '<div class="pb-li"><i class="pb-d '+x[0]+'" title="'+WN[x[0]][0]+'"></i><div><b>'+x[1]+'</b><span class="pb-tag">'+WN[x[0]][0]+': '+WN[x[0]][1]+'</span><p>'+x[2]+'</p><p class="note">'+x[3]+'</p></div></div>'}).join('')+'</div><p class="note">Warna dan simbol dapat berbeda antarmerek dan model. Rujukan utama tetap buku manual.</p>'
+function nSiap(){var k=0;SP.forEach(function(_,i){if(P.on['s'+i])k++});return k}
+function ketSiap(){var k=nSiap();return k===SP.length?'Siap berkendara. Selamat jalan dan hati-hati!':k+' dari '+SP.length+' butir diperiksa'}
+function bodySiap(){
+ var k=nSiap();
+ return '<div><p class="note" id="pb-gp">'+ketSiap()+'</p><div class="meter" aria-hidden="true"><i id="pb-bar" style="width:'+Math.round(k/SP.length*100)+'%"></i></div></div><div class="pb-list">'+SP.map(function(x,i){var id='s'+i;
+  return '<label class="pb-step"><input type="checkbox" data-st="'+id+'"'+(P.on[id]?' checked':'')+'><span><em>'+(i+1)+'</em>'+x+'</span></label>'}).join('')+'</div><button type="button" class="btn small" data-pb="ulang">Mulai ulang daftar</button><p class="note">Lakukan sebelum berangkat, terutama untuk perjalanan jauh. Bila ada butir yang meragukan, periksakan ke bengkel dulu.</p>'
 }
 function bodyGejala(){
  var g=G[P.g],T=G.map(function(x,i){return [String(i),x[0]]}),k=0;
@@ -118,7 +106,7 @@ function listKamus(q){
  return r.length?r.map(function(x){return '<div class="pb-li"><div><b>'+x[0]+'</b><p>'+x[1]+'</p></div></div>'}).join(''):'<p class="muted">Istilah tidak ditemukan.</p>'
 }
 function bodyKamus(){return '<label class="f">Cari istilah<input id="pb-q" type="search" placeholder="mis. CVT, busi, torsi" autocomplete="off" value="'+esc(P.q)+'"></label><div class="pb-list" id="pb-kl">'+listKamus(P.q)+'</div>'}
-function isi(){var t=P.tool;return t==='kalk'?bodyKalk():t==='lampu'?bodyLampu():t==='gejala'?bodyGejala():bodyKamus()}
+function isi(){var t=P.tool;return t==='kalk'?bodyKalk():t==='siap'?bodySiap():t==='gejala'?bodyGejala():bodyKamus()}
 function sheet(){
  if(!P.tool)return '';
  var T=TOOLS.filter(function(x){return x[0]===P.tool})[0];
@@ -127,16 +115,16 @@ function sheet(){
 
 /* ---------- beranda ---------- */
 function pub(){
- var k=schCfg(),moto='<svg class="moto" viewBox="0 0 170 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="66" r="19"/><circle cx="138" cy="66" r="19"/><circle cx="32" cy="66" r="5"/><circle cx="138" cy="66" r="5"/><path d="M32 66 56 42h40l14 24M96 42l12-22h16M108 20 138 66M60 42l-6-8h24M62 66h32l8-14"/></svg>';
+ var sp=schParam(),k=sp?SCH_LIST[sp]:null,moto='<svg class="moto" viewBox="0 0 170 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="66" r="19"/><circle cx="138" cy="66" r="19"/><circle cx="32" cy="66" r="5"/><circle cx="138" cy="66" r="5"/><path d="M32 66 56 42h40l14 24M96 42l12-22h16M108 20 138 66M60 42l-6-8h24M62 66h32l8-14"/></svg>';
  var logos=k?'<img class="logo" src="'+k.logo+'" alt="Logo '+k.nama+'">':'<img class="logo" src="'+LOGO_DF+'" alt="Logo SMKS Darul Fatwa"><img class="logo" src="'+LOGO_MEDINA+'" alt="Logo SMKS Medina Bandung">';
- var sek=SCH_URUT.map(function(c){var s=SCH_LIST[c];
+ var sek=(sp?[sp]:SCH_URUT).map(function(c){var s=SCH_LIST[c];
   return '<article class="pb-sk"><img class="logo" src="'+s.logo+'" alt="" loading="lazy"><div><b>'+s.nama+'</b><address>'+esc(s.alamat)+'</address><p class="note">NPSN '+s.npsn+' · '+s.program+'</p><div class="pb-act"><a class="btn small" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.nama+', '+s.alamat)+'" target="_blank" rel="noopener">'+svg(IC.pin,16)+'Buka peta</a><button type="button" class="btn small primary" data-pb="masuksek" data-v="'+c+'">Masuk warga sekolah</button></div></div></article>'}).join('');
  return '<div class="pb"><header class="pb-top"><div class="pb-logos">'+logos+'</div><b>KBM Praktik TBSM</b><button type="button" class="btn small primary" data-pb="masuk">Masuk</button></header>'+
-  '<section class="pb-hero"><p class="pb-eyebrow">Teknik Sepeda Motor</p><h1>Pahami dan rawat motor dengan lebih mudah</h1><p>Alat bantu otomotif gratis untuk siapa saja, dan aplikasi praktik belajar untuk warga SMKS Darul Fatwa dan SMKS Medina Bandung.</p>'+moto+'<div class="pb-cta"><button type="button" class="btn pb-w" data-pb="masuk">Masuk aplikasi sekolah</button><button type="button" class="btn pb-g" data-pb="pasang">'+svg(IC.unduh,18)+'Pasang di HP</button></div></section>'+
+  '<section class="pb-hero"><p class="pb-eyebrow">Teknik Sepeda Motor'+(k?' · '+k.nama:'')+'</p><h1>Pahami dan rawat motor dengan lebih mudah</h1><p>Alat bantu otomotif gratis untuk siapa saja, dan aplikasi praktik belajar untuk warga '+(k?k.nama:'SMKS Darul Fatwa dan SMKS Medina Bandung')+'.</p>'+moto+'<div class="pb-cta"><button type="button" class="btn pb-w" data-pb="masuk">Masuk aplikasi sekolah</button><button type="button" class="btn pb-g" data-pb="pasang">'+svg(IC.unduh,18)+'Pasang di HP</button></div></section>'+
   '<h2 class="pb-h">Alat bantu otomotif<small>Gratis, tanpa login</small></h2><div class="pb-grid">'+TOOLS.map(function(t,i){return '<button type="button" class="pb-tc" style="--i:'+i+'" data-pb="tool" data-v="'+t[0]+'"><span class="pb-ic">'+svg(IC[t[0]],24)+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></button>'}).join('')+'</div>'+
-  '<h2 class="pb-h">Untuk warga sekolah<small>Masuk dengan akun dari sekolah</small></h2><ul class="pb-fit">'+FIT.map(function(x){return '<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join('')+'</ul>'+
-  '<h2 class="pb-h">Sekolah kami</h2>'+sek+
-  '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button><a class="btn small" href="tentang.html">Tentang aplikasi</a></div><p class="note">© 2026 SMKS Darul Fatwa · SMKS Medina Bandung | supported by @pakar1501</p></footer></div>'+sheet()
+  '<h2 class="pb-h">Tips rawat dan hemat BBM<small>Praktis untuk sehari-hari</small></h2><ul class="pb-fit">'+TIPS.map(function(x){return '<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join('')+'</ul>'+
+  '<h2 class="pb-h">'+(k?'Sekolah':'Sekolah kami')+'</h2>'+sek+
+  '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button><a class="btn small" href="tentang.html">Tentang aplikasi</a></div><p class="note">© 2026 '+(k?k.nama:'SMKS Darul Fatwa · SMKS Medina Bandung')+' | supported by @pakar1501</p></footer></div>'+sheet()
 }
 
 /* ---------- pasang ke layar: viewLogin lama dipakai sebagai layar masuk ---------- */
@@ -174,7 +162,7 @@ document.addEventListener('click',function(e){
  else if(a==='tool')buka(v);
  else if(a==='tutup'){if(history.state&&history.state.sheet==='pb')history.back();else tutup()}
  else if(a==='tab'){P.tab=v;segar()}
- else if(a==='warna'){P.w=v;segar()}
+ else if(a==='ulang'){SP.forEach(function(_,i){delete P.on['s'+i]});segar()}
  else if(a==='gej'){P.g=+v;segar()}
  else if(a==='pasang'){if(typeof deferredInstall!=='undefined'&&deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}else toast('Buka menu peramban lalu pilih Tambahkan ke layar utama')}
  else if(a==='bagi')bagi();
@@ -186,8 +174,10 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('change',function(e){
  var t=e.target;if(S.user||!t.dataset||!t.dataset.st)return;
- P.on[t.dataset.st]=t.checked;var g=G[P.g],k=0;g[1].forEach(function(_,i){if(P.on['g'+P.g+'-'+i])k++});
- var p=document.getElementById('pb-gp');if(p)p.textContent=k+' dari '+g[1].length+' langkah diperiksa';
+ P.on[t.dataset.st]=t.checked;var p=document.getElementById('pb-gp');
+ if(P.tool==='siap'){if(p)p.textContent=ketSiap();var br=document.getElementById('pb-bar');if(br)br.style.width=Math.round(nSiap()/SP.length*100)+'%';return}
+ var g=G[P.g],k=0;g[1].forEach(function(_,i){if(P.on['g'+P.g+'-'+i])k++});
+ if(p)p.textContent=k+' dari '+g[1].length+' langkah diperiksa';
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&P.tool&&!S.user){if(history.state&&history.state.sheet==='pb')history.back();else tutup()}});
 window.addEventListener('popstate',function(){if(P.tool&&!(history.state&&history.state.sheet==='pb'))tutup()});

@@ -1,3 +1,8 @@
+## Beranda publik: sesuai link sekolah, Siap berkendara, dan tips hemat BBM
+- `js/publik.js`: tautan `?s=df` atau `?s=medina` kini hanya menampilkan sekolah itu (logo di hero, nama di footer, satu kartu sekolah); tanpa parameter, dua sekolah tampil.
+- Alat **Lampu indikator** diganti **Siap berkendara**: 10 butir daftar periksa sebelum jalan dengan bilah kemajuan dan tombol mulai ulang.
+- Bagian **Untuk warga sekolah** diganti **Tips rawat dan hemat BBM** (6 tips). Uji: `tools/uji-publik.mjs` diperbarui.
+
 ## Beranda publik sebelum login dengan alat bantu otomotif
 - `js/publik.js` (baru) dan `css/publik.css` (baru): tampilan awal bukan lagi formulir login. Pengunjung melihat hero, **empat alat bantu otomotif gratis** (kalkulator mesin: volume silinder, rasio kompresi, konsumsi BBM, jadwal servis; arti lampu indikator; cek gejala per langkah dengan ceklis; kamus istilah), ringkasan fitur untuk warga sekolah, serta kartu dua sekolah dengan tautan peta dan tombol masuk.
 - Login dibuka lewat tombol **Masuk** (alamat `#masuk`, tombol back kembali ke Beranda). Tautan `tentang.html` ke `?s=df#masuk` dan `?s=medina#masuk` langsung ke login sekolah itu. Pengguna yang sesinya masih aktif tetap langsung masuk.
