@@ -63,7 +63,34 @@ function ukkRebuild(){
 /* ---------- Aturan tampil untuk siswa ---------- */
 function ukkTampil(j){return !j.cfg||j.cfg.tampil!==false}
 /* Kesempatan ujian hanya dihitung dari pengerjaan Ujian siswa sendiri (tipe Penilaian yang dikirim akunnya, bukan oleh guru) */
-function ukkPakai(j){var id=S.user?S.user.id:'',un=S.user?S.user.username:'';return visibleResults().filter(function(r){return r.jobId===j.id&&r.sid===id&&r.tipe==='Penilaian'&&unAngka(r.oleh)===unAngka(un)}).length}
+/* Jumlah percobaan yang diwakili satu data hasil. Data lama = 1; data gabungan menyimpan 'coba' di dalam payload (kolom baru tidak diperlukan). */
+function ukkCoba(r){try{var d=JSON.parse(r.payload||'{}');return Math.max(1,parseInt(d.coba,10)||1)}catch(e){return 1}}
+function ukkCobaSet(r,n){var d={};try{d=JSON.parse(r.payload||'{}')||{}}catch(e){}d.coba=n;r.payload=JSON.stringify(d)}
+function ukkPakai(j){var id=S.user?S.user.id:'',un=S.user?S.user.username:'';return visibleResults().filter(function(r){return r.jobId===j.id&&r.sid===id&&r.tipe==='Penilaian'&&unAngka(r.oleh)===unAngka(un)}).reduce(function(t,r){return t+ukkCoba(r)},0)}
+/* UKK ujian siswa: nilai yang berlaku = nilai terbesar dari semua percobaan, disimpan dalam SATU data per siswa per unit.
+   Hasil baru yang lebih besar menimpa isi data lama (id tetap, jadi di server hanya diperbarui); yang tidak lebih besar dibuang.
+   Hanya jumlah percobaan yang bertambah, supaya batas kesempatan tetap berlaku. Dipanggil dari saveResults setelah rincian dan foto terpasang. */
+function ukkGabungTerbaik(n0){
+ var baru=S.results.slice(n0).filter(function(r){return V.job&&r.jobId===V.job.id&&r.tipe==='Penilaian'});
+ baru.forEach(function(nr){
+  var lama=S.results.filter(function(r){return r!==nr&&r.ts<=nr.ts&&r.jobId===nr.jobId&&r.sid===nr.sid&&r.tipe==='Penilaian'&&unAngka(r.oleh)===unAngka(nr.oleh)});
+  if(!lama.length)return;
+  var base=lama.reduce(function(a,b){return (Number(b.score)||0)>(Number(a.score)||0)?b:a});
+  var coba=ukkCoba(base)+ukkCoba(nr),lebih=(Number(nr.score)||0)>(Number(base.score)||0);
+  S.results=S.results.filter(function(r){return r!==nr});
+  S.lkpdBukti=S.lkpdBukti||[];
+  if(lebih){
+   ['ts','score','kompeten','catatan','detik','penilai','payload'].forEach(function(k){base[k]=nr[k]});
+   ukkCobaSet(base,coba);if(base.r)base.d=1;
+   S.lkpdBukti=S.lkpdBukti.filter(function(b){return b.lkpdId!==base.id});
+   S.lkpdBukti.forEach(function(b){if(b.lkpdId===nr.id)b.lkpdId=base.id});
+  }else{
+   ukkCobaSet(base,coba);if(base.r)base.d=1;
+   S.lkpdBukti=S.lkpdBukti.filter(function(b){return b.lkpdId!==nr.id});
+  }
+  V.terbaik=Number(base.score)||0;V.cobaKe=coba;
+ });
+}
 /* Pesan kunci menurut sudut pandang siswa. used: jumlah kesempatan terpakai (null = abaikan batas kesempatan, dipakai pratinjau). */
 function ukkKunciUntuk(j,used){
  if(!j||!j.cfg)return '';
