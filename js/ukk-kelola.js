@@ -67,29 +67,41 @@ function ukkTampil(j){return !j.cfg||j.cfg.tampil!==false}
 function ukkCoba(r){try{var d=JSON.parse(r.payload||'{}');return Math.max(1,parseInt(d.coba,10)||1)}catch(e){return 1}}
 function ukkCobaSet(r,n){var d={};try{d=JSON.parse(r.payload||'{}')||{}}catch(e){}d.coba=n;r.payload=JSON.stringify(d)}
 function ukkPakai(j){var id=S.user?S.user.id:'',un=S.user?S.user.username:'';return visibleResults().filter(function(r){return r.jobId===j.id&&r.sid===id&&r.tipe==='Penilaian'&&unAngka(r.oleh)===unAngka(un)}).reduce(function(t,r){return t+ukkCoba(r)},0)}
-/* UKK ujian siswa: nilai yang berlaku = nilai terbesar dari semua percobaan, disimpan dalam SATU data per siswa per unit.
-   Hasil baru yang lebih besar menimpa isi data lama (id tetap, jadi di server hanya diperbarui); yang tidak lebih besar dibuang.
-   Hanya jumlah percobaan yang bertambah, supaya batas kesempatan tetap berlaku. Dipanggil dari saveResults setelah rincian dan foto terpasang. */
-function ukkGabungTerbaik(n0){
- var baru=S.results.slice(n0).filter(function(r){return V.job&&r.jobId===V.job.id&&r.tipe==='Penilaian'});
- baru.forEach(function(nr){
-  var lama=S.results.filter(function(r){return r!==nr&&r.ts<=nr.ts&&r.jobId===nr.jobId&&r.sid===nr.sid&&r.tipe==='Penilaian'&&unAngka(r.oleh)===unAngka(nr.oleh)});
-  if(!lama.length)return;
-  var base=lama.reduce(function(a,b){return (Number(b.score)||0)>(Number(a.score)||0)?b:a});
-  var coba=ukkCoba(base)+ukkCoba(nr),lebih=(Number(nr.score)||0)>(Number(base.score)||0);
-  S.results=S.results.filter(function(r){return r!==nr});
-  S.lkpdBukti=S.lkpdBukti||[];
-  if(lebih){
-   ['ts','score','kompeten','catatan','detik','penilai','payload'].forEach(function(k){base[k]=nr[k]});
-   ukkCobaSet(base,coba);if(base.r)base.d=1;
-   S.lkpdBukti=S.lkpdBukti.filter(function(b){return b.lkpdId!==base.id});
-   S.lkpdBukti.forEach(function(b){if(b.lkpdId===nr.id)b.lkpdId=base.id});
-  }else{
-   ukkCobaSet(base,coba);if(base.r)base.d=1;
-   S.lkpdBukti=S.lkpdBukti.filter(function(b){return b.lkpdId!==nr.id});
-  }
-  V.terbaik=Number(base.score)||0;V.cobaKe=coba;
+/* UKK mode Ujian: nilai yang berlaku = nilai terbesar tiap siswa. Siswa hanya boleh MEMBUAT data hasil (izin server: Update dan Delete hanya guru/admin),
+   jadi tiap percobaan tersimpan sebagai data sendiri; daftar, rata-rata, dan ekspor memakai satu data terbaik per siswa per unit (ukkTerbaik).
+   Penggabungan fisik ke satu data dilakukan admin lewat Tata Kelola UKK > Gabungkan nilai terbaik (ukkGabungAdmin). */
+function ukkTerbaik(list,j){
+ if(!j||!j.cfg||j.cfg.mode!=='ujian')return list;
+ var best={},out=[];
+ list.forEach(function(r){
+  if(r.tipe!=='Penilaian'){out.push(r);return}
+  var k=(r.sid||r.siswa||'')+'|'+r.jobId,o=best[k];
+  if(!o||(Number(r.score)||0)>(Number(o.score)||0)||((Number(r.score)||0)===(Number(o.score)||0)&&r.ts>o.ts))best[k]=r;
  });
+ Object.keys(best).forEach(function(k){out.push(best[k])});
+ return out.sort(function(x,y){return x.ts-y.ts});
+}
+/* Admin: gabungkan percobaan ganda UKK ujian menjadi SATU data terbaik per siswa per unit (data lain dihapus di server dan di perangkat ini) */
+async function ukkGabungAdmin(){
+ if(!can('hapus')){toast('Hanya admin yang dapat menggabungkan data');return}
+ var grup={};
+ S.results.forEach(function(r){
+  var j=ukkJobBy(r.jobId);if(!j||!j.ukk||!j.cfg||j.cfg.mode!=='ujian'||r.tipe!=='Penilaian'||!r.sid)return;
+  (grup[r.sid+'|'+r.jobId]=grup[r.sid+'|'+r.jobId]||[]).push(r)});
+ var ganda=Object.keys(grup).filter(function(k){return grup[k].length>1});
+ if(!ganda.length){toast('Tidak ada data ganda untuk digabung');return}
+ var hapus=ganda.reduce(function(t,k){return t+grup[k].length-1},0);
+ if(!(await uiConfirm('Gabungkan '+ganda.length+' siswa-unit menjadi satu data terbaik?\n'+hapus+' data percobaan lain dihapus. Jumlah percobaan dicatat pada data yang tersisa.',{ok:'Gabungkan',danger:true})))return;
+ var gagal=0,buang=[];
+ for(var i=0;i<ganda.length;i++){
+  var L=grup[ganda[i]],base=L.reduce(function(a,b){var x=Number(b.score)||0,y=Number(a.score)||0;return x>y||(x===y&&b.ts>a.ts)?b:a}),coba=L.reduce(function(t,r){return t+ukkCoba(r)},0);
+  ukkCobaSet(base,coba);if(base.r)base.d=1;
+  for(var k=0;k<L.length;k++){var r=L[k];if(r===base)continue;
+   try{if(Cloud.on&&r.r)await Cloud.db.deleteDocument(CFG.DB,'hasil',r.id);buang.push(r.id)}catch(e){gagal++}}
+ }
+ S.results=S.results.filter(function(r){return buang.indexOf(r.id)<0});
+ persist();if(Cloud.on)Cloud.flush();render();
+ toast(gagal?('Selesai, '+gagal+' data gagal dihapus'):('Digabung: '+ganda.length+' data terbaik, '+buang.length+' percobaan lain dihapus'));
 }
 /* Pesan kunci menurut sudut pandang siswa. used: jumlah kesempatan terpakai (null = abaikan batas kesempatan, dipakai pratinjau). */
 function ukkKunciUntuk(j,used){
@@ -166,7 +178,7 @@ window.ukkTopBar=function(){
  if(!isStaff())return '';
  var buka=UKS.tata||!!UKS.imp;
  var panel=buka?'<section class="card lks-more"><div class="row sb"><h3>Tata Kelola UKK</h3><button type="button" class="btn small" data-act="ukk-tata">Tutup</button></div><p class="note">Tampilkan atau sembunyikan semua UKK kelas ini, serta impor dan ekspor Excel.</p>'+
-  '<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn small" data-act="ukm-showall">Tampilkan semua</button><button type="button" class="btn small" data-act="ukm-hideall">Sembunyikan semua</button></div>'+
+  '<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn small" data-act="ukm-showall">Tampilkan semua</button><button type="button" class="btn small" data-act="ukm-hideall">Sembunyikan semua</button>'+(can('hapus')?'<button type="button" class="btn small" data-act="ukm-gabung">Gabungkan nilai terbaik</button>':'')+'</div>'+
   (typeof ukiBar==='function'?ukiBar():'')+'</section>':'';
  return '<div class="lks-acts"><button type="button" class="btn primary small" data-act="ukm-baru">+ UKK baru</button><button type="button" class="btn small" data-act="ukb-xls-kelas">Ekspor nilai kelas (Excel)</button></div>'+
   '<div class="lks-acts"><button type="button" class="btn small" data-act="ukk-tata" aria-expanded="'+buka+'">Tata Kelola UKK</button></div>'+panel;
@@ -178,7 +190,7 @@ document.addEventListener('click',function(e){
 window.ukkCardInfo=function(j){
  var c=j.cfg||{},tags='';
  if(isStaff()){
-  var rs=schHasilList(S.results).filter(function(r){return r.jobId===j.id&&r.tipe==='Penilaian'});
+  var rs=ukkTerbaik(schHasilList(S.results).filter(function(r){return r.jobId===j.id&&r.tipe==='Penilaian'}),j);
   var avg=rs.length?Math.round(rs.reduce(function(t,r){return t+ukkNilai(r)},0)/rs.length):0;
   tags='<span class="pill '+(ukkTampil(j)?'ok':'warn')+'">'+(ukkTampil(j)?'Tampil':'Tersembunyi')+'</span><span class="pill '+(c.mode==='ujian'?'warn':'ok')+'">'+(c.mode==='ujian'?'Ujian':'Latihan')+'</span>'+
    '<span class="pill plain">'+(rs.length?rs.length+' penilaian · rata-rata '+avg:'Belum ada penilaian')+'</span>'+
@@ -209,7 +221,7 @@ function ukkTabs(){
   return '<button type="button" role="tab" data-act="ukm-tab" data-v="'+t[0]+'" aria-pressed="'+(UKS.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div></div>';
 }
 function ukkHasil(j){
- var all=schHasilList(S.results).filter(function(r){return r.jobId===j.id}).sort(function(a,b){return b.ts-a.ts});
+ var all=ukkTerbaik(schHasilList(S.results).filter(function(r){return r.jobId===j.id}),j).sort(function(a,b){return b.ts-a.ts});
  var pen=all.filter(function(r){return r.tipe==='Penilaian'}),lat=all.length-pen.length;
  if(!lat&&UKS.f!=='penilaian')UKS.f='penilaian';
  var rows=UKS.f==='semua'?all:pen,avg=rows.length?Math.round(rows.reduce(function(t,r){return t+ukkNilai(r)},0)/rows.length):0,kom=rows.filter(function(r){return r.kompeten}).length;
@@ -485,6 +497,7 @@ document.addEventListener('click',function(e){
  else if(a==='ukm-edit'&&j){ukeNew(ukkDocOf(j.id)||ukkDocFromJob(j),'edit');render();window.scrollTo(0,0)}
  else if(a==='ukm-dup'&&j){ukeNew(ukkDocOf(j.id)||ukkDocFromJob(j),'dup');render();window.scrollTo(0,0)}
  else if(a==='ukm-prev'&&j){UKS.prev=v;UKS.ed=null;render();window.scrollTo(0,0)}
+ else if(a==='ukm-gabung'){ukkGabungAdmin()}
  else if(a==='ukm-prev-close'){UKS.prev=null;render();window.scrollTo(0,0)}
  else if((a==='ukm-pdf-kosong'||a==='ukm-cetak-kosong')&&j){
   if(typeof needP==='function'&&!needP())return;

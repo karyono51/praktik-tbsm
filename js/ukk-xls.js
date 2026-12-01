@@ -2,7 +2,7 @@
    Dipakai di Kelola unit > Hasil penilaian. Filter Penilaian atau Penilaian + Latihan mengikuti UKS.f.
    Bergantung pada fungsi naAgg, naDist, naBar, naNum, dan naPct dari nilai-analisis.js (dipanggil saat render). */
 function ukxList(j){
- return schHasilList(S.results).filter(function(r){return r.jobId===j.id&&(UKS.f==='semua'||r.tipe==='Penilaian')}).sort(function(a,b){return a.ts-b.ts});
+ return ukkTerbaik(schHasilList(S.results).filter(function(r){return r.jobId===j.id&&(UKS.f==='semua'||r.tipe==='Penilaian')}),j).sort(function(a,b){return a.ts-b.ts});
 }
 /* Siswa kelas unit yang belum punya penilaian (tipe Penilaian) untuk unit ini */
 function ukxBelum(j){

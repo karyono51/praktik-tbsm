@@ -163,7 +163,7 @@ var Cloud={on:CLOUD_ON,busy:false,
    for(var i=0;i<jobs.length;i++){var arr=jobs[i][0],col=jobs[i][1],F=jobs[i][2];
     for(var k=0;k<arr.length;k++){var o=arr[k];
      if(!o.r){await this.db.createDocument(CFG.DB,col,o.id,pick(o,F));o.r=1;o.d=0}
-     else if(o.d){await this.db.updateDocument(CFG.DB,col,o.id,pick(o,F));o.d=0}}}
+     else if(o.d){try{await this.db.updateDocument(CFG.DB,col,o.id,pick(o,F));o.d=0}catch(e2){if(col==='hasil'&&!isStaff()&&/not authorized|401/i.test(String((e2&&e2.message)||e2)))o.d=0;else throw e2}}}}
   }catch(e){toast('Sinkronisasi gagal: '+(e.message||e))}
   this.busy=false},
  remove:async function(col,id){if(!this.on)return true;this.lcBersih();try{await this.db.deleteDocument(CFG.DB,col,id);return true}catch(e){toast('Gagal menghapus di server: '+(e.message||e));return false}}

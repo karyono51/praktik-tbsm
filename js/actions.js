@@ -44,8 +44,8 @@ function saveResults(auto){
       if(V.kel&&n>1)nt=('Penilaian kelompok ('+n+' siswa). '+nt).trim().slice(0,1000);
       S.results.push({id:uid(),ts:t0+k,jobId:V.job.id,kelas:V.job.kelas,siswa:it.nama,tipe:isStaff()||(V.job.ukk&&V.job.cfg&&V.job.cfg.mode==='ujian')?'Penilaian':'Latihan',score:it.calc.score,kompeten:it.calc.kompeten,catatan:nt,detik:V.sec,oleh:S.user.username,penilai:S.user.nama,sid:sidOf(it.nama)});
     });
-    ukFotoLampirkan(n0);ukkSimpanRincian(n0);if(ukUjianSiswa()&&typeof ukkGabungTerbaik==='function')ukkGabungTerbaik(n0);persist();
-    if(auto){V.saved=true;toast(ukUjianSiswa()?'Hasil ujian tersimpan otomatis'+(V.terbaik!=null?'. Nilai terbaik yang berlaku: '+V.terbaik:''):(n>1?n+' hasil tersimpan':'Hasil tersimpan'));render();window.scrollTo(0,0);return}
+    ukFotoLampirkan(n0);ukkSimpanRincian(n0);persist();
+    if(auto){V.saved=true;toast(ukUjianSiswa()?'Hasil ujian tersimpan otomatis. Nilai yang berlaku adalah yang terbesar':(n>1?n+' hasil tersimpan':'Hasil tersimpan'));render();window.scrollTo(0,0);return}
     resetV();S.tab='rekap';render();window.scrollTo(0,0);toast(n>1?n+' hasil tersimpan':'Hasil tersimpan');
 }
 function syncProg(){
