@@ -792,3 +792,11 @@ html,body{overflow-anchor:none}
 .pk-sc-pv .pk-sc-act .btn:not(.primary){background:transparent;border-color:rgba(255,255,255,.22);font-weight:600}
 .pk-sc-pv .pk-sc-act .btn.primary{background:linear-gradient(135deg,#22c55e,#15803d);border-color:transparent;box-shadow:0 6px 18px rgba(22,163,74,.35)}
 .pk-sc-pv .pk-sc-act .btn.primary:disabled{box-shadow:none;background:#1e2a25;color:rgba(255,255,255,.55)}
+
+/* perbaikan tata letak dock: tanpa meluap, tombol bulat tepat di tengah, petunjuk lebar */
+.pk-sc-cam .pk-sc-hint{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);box-sizing:border-box}
+.pk-sc-dock .pk-sc-opsi{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pk-sc-pil{min-width:0;overflow:hidden}
+.pk-sc .pk-sc-pil select{text-overflow:ellipsis}
+.pk-sc-dock .pk-sc-bar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:8px 16px 6px;gap:6px}
+.pk-sc-dock .pk-sc-mode button{padding:8px 9px;font-size:12px}

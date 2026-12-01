@@ -52,7 +52,7 @@ function bsPack(k,o){
    o.payload=JSON.stringify({q:o.q,opts:o.opts,rows:o.rows?o.rows.map(function(r){return [r[0]]}):undefined,lab:o.lab,ks:1,qi:o.qi||undefined,oi:o.oi||undefined,maks:o.maks||undefined,bobot:o.bobot||undefined,pj:o.pj||undefined,dib:o.dib||undefined,dari:o.dari||undefined});
   }else o.payload=JSON.stringify({q:o.q,opts:o.opts,kunci:o.kunci,rows:o.rows,lab:o.lab,bahas:o.bahas,qi:o.qi||undefined,oi:o.oi||undefined,rub:o.rub,kj:o.kj,maks:o.maks||undefined,bobot:o.bobot||undefined,pj:o.pj||undefined,dib:o.dib||undefined,dari:o.dari||undefined});
  }
- else if(k==='lat')o.payload=JSON.stringify({jenis:'latihan',sekolah:o.sekolah||'',hapus:o.hapus?1:undefined});
+ else if(k==='lat')o.payload=JSON.stringify({jenis:'latihan',sekolah:o.sekolah||''});
  else if(k==='sesi')o.payload=JSON.stringify({ids:o.ids||[],jns:(o.jns&&o.pilih!=='manual')?o.jns:undefined,jumlahUr:(typeof o.jumlahUr==='number'&&!o.jns&&o.pilih!=='manual')?o.jumlahUr:undefined,pilih:o.pilih||'otomatis',mapelF:o.mapelF||[],tampil:!!o.tampil,sekolah:o.sekolah||'',tok:o.tok?1:0,tokR:o.tokR?1:0,tokH:bsAman()?undefined:(o.tokH||undefined),tokS:bsAman()?undefined:(o.tokS||undefined),batas:o.batas||0,aksi:o.aksi||'peringatan',layar:!!o.layar,exambro:!!o.exambro,seb:!!o.seb,ruang:(o.ruang&&o.ruang.length)?o.ruang:undefined,pes:Array.isArray(o.pes)?o.pes:undefined,pesTs:Array.isArray(o.pes)?(o.pesTs||0):undefined,rmb:(Array.isArray(o.pes)&&o.rmb&&o.rmb.length)?o.rmb:undefined,nomor:(Array.isArray(o.pes)&&o.nomor)?o.nomor:undefined});
  else o.payload=JSON.stringify({ans:o.ans,order:o.order,oo:o.oo,pindah:o.pindah||0,pts:o.pts});
 }
@@ -114,9 +114,7 @@ async function bsDel(k,id){
 /* Baca hemat: Appwrite menghitung tiap dokumen yang dibaca. Setelah pemuatan penuh, berikutnya hanya dokumen yang berubah
    sejak pembacaan terakhir ($updatedAt) yang diambil dan digabung ke salinan di perangkat. Pemuatan penuh diulang tiap 6 jam
    (mendeteksi dokumen yang dihapus) dan bila ada galat. */
-var BS_FULL_MS_STAF=6*3600*1000,BS_FULL_MS_SISWA=24*3600*1000;
-/* koleksi sesi kecil: dibaca penuh tiap 30 menit agar sesi yang dihapus atau diubah guru cepat tercermin di HP siswa */
-function bsFullMs(k){if(k==='sesi')return 30*60*1000;return (typeof isStaff==='function'&&isStaff())?BS_FULL_MS_STAF:BS_FULL_MS_SISWA}
+var BS_FULL_MS=6*3600*1000;
 function bsIncSkew(){try{return window.Jam&&Jam.now?Jam.now():Date.now()}catch(e){return Date.now()}}
 function bsIncMax(docs,dasar){var m=dasar||'';(docs||[]).forEach(function(d){if(d.$updatedAt&&d.$updatedAt>m)m=d.$updatedAt});return m}
 function bsIncMundur(iso){var t=Date.parse(iso);return isNaN(t)?iso:new Date(t-10000).toISOString()}
@@ -124,7 +122,7 @@ async function bsBacaInc(k,extra){
  var col=BSC[k],key='tbsm.inc.'+k+'.'+S.user.id,st=null,Q=Appwrite.Query;
  try{st=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
  var punya=(BS.D[k]||[]).some(function(x){return x.r&&!x.d});
- if(st&&st.since&&punya&&Date.now()-st.full<bsFullMs(k)){
+ if(st&&st.since&&punya&&Date.now()-st.full<BS_FULL_MS){
   try{
    var d=await Cloud.list(col,[Q.greaterThan('$updatedAt',bsIncMundur(st.since))].concat(extra||[]));
    try{localStorage.setItem(key,JSON.stringify({since:bsIncMax(d,st.since),full:st.full}))}catch(e){}
@@ -142,11 +140,9 @@ function bsLatPisah(full){
  var mv=BS.D.sesi.filter(bsEsLat);BS.D.sesi=BS.D.sesi.filter(function(x){return !bsEsLat(x)});
  if(full){var kp=(BS.D.lat||[]).filter(function(x){return !x.r||x.d});BS.D.lat=mv;kp.forEach(function(x){var j=BS.D.lat.findIndex(function(y){return y.id===x.id});if(j<0)BS.D.lat.push(x);else BS.D.lat[j]=x})}
  else{BS.D.lat=BS.D.lat||[];mv.forEach(function(o){var j=BS.D.lat.findIndex(function(y){return y.id===o.id});if(j<0)BS.D.lat.push(o);else if(BS.D.lat[j].r&&!BS.D.lat[j].d)BS.D.lat[j]=o})}
- /* sesi yang diubah guru dari latihan menjadi ujian (id sama) kini ada di BS.D.sesi: salinan lamanya di daftar latihan dibuang, supaya status tidak tetap "latihan" */
- BS.D.lat=(BS.D.lat||[]).filter(function(x){return !(x.r&&!x.d&&BS.D.sesi.some(function(y){return y.id===x.id}))});
 }
 /* akses latihan yang sedang dibuka untuk kelas ini */
-function bsLatAkses(kelas){return (BS.D.lat||[]).filter(function(s){return !s.hapus&&schAkunOk(s)&&bsKlsCocok(s,kelas)&&bsSesiStatus(s).k==='on'})}
+function bsLatAkses(kelas){return (BS.D.lat||[]).filter(function(s){return schAkunOk(s)&&bsKlsCocok(s,kelas)&&bsSesiStatus(s).k==='on'})}
 function bsLatBuka(){return !!S.user&&bsLatAkses(S.user.kelas||'').length>0}
 /* perlu membaca bank soal? latihan dibuka, ujian terbuka atau terjadwal yang belum dikerjakan, atau pengerjaan yang belum selesai */
 function bsAdaAkses(){
@@ -266,8 +262,6 @@ function bsKlsLabel(s,kap){var l=bsKls(s);return !l.length?(kap?'Semua':'semua')
 function bsKlsNilai(l){l=(l||[]).filter(function(x){return BS_TINGKAT.indexOf(x)>-1});return !l.length||l.length===BS_TINGKAT.length?'ALL':BS_TINGKAT.filter(function(t){return l.indexOf(t)>-1}).join(',')}
 function bsSfKls(f){return bsKls(f)}
 function bsPool(mode,kelas){
- /* siswa tanpa akses latihan: bank soal latihan (termasuk salinan di perangkat) tidak dipakai */
- if(mode==='latihan'&&S.user&&!isStaff()&&!bsLatBuka())return [];
  var ks=Array.isArray(kelas)?kelas:(kelas?[kelas]:[]);
  return bsSoalAll().filter(function(q){return q.aktif&&(q.tujuan==='keduanya'||q.tujuan===mode)&&!(mode==='ujian'&&bsAturanSalah(q))&&(!q.kelas||!ks.length||ks.indexOf(q.kelas)>-1)});
 }
@@ -551,7 +545,7 @@ function bsViewSiswa(){
  var cbt=S.tab==='cbtonline';
  if(BS.sub==='run'&&BS.run)return bsViewRun();
  if(BS.sub==='result')return bsViewResult();
- if(BS.sub==='latsetup'){if(bsLatBuka())return bsViewLatSetup();BS.sub='home'}
+ if(BS.sub==='latsetup')return bsViewLatSetup();
  if(BS.sub==='riwayat')return bsViewRiwayat();
  var kelas=S.user.kelas||'',h='',run=BS.run;
  if(run)h+='<div class="card bs-resume"><b>'+(run.mode==='ujian'?'Ujian sedang berjalan':'Latihan belum selesai')+'</b><p class="note">'+esc(bsJudul(run))+' · '+Object.keys(run.ans).length+' dari '+run.ids.length+' soal terjawab</p><button type="button" class="btn primary" data-bs="lanjut">Lanjutkan</button></div>';
@@ -588,12 +582,12 @@ function bsRiwayatRow(x){
 }
 function bsViewRiwayat(){
  var rw=bsRwList(S.tab==='cbtonline'?'ujian':'latihan');
- return '<div class="row"><h2>Riwayat</h2></div>'+(rw.length?rw.map(bsRiwayatRow).join(''):'<p class="muted">Belum ada riwayat.</p>');
+ return '<div class="row"><button type="button" class="btn small" data-bs="home">Kembali</button><h2>Riwayat</h2></div>'+(rw.length?rw.map(bsRiwayatRow).join(''):'<p class="muted">Belum ada riwayat.</p>');
 }
 function bsViewLatSetup(){
  var kelas=S.user.kelas||'',L=BS.lat,pool=bsPool('latihan',kelas).filter(function(q){return (!L.mapel||q.mapel===L.mapel)&&bsLatTipe(q,L.tipe)});
  var mp=bsMapelList(),n=L.n,cnt=bsMapelHitung(bsPool('latihan',kelas));
- return '<div class="row"><h2>Atur latihan</h2></div><div class="card lat-set">'+
+ return '<div class="row"><button type="button" class="btn small" data-bs="home">Kembali</button><h2>Atur latihan</h2></div><div class="card lat-set">'+
   '<label class="f">Mata pelajaran<select id="bl-mapel"><option value="">Semua</option>'+bsMapelOptHtml(mp.filter(function(m){return cnt[m]||L.mapel===m}),L.mapel,cnt)+'</select></label>'+
   '<label class="f">Jenis soal<select id="bl-tipe"><option value="">Semua</option>'+[['pg','PG'],['uraian','Uraian']].map(function(t){return '<option value="'+t[0]+'"'+(bsLatJns(L.tipe)===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select></label>'+
   '<div><span class="label">Jumlah soal</span><div class="chips" role="group">'+[5,10,20,30].map(function(v){return '<button type="button" data-bs="latn" data-v="'+v+'" aria-pressed="'+(n===v)+'">'+v+'</button>'}).join('')+'</div></div>'+
@@ -609,14 +603,14 @@ function bsViewRun(){
  if(mode==='check'&&!r.chk[id])h+='<button type="button" class="btn" data-bs="cek"'+(bsAnswered(q,r.ans[id])?'':' disabled')+'>Periksa jawaban</button>';
  h+='</div>';
  var last=r.cur===r.ids.length-1;
- h+='<div class="bsbar"><span class="bsclock" id="bs-clock" role="timer">'+(r.dur?mmss(Math.ceil(bsRemain(r)/1000)):mmss(Math.floor((Jam.now()-r.start)/1000)))+'</span><button type="button" class="btn" data-bs="prev"'+(r.cur?'':' disabled')+'>Sebelumnya</button>'+(last?'<button type="button" class="btn primary" data-bs="selesai">Selesai</button>':'<button type="button" class="btn primary" data-bs="next">Lanjut</button>')+'</div>';
+ h+='<div class="bsbar"><span class="bsclock" id="bs-clock" role="timer">'+(r.dur?mmss(Math.ceil(bsRemain(r)/1000)):mmss(Math.floor((Jam.now()-r.start)/1000)))+'</span><button type="button" class="btn" data-bs="prev"'+(r.cur?'':' disabled')+'>Kembali</button>'+(last?'<button type="button" class="btn primary" data-bs="selesai">Selesai</button>':'<button type="button" class="btn primary" data-bs="next">Lanjut</button>')+'</div>';
  return h;
 }
 function bsViewResult(){
  var h0=BS.D.hasil.filter(function(x){return x.id===BS.res})[0];
- if(!h0)return '<div class="card"><p>Hasil tidak ditemukan.</p></div>';
+ if(!h0)return '<div class="card"><p>Hasil tidak ditemukan.</p><button type="button" class="btn" data-bs="home">Kembali</button></div>';
  var lat=h0.mode==='latihan',sesi=BS.D.sesi.filter(function(s){return s.id===h0.sesiId})[0],kkm=(sesi&&sesi.kkm)||h0.kkm||S.kkm,tampil=lat||(sesi&&sesi.tampil)||h0.tampil===true||isStaff();
- var h='<div class="row"><h2>Hasil</h2></div><div class="card center"><span class="pill '+(lat?'ok':'warn')+'">'+(lat?'Latihan':'Ujian')+'</span><div class="bs-score mono">'+h0.score+'</div>'+
+ var h='<div class="row"><button type="button" class="btn small" data-bs="home">Kembali</button><h2>Hasil</h2></div><div class="card center"><span class="pill '+(lat?'ok':'warn')+'">'+(lat?'Latihan':'Ujian')+'</span><div class="bs-score mono">'+h0.score+'</div>'+
   (lat?'':'<span class="pill '+(h0.score>=kkm?'ok':'bad')+'">'+(h0.score>=kkm?'Kompeten':'Belum kompeten')+' · KKM '+kkm+'</span>')+
   '<p class="note">'+h0.benar+' benar dari '+h0.total+' soal · '+Math.max(1,Math.round(h0.detik/60))+' menit'+(h0.pindah?' · keluar halaman '+h0.pindah+'×':'')+(h0.pend?' · '+h0.pend+' soal uraian menunggu penilaian guru (nilai sementara)':'')+(h0.urlat?' · '+h0.urlat+' soal uraian latihan (tidak dinilai)':'')+'</p>'+(h0.r||!Cloud.on?'':'<p class="note">Nilai belum masuk ke server guru.'+(h0.err?' Penyebab: '+esc(h0.err):'')+'</p><button type="button" class="btn small primary" data-bs="kirimulang" data-v="'+h0.id+'">Kirim ulang</button>')+'</div>';
  if(!tampil)return h+'<p class="note center">Pembahasan ujian ditampilkan guru setelah sesi berakhir.</p>';
@@ -1138,7 +1132,7 @@ function viewBankSoal(){
  if(BS.sub==='detail'||BS.sub==='result')return h+bsViewResult();
  if(staff&&actRole()!=='siswa')return h+bsViewStaff();
  /* pintasan "Latihan soal" di Beranda: langsung ke Atur latihan (bila tidak ada latihan/ujian yang sedang berjalan) */
- if(BS.cepat){BS.cepat=0;if(!BS.run&&!cbt&&BS.sub==='home'){if(bsLatBuka())BS.sub='latsetup';else setTimeout(function(){toast('Latihan belum dibuka oleh guru')},0)}}
+ if(BS.cepat){BS.cepat=0;if(!BS.run&&!cbt&&BS.sub==='home')BS.sub='latsetup'}
  return h+bsViewSiswa();
 }
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-cepat="latihan"]');if(t)BS.cepat=1},true);

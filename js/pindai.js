@@ -863,7 +863,7 @@ function pkScan(opt){
    '<div class="pk-sc-strip" data-sc="strip"></div>'+
    '<div class="pk-sc-bar"><button type="button" class="pk-sc-sd" data-sc="gal">'+PD_IK.gal+'<span>Galeri</span></button><button type="button" class="pk-sc-shut" data-sc="shot" aria-label="Ambil foto halaman" disabled><i></i></button>'+
    '<div class="pk-sc-mode" role="group" aria-label="Cara memproses foto"><button type="button" data-sc="tinjau" aria-pressed="true">Tinjau</button><button type="button" data-sc="cepat" aria-pressed="false">Cepat</button></div></div>'+
-   '<div class="pk-sc-opsi"><label class="pk-sc-pil"><span>Ukuran PDF</span><select data-sc="ukuran" aria-label="Ukuran PDF"><option value="a4">A4</option><option value="asli">Sesuai halaman</option></select></label><label class="pk-sc-pil"><span>OCR</span><select data-sc="ocr" aria-label="OCR, teks bisa dicari"><option value="0">Mati</option><option value="1">Teks bisa dicari</option></select></label></div>'+
+   '<div class="pk-sc-opsi"><label class="pk-sc-pil"><span>Ukuran PDF</span><select data-sc="ukuran" aria-label="Ukuran PDF"><option value="a4">A4</option><option value="asli">Asli</option></select></label><label class="pk-sc-pil"><span>OCR</span><select data-sc="ocr" aria-label="OCR, teks bisa dicari"><option value="0">Mati</option><option value="1">Aktif</option></select></label></div>'+
    '<div class="pk-sc-act"><button type="button" class="btn" data-sc="batal">Batal</button><button type="button" class="btn primary" data-sc="pdf" disabled>Buat PDF</button></div>'+
    '</div>'+
   '</div>'+
