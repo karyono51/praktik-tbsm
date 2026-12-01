@@ -57,7 +57,7 @@ function schTerap(){
  var c=schEf(),k=schCfg();
  LOGO=c.logo;
  try{
-  document.title='KBM Praktik TBSM | '+(k?k.nama:'SMKS Darul Fatwa & SMKS Medina Bandung');
+  document.title=k?'KBM Praktik TBSM | '+k.nama:'KBM Praktik TBSM | Alat Bantu Otomotif Motor & Praktik SMK';
   var set=function(sel,attr,val){var el=document.querySelector(sel);if(el&&val)el.setAttribute(attr,val)};
   if(k){set('link[rel="icon"]','href',k.file);set('link[rel="apple-touch-icon"]','href',k.icon);set('link[rel="manifest"]','href',k.manifest)}
  }catch(e){}

@@ -30,15 +30,16 @@ const ctx = {
 ctx.window.document = doc; vm.createContext(ctx);
 vm.runInContext(js, ctx);
 let h = ctx.viewLogin();
+ok(h.includes('<main>') && h.includes('kamus-otomotif.html') && h.includes('<details>'), 'beranda semantik: main, tautan panduan, FAQ');
 ok(h.includes('class="pb"') && !h.includes('<form'), 'awal: beranda publik, bukan formulir login');
 ok(['kalk', 'siap', 'gejala', 'kamus'].every((t) => h.includes('data-v="' + t + '"')), 'empat alat bantu tampil');
 ok(h.includes('data-pb="masuk"') && h.includes('google.com/maps'), 'tombol Masuk dan tautan peta ada');
 ok(h.includes('Darul Fatwa') && h.includes('Medina') && !h.includes('Tips rawat') === false, 'tanpa link sekolah: dua sekolah tampil, ada tips');
 ok(!h.includes('Untuk warga sekolah') && !h.includes('Lampu indikator'), 'bagian lama sudah diganti');
 ctx._sp = 'MEDINA'; h = ctx.viewLogin();
-ok(h.includes('SMKS Medina Bandung') && !h.includes('SMKS Darul Fatwa'), 'link ?s=medina: hanya Medina tampil');
+ok(h.includes('data-v="MEDINA"') && !h.includes('data-v="DF"'), 'link ?s=medina: hanya kartu Medina tampil');
 ctx._sp = 'DF'; h = ctx.viewLogin();
-ok(h.includes('SMKS Darul Fatwa') && !h.includes('SMKS Medina Bandung'), 'link ?s=df: hanya Darul Fatwa tampil');
+ok(h.includes('data-v="DF"') && !h.includes('data-v="MEDINA"'), 'link ?s=df: hanya kartu Darul Fatwa tampil');
 ctx._sp = '';
 ctx.location.hash = '#masuk';
 h = ctx.viewLogin();
@@ -58,4 +59,19 @@ ok(/Lewat 200 km/.test(sv) && /Sisa 8\.800 km/.test(sv), 'servis: oli mesin lewa
 ok(hit('cc', { b: '', s: '' }).includes('Isi data'), 'input kosong: pesan awal, tanpa NaN');
 ok(T.listKamus('cvt').includes('CVT') && T.listKamus('zzzz').includes('tidak ditemukan'), 'kamus: cari dan tidak ditemukan');
 ok(T.bodySiap().includes('checkbox') && T.bodyGejala().includes('checkbox'), 'daftar periksa dan gejala dirender');
-console.log(`publik: ${lulus} lulus, ${gagal} gagal`); process.exit(gagal ? 1 : 0);
+/* SEO: halaman statis hasil tools/bangun-seo.mjs */
+const idxJ = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(idx)[1]);
+ok(idxJ['@graph'].some((x) => x['@type'] === 'WebSite') && idxJ['@graph'].some((x) => x['@type'] === 'CollectionPage'), 'JSON-LD beranda: WebSite dan CollectionPage');
+const smap = r('sitemap.xml'), judulSemua = [];
+for (const f of ['kalkulator-motor.html', 'cek-gejala-motor.html', 'siap-berkendara.html', 'kamus-otomotif.html', 'tips-rawat-motor.html']) {
+  const p = r(f), t = /<title>(.*?)<\/title>/.exec(p)[1], d = /name="description" content="(.*?)"/.exec(p)[1];
+  ok(p.includes('<link rel="canonical" href="https://karyono51.github.io/praktik-tbsm/' + f + '">'), f + ': canonical');
+  ok((p.match(/<h1>/g) || []).length === 1, f + ': satu h1');
+  ok(t.length <= 75 && d.length >= 50 && d.length <= 175, f + ': panjang judul dan deskripsi');
+  try { JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(p)[1]); ok(true, ''); } catch (x) { ok(false, f + ': JSON-LD tidak valid'); }
+  ok(smap.includes('/praktik-tbsm/' + f) && sw.includes("'" + f + "'") && idx.includes(f), f + ': ada di sitemap, service worker, dan index');
+  judulSemua.push(t);
+}
+ok(new Set(judulSemua).size === judulSemua.length, 'judul halaman unik');
+ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html').includes('10,38 : 1'), 'contoh hitung di halaman kalkulator sama dengan alat');
+console.log(`publik dan SEO: ${lulus} lulus, ${gagal} gagal`); process.exit(gagal ? 1 : 0);

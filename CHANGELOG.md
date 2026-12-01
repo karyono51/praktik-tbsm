@@ -1,3 +1,9 @@
+## SEO beranda publik: halaman panduan statis, data terstruktur, dan FAQ
+- **Lima halaman statis** yang bisa diindeks (`kalkulator-motor.html`, `cek-gejala-motor.html`, `siap-berkendara.html`, `kamus-otomotif.html`, `tips-rawat-motor.html`), dibangun oleh `tools/bangun-seo.mjs` dari data yang sama dengan alat di `js/publik.js` (satu sumber). Tiap halaman punya judul dan deskripsi unik, canonical, Open Graph, JSON-LD (Article atau DefinedTermSet, BreadcrumbList), dan satu h1. Tombol "Buka alatnya" membuka alat interaktif lewat `#alat-kalk`, `#alat-siap`, `#alat-gejala`, `#alat-kamus`.
+- `index.html`: judul dan deskripsi baru berisi kata kunci, twitter card, JSON-LD ditambah WebSite, CollectionPage (ItemList panduan), dan featureList; tautan panduan ada di HTML mentah (splash dan noscript), bukan hanya setelah JavaScript jalan.
+- Beranda publik: `<main>`, bagian **Panduan lengkap** (tautan `<a>` sungguhan) dan **Pertanyaan umum** (`<details>`). `js/sekolah.js` memakai judul bawaan yang sama agar tidak menimpa judul baru.
+- `sitemap.xml` berisi 7 alamat dengan lastmod; `tentang.html` menaut ke panduan; service worker menyimpan halaman baru untuk offline. Uji: `tools/uji-publik.mjs` (50).
+
 ## Beranda publik: sesuai link sekolah, Siap berkendara, dan tips hemat BBM
 - `js/publik.js`: tautan `?s=df` atau `?s=medina` kini hanya menampilkan sekolah itu (logo di hero, nama di footer, satu kartu sekolah); tanpa parameter, dua sekolah tampil.
 - Alat **Lampu indikator** diganti **Siap berkendara**: 10 butir daftar periksa sebelum jalan dengan bilah kemajuan dan tombol mulai ulang.

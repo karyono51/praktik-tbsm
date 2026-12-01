@@ -46,6 +46,10 @@
 .pb-step input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent)}
 .pb-step em{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-style:normal;font-weight:700}
 .pb-step:has(input:checked){opacity:.6;border-color:var(--accent)}.pb-step:has(input:checked) span{text-decoration:line-through}
+a.pb-nav,.pb-nav a{display:flex;flex-direction:column;gap:2px;color:inherit;text-decoration:none}.pb-nav li{padding:0}.pb-nav a{padding:12px 14px}.pb-nav a:hover b{color:var(--accent)}
+.pb-faq{display:flex;flex-direction:column;gap:8px}.pb-faq details{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:0 14px}
+.pb-faq summary{padding:13px 0;font-weight:650;font-size:14.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}.pb-faq summary::-webkit-details-marker{display:none}
+.pb-faq summary::after{content:"+";color:var(--accent);font-weight:800}.pb-faq details[open] summary::after{content:"\2212"}.pb-faq p{margin:0 0 14px;color:var(--muted);font-size:14px}
 @keyframes pbu{from{transform:translateY(40px);opacity:0}}@keyframes pbf{from{opacity:0}}@keyframes pbr{from{transform:translateY(12px);opacity:0}}
 @media(max-width:340px){.pb-grid,.pb-fit{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.pb-hero,.pb-tc,.pb-sheet,.pb-scrim{animation:none}.pb-tc{transition:none}}

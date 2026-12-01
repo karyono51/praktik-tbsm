@@ -58,6 +58,8 @@ var KM=[
  ['Overheat','Suhu mesin berlebih akibat pendinginan atau pelumasan bermasalah.'],
  ['Idle','Putaran stasioner: mesin hidup tanpa gas.']
 ];
+var PAGES=[['kalkulator-motor.html','Kalkulator mesin motor: cc, rasio kompresi, BBM, servis','Hitung kapasitas mesin, rasio kompresi, konsumsi BBM, dan jadwal servis motor.','kalk'],['cek-gejala-motor.html','Cek gejala kerusakan motor','Langkah periksa berurutan untuk motor sulit hidup, brebet, boros, rem kurang pakem, dan lainnya.','gejala'],['siap-berkendara.html','Daftar periksa sebelum berkendara','Sepuluh butir pemeriksaan singkat agar motor siap dan aman dipakai.','siap'],['kamus-otomotif.html','Kamus istilah otomotif sepeda motor','Istilah mesin, CVT, kelistrikan, dan oli dijelaskan singkat.','kamus'],['tips-rawat-motor.html','Tips rawat dan hemat BBM motor','Enam kebiasaan sederhana agar motor awet dan irit.','']];
+var FAQ=[['Bagaimana cara menghitung rasio kompresi motor?','Rasio kompresi dihitung dengan rumus (Vs + Vc) / Vc, dengan Vs volume langkah silinder dan Vc volume ruang bakar. Misalnya Vs 124,8 cc dan Vc 13,3 cc menghasilkan sekitar 10,4 : 1.'],['Bagaimana menghitung kapasitas mesin (cc)?','Kalikan luas lingkaran silinder dengan langkah piston dan jumlah silinder: π/4 × bore² × stroke × jumlah silinder. Bore 52,4 mm dan stroke 57,9 mm memberi sekitar 124,9 cc.'],['Motor sulit hidup, apa yang diperiksa lebih dulu?','Mulai dari yang paling mudah: BBM, tegangan aki, saklar pengaman (standar samping, rem, netral), lalu busi dan filter udara. Urutan lengkapnya ada di panduan cek gejala.'],['Apa beda oli JASO MA dan MB?','MA untuk motor berkopling basah (umumnya motor manual), MB untuk motor matic. Pilih sesuai buku manual motor Anda.'],['Siapa yang boleh memakai aplikasi ini?','Alat bantu otomotif terbuka untuk umum tanpa login. Aplikasi praktik (LKPD, UKK, CBT, PKL) untuk warga SMKS Darul Fatwa dan SMKS Medina Bandung dengan akun dari sekolah.']];
 function f(x,d){return x.toLocaleString('id-ID',{maximumFractionDigits:d==null?2:d})}
 function nm(s){var v=parseFloat(String(s).replace(',','.'));return isFinite(v)?v:NaN}
 function inp(k,l,ph){return '<label class="f">'+l+'<input inputmode="decimal" data-k="'+k+'" placeholder="'+ph+'" autocomplete="off"></label>'}
@@ -119,11 +121,13 @@ function pub(){
  var logos=k?'<img class="logo" src="'+k.logo+'" alt="Logo '+k.nama+'">':'<img class="logo" src="'+LOGO_DF+'" alt="Logo SMKS Darul Fatwa"><img class="logo" src="'+LOGO_MEDINA+'" alt="Logo SMKS Medina Bandung">';
  var sek=(sp?[sp]:SCH_URUT).map(function(c){var s=SCH_LIST[c];
   return '<article class="pb-sk"><img class="logo" src="'+s.logo+'" alt="" loading="lazy"><div><b>'+s.nama+'</b><address>'+esc(s.alamat)+'</address><p class="note">NPSN '+s.npsn+' · '+s.program+'</p><div class="pb-act"><a class="btn small" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.nama+', '+s.alamat)+'" target="_blank" rel="noopener">'+svg(IC.pin,16)+'Buka peta</a><button type="button" class="btn small primary" data-pb="masuksek" data-v="'+c+'">Masuk warga sekolah</button></div></div></article>'}).join('');
- return '<div class="pb"><header class="pb-top"><div class="pb-logos">'+logos+'</div><b>KBM Praktik TBSM</b><button type="button" class="btn small primary" data-pb="masuk">Masuk</button></header>'+
+ return '<div class="pb"><header class="pb-top"><div class="pb-logos">'+logos+'</div><b>KBM Praktik TBSM</b><button type="button" class="btn small primary" data-pb="masuk">Masuk</button></header><main>'+
   '<section class="pb-hero"><p class="pb-eyebrow">Teknik Sepeda Motor'+(k?' · '+k.nama:'')+'</p><h1>Pahami dan rawat motor dengan lebih mudah</h1><p>Alat bantu otomotif gratis untuk siapa saja, dan aplikasi praktik belajar untuk warga '+(k?k.nama:'SMKS Darul Fatwa dan SMKS Medina Bandung')+'.</p>'+moto+'<div class="pb-cta"><button type="button" class="btn pb-w" data-pb="masuk">Masuk aplikasi sekolah</button><button type="button" class="btn pb-g" data-pb="pasang">'+svg(IC.unduh,18)+'Pasang di HP</button></div></section>'+
   '<h2 class="pb-h">Alat bantu otomotif<small>Gratis, tanpa login</small></h2><div class="pb-grid">'+TOOLS.map(function(t,i){return '<button type="button" class="pb-tc" style="--i:'+i+'" data-pb="tool" data-v="'+t[0]+'"><span class="pb-ic">'+svg(IC[t[0]],24)+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></button>'}).join('')+'</div>'+
   '<h2 class="pb-h">Tips rawat dan hemat BBM<small>Praktis untuk sehari-hari</small></h2><ul class="pb-fit">'+TIPS.map(function(x){return '<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join('')+'</ul>'+
-  '<h2 class="pb-h">'+(k?'Sekolah':'Sekolah kami')+'</h2>'+sek+
+  '<h2 class="pb-h">Panduan lengkap<small>Bisa dibaca tanpa login</small></h2><ul class="pb-fit pb-nav">'+PAGES.map(function(x){return '<li><a href="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></a></li>'}).join('')+'</ul>'+
+  '<h2 class="pb-h">Pertanyaan umum</h2><div class="pb-faq">'+FAQ.map(function(x){return '<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>'}).join('')+'</div>'+
+  '<h2 class="pb-h">'+(k?'Sekolah':'Sekolah kami')+'</h2>'+sek+'</main>'+
   '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button><a class="btn small" href="tentang.html">Tentang aplikasi</a></div><p class="note">© 2026 '+(k?k.nama:'SMKS Darul Fatwa · SMKS Medina Bandung')+' | supported by @pakar1501</p></footer></div>'+sheet()
 }
 
@@ -132,6 +136,8 @@ function masuk(){return location.hash==='#masuk'||!!(A&&(A.err||A.reg))}
 var vl=viewLogin;
 viewLogin=function(){
  if(masuk()){P.tool='';document.body.style.overflow='';return vl().replace('<div class="auth">','<div class="auth"><button type="button" class="pb-back" data-pb="beranda">'+svg(IC.kembali,18)+'Beranda</button>')}
+ var d=/^#alat-(kalk|siap|gejala|kamus)$/.exec(location.hash);
+ if(d&&!P.tool&&!P.dl){P.dl=1;P.tool=d[1];document.body.style.overflow='hidden'}
  return pub();
 };
 

@@ -23,3 +23,9 @@ Semua data ada di bagian atas `js/publik.js`: `TOOLS`, `TIPS` (tips rawat), `SP`
 - Interval servis, tegangan aki, dan urutan gejala adalah acuan umum, bukan angka pabrikan; kalimat itu sudah ditampilkan di aplikasi. Mohon ditinjau guru sebelum dirilis.
 - Menambah alat baru: tambah ke `TOOLS`, ikon di `IC`, fungsi `bodyXxx()`, dan cabang di `isi()`.
 - Uji: `node tools/uji-publik.mjs`.
+
+## SEO
+- Data di `js/publik.js` (TOOLS, PAGES, FAQ, SV, G, KM, SP, TIPS) adalah satu sumber. Setelah mengubahnya jalankan `node tools/bangun-seo.mjs` untuk membuat ulang 5 halaman statis dan `sitemap.xml`, lalu commit hasilnya.
+- Setelah deploy, di Search Console: kirim ulang `sitemap.xml`, lalu Inspeksi URL tiap halaman baru dan Minta pengindeksan. Pasang tautan ke halaman panduan dari situs atau media sosial sekolah.
+- Data terstruktur FAQ sengaja tidak dipasang: Google hanya menampilkannya untuk situs tertentu. Jawaban FAQ tetap terbaca sebagai teks di beranda.
+- Bila alamat situs berganti, ubah juga `BASE` di `tools/bangun-seo.mjs`.
