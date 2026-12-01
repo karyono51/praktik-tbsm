@@ -24,6 +24,7 @@ function ukkDocs(){return (S.lkpdModules||[]).map(function(m){
  var x=Object.assign({},m),p=null;
  if(x.payload&&typeof x.payload==='string'){try{p=JSON.parse(x.payload)}catch(e){}}
  if(p&&typeof p==='object'){delete p.payload;x=Object.assign({},p,x)}
+ if(x.sembunyi){x.status='draft'}   /* tanda sembunyi unit bawaan dibaca sebagai draf (lihat ukkSimpanDoc) */
  return x}).filter(function(x){return x.jenis==='ukk'})}
 function ukkT(s){var t=s?new Date(s).getTime():0;return isNaN(t)?0:t}
 function ukkFmt(s){var t=ukkT(s);return t?new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}
@@ -31,7 +32,7 @@ function ukkMakeJob(d,base){
  var f=Object.assign({},(base&&base.form)||FORM_UKK,d.form||{});
  var items=(d.items||[]).map(function(i,k){return {id:d.id+'-'+k,a:'R',no:k+1,t:String(i.t||''),std:String(i.std||''),k:!!i.k,f:!!i.f}});
  return {id:d.id,kelas:d.kelas,sekolah:d.sekolah||'',judul:d.title,unit:d.unit||'',menit:Number(d.duration)||20,ukk:true,skkni:d.skkni||'',form:f,items:items,
-  cfg:{tampil:d.status==='published'&&d.active!==false,mode:d.mode==='ujian'?'ujian':'latihan',maxTry:Math.max(0,parseInt(d.maxTry,10)||0),buka:d.buka||'',tutup:d.tutup||''},
+  cfg:{tampil:d.status==='published'&&d.active!==false&&!d.sembunyi,mode:d.mode==='ujian'?'ujian':'latihan',maxTry:Math.max(0,parseInt(d.maxTry,10)||0),buka:d.buka||'',tutup:d.tutup||''},
   obs:uoNorm(d.obs,d.id,d.kelas),custom:!base,dihapus:!!d.dihapus,diubah:!!base};
 }
 function ukkRebuild(){
@@ -81,6 +82,9 @@ function ukkSimpanDoc(d){
  delete d.payload;
  var i=S.lkpdModules.findIndex(function(x){return x.id===d.id}),old=i>=0?S.lkpdModules[i]:null;
  if(d.obs===undefined&&old){var ox=ukkDocOf(d.id);if(ox&&ox.obs)d.obs=ox.obs}
+ /* Unit bawaan yang disembunyikan tetap disimpan terbit dan aktif dengan tanda sembunyi: siswa hanya membaca modul terbit dan aktif (core.js),
+    jadi dokumen berstatus draf tidak sampai ke siswa dan unit bawaan tampil lagi karena bawaannya terbuka. */
+ if(ukkIsBase(d.id)){var sb=d.status!=='published'||d.active===false;d.sembunyi=sb;d.status='published';d.active=true}
  d.jenis='ukk';d.version=1;d.updatedAt=Date.now();d.updatedBy=S.user.username||S.user.id;d.r=old&&old.r?1:0;d.d=1;
  if(i<0)S.lkpdModules.push(d);else S.lkpdModules[i]=d;
  lkSaveModules();lkRefreshModules();
