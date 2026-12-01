@@ -1,9 +1,7 @@
 /* publik.css: Beranda publik sebelum login (js/publik.js). Memakai variabel tema app.css, jadi ikut mode gelap. */
 .pb{max-width:640px;margin:0 auto;padding-bottom:28px}
-.pb-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--accent) 0 72%,var(--red) 72% 100%) 1}
-.pb-top>b{flex:1;min-width:0;font-size:15px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pb-logos{display:flex;gap:6px}.pb-top .logo{width:34px;height:34px;border-radius:10px}
-.pb-hero{position:relative;overflow:hidden;margin-top:14px;padding:26px 20px 22px;border-radius:26px;color:#fff;background:radial-gradient(120% 90% at 100% 0,#1E9E5A,transparent 60%),linear-gradient(135deg,#053D22,#0B6B3A);box-shadow:var(--sh);animation:pbr .5s ease both}
+.pb-logos{display:flex;gap:8px;margin-bottom:14px}.pb-hero .logo{width:40px;height:40px;border-radius:11px}
+.pb-hero{position:relative;overflow:hidden;margin-top:calc(14px + env(safe-area-inset-top));padding:26px 20px 22px;border-radius:26px;color:#fff;background:radial-gradient(120% 90% at 100% 0,#1E9E5A,transparent 60%),linear-gradient(135deg,#053D22,#0B6B3A);box-shadow:var(--sh);animation:pbr .5s ease both}
 .pb-hero::after{content:"";position:absolute;right:-34px;bottom:-34px;width:130px;height:130px;border-radius:50%;border:26px solid rgba(208,16,30,.6);pointer-events:none}
 .pb-hero .moto{position:absolute;right:16px;bottom:34px;width:112px;opacity:.16;color:#fff;pointer-events:none}
 .pb-hero h1{position:relative;margin:6px 0 10px;max-width:14em;font-size:clamp(25px,7.2vw,33px);line-height:1.14;letter-spacing:-.02em}

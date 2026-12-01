@@ -3,7 +3,7 @@
 Tampilan awal aplikasi sebelum login (`js/publik.js`, `css/publik.css`).
 
 ## Alur
-- Buka situs: beranda publik. Tombol **Masuk** mengubah alamat menjadi `#masuk` dan menampilkan layar login lama (`viewLogin` asli, dibungkus). Tombol **Beranda** atau back HP kembali.
+- Buka situs: beranda publik. Tombol **Masuk aplikasi sekolah** (di kartu utama; header atas sudah dihapus) mengubah alamat menjadi `#masuk` dan menampilkan layar login lama (`viewLogin` asli, dibungkus). Tombol **Beranda** atau back HP kembali.
 - Sesi yang masih aktif tidak melihat beranda: aplikasi langsung masuk seperti biasa. Setelah **Keluar**, beranda publik tampil.
 - `tentang.html` menaut ke `./?s=df#masuk` dan `./?s=medina#masuk` agar warga sekolah langsung ke login.
 

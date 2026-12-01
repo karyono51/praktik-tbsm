@@ -1,3 +1,7 @@
+## Beranda publik: header dihapus
+- `js/publik.js`, `css/publik.css`: bilah atas (logo, judul, tombol Masuk) dihapus. Logo sekolah pindah ke atas kartu utama, jarak atas mengikuti area aman layar (poni/status bar), dan akses login tetap lewat tombol **Masuk aplikasi sekolah** di kartu utama.
+- `tools/uji-publik.mjs`: memastikan tidak ada `pb-top`. Dokumen: `docs-PUBLIK.md`.
+
 ## Penggabungan dua cabang: beranda publik + UKK terbaru dengan akses latihan tertutup
 - Dasar: cabang dengan beranda publik, halaman panduan SEO, Pindai PDF, UKK XI-2/XI-3, nilai UKK terbesar, dan penanganan 401 pada data hasil.
 - Dari cabang lain: `js/banksoal.js` (pembacaan sesi 30 menit, tombol Kembali terpusat, akses latihan tertutup), `js/akses-latihan.js` (hapus akses = tutup + hapus), uji dan dokumennya, serta 11 entri riwayat perubahan yang hilang.
