@@ -843,6 +843,11 @@ function pdBuat(pages,ukuran,batas,judul){
  return ulang();
 }
 
+/* kestabilan sudut antar-frame: selisih terbesar (relatif 0..1) dua set empat sudut */
+function pdGeser(a,b){if(!a||!b||a.length!==4||b.length!==4)return 1;var m=0;for(var i=0;i<4;i++)m=Math.max(m,Math.abs(a[i].x-b[i].x),Math.abs(a[i].y-b[i].y));return m}
+/* haluskan sudut dengan rata-rata bergerak agar garis hijau tidak bergetar; lompatan besar = mulai ulang */
+function pdHaluskan(lama,baru){if(!lama||pdGeser(lama,baru)>.12)return baru.map(function(p){return {x:p.x,y:p.y}});return baru.map(function(p,i){return {x:lama[i].x*.55+p.x*.45,y:lama[i].y*.55+p.y*.45}})}
+
 /* ================= 3. ANTARMUKA ================= */
 var PD_IK={back:'<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 5l-7 7 7 7\"/></svg>',x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
  bolt:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>',
@@ -850,16 +855,16 @@ var PD_IK={back:'<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"no
 function pkScan(opt){
  opt=opt||{};
  var jdl=opt.judul||'Pindai surat perjanjian',batas=opt.batas||PD_BATAS;
- var pages=[],sel=-1,stream=null,busy=false,torch=false,cepat=false,ukuran='a4',ocr=false,modeDef='dok',antre=[],ed=null,pv=false,timer=0,rafEd=0,tc=null,
+ var pages=[],sel=-1,stream=null,busy=false,torch=false,cepat=false,ukuran='a4',ocr=false,modeDef='dok',antre=[],ed=null,pv=false,otomatis=false,sm=null,prevC=null,stab=0,armed=true,lastJepret=null,timer=0,rafEd=0,tc=null,
   ov=document.createElement('div');
  ov.className='pk-sc';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',jdl);
  var chips=PD_FILTER.map(function(f){return '<button type="button" data-sc-f="'+f[0]+'" aria-pressed="false">'+f[1]+'</button>'}).join('');
  ov.innerHTML=
   '<div class="pk-sc-cam" data-sc="cam">'+
-   '<div class="pk-sc-top"><button type="button" class="pk-sc-ic" data-sc="x" aria-label="Tutup">'+PD_IK.x+'</button><div class="pk-sc-jd"><b>'+esc(jdl)+'</b><span data-sc="cnt"></span></div><button type="button" class="pk-sc-ic" data-sc="torch" aria-label="Lampu kamera" aria-pressed="false" hidden>'+PD_IK.bolt+'</button></div>'+
-   '<div class="pk-sc-view"><video playsinline muted autoplay data-sc="vid"></video><canvas class="pk-sc-gar" data-sc="gar" aria-hidden="true"></canvas><div class="pk-sc-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="pk-sc-hint" data-sc="hint" role="status">Menyalakan kamera…</div><div class="pk-sc-off" data-sc="off" hidden></div></div>'+
+   '<div class="pk-sc-top"><button type="button" class="pk-sc-ic" data-sc="x" aria-label="Tutup">'+PD_IK.x+'</button><div class="pk-sc-jd"><b>'+esc(jdl)+'</b><span data-sc="cnt"></span></div><button type="button" class="pk-sc-ic pk-sc-auto" data-sc="auto" aria-label="Foto otomatis" aria-pressed="false" title="Foto otomatis saat dokumen diam">Auto</button><button type="button" class="pk-sc-ic" data-sc="torch" aria-label="Lampu kamera" aria-pressed="false" hidden>'+PD_IK.bolt+'</button></div>'+
+   '<div class="pk-sc-view"><video playsinline muted autoplay data-sc="vid"></video><canvas class="pk-sc-gar" data-sc="gar" aria-hidden="true"></canvas><div class="pk-sc-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="pk-sc-hint" data-sc="hint" role="status">Menyalakan kamera…</div><div class="pk-sc-zoom" data-sc="zoom" hidden></div><div class="pk-sc-off" data-sc="off" hidden></div></div>'+
    '<div class="pk-sc-dock">'+
-   '<div class="pk-sc-pgbar" data-sc="pgbar" hidden><button type="button" data-sc-a="pedit">Edit</button><button type="button" data-sc-a="pkiri" aria-label="Geser ke kiri">◀</button><button type="button" data-sc-a="pkanan" aria-label="Geser ke kanan">▶</button><button type="button" data-sc-a="phapus" class="pk-sc-bahaya">Hapus</button></div>'+
+   '<div class="pk-sc-pgbar" data-sc="pgbar" hidden><button type="button" data-sc-a="pedit">Edit</button><button type="button" data-sc-a="pputar">Putar</button><button type="button" data-sc-a="pkiri" aria-label="Geser ke kiri">◀</button><button type="button" data-sc-a="pkanan" aria-label="Geser ke kanan">▶</button><button type="button" data-sc-a="phapus" class="pk-sc-bahaya">Hapus</button></div>'+
    '<div class="pk-sc-strip" data-sc="strip"></div>'+
    '<div class="pk-sc-bar"><button type="button" class="pk-sc-sd" data-sc="gal">'+PD_IK.gal+'<span>Galeri</span></button><button type="button" class="pk-sc-shut" data-sc="shot" aria-label="Ambil foto halaman" disabled><i></i></button>'+
    '<div class="pk-sc-mode" role="group" aria-label="Cara memproses foto"><button type="button" data-sc="tinjau" aria-pressed="true">Tinjau</button><button type="button" data-sc="cepat" aria-pressed="false">Cepat</button></div></div>'+
@@ -927,7 +932,11 @@ function pkScan(opt){
     var w=vid.videoWidth,h=vid.videoHeight,k=Math.min(1,240/Math.max(w,h));
     if(!tc)tc=pdCanvas(1,1);tc.width=Math.max(8,Math.round(w*k));tc.height=Math.max(8,Math.round(h*k));
     tc.getContext('2d').drawImage(vid,0,0,tc.width,tc.height);
-    var r=pdDeteksi(pdBacaGambar(tc),true);gambarGaris(r);ov.classList.toggle('pk-ok',!!r.ok);hint(r.ok?'Dokumen terdeteksi. Ketuk tombol bulat.':'Mundurkan kamera sampai keempat tepi kertas terlihat');
+    var r=pdDeteksi(pdBacaGambar(tc),true),cs=r.ok?r.c:null;
+    if(cs){sm=pdHaluskan(sm,cs);stab=(prevC&&pdGeser(prevC,cs)<.025)?stab+1:0;prevC=cs;if(!armed&&lastJepret&&pdGeser(lastJepret,cs)>.12)armed=true}else{sm=null;prevC=null;stab=0;armed=true}
+    gambarGaris(r.ok?{ok:true,c:sm}:r);ov.classList.toggle('pk-ok',!!r.ok);
+    hint(!r.ok?'Mundurkan kamera sampai keempat tepi kertas terlihat':(otomatis&&armed?(stab>=2?'Tahan sebentar, memotret otomatis…':'Dokumen terdeteksi. Tahan kamera tetap diam.'):'Dokumen terdeteksi. Ketuk tombol bulat.'));
+    if(otomatis&&armed&&r.ok&&stab>=3&&!$('shot').disabled){armed=false;lastJepret=cs;stab=0;jepret()}
    }catch(e){}
   }
   timer=setTimeout(pantau,450);
@@ -941,6 +950,8 @@ function pkScan(opt){
    hint('Sejajarkan halaman di dalam bingkai');paint();
    var tr=s.getVideoTracks()[0],cap=(tr&&tr.getCapabilities&&tr.getCapabilities())||{};
    if(cap.torch)$('torch').hidden=false;
+   var zl=(cap.zoom&&cap.zoom.max)?[1,2,3].filter(function(z){return z>=(cap.zoom.min||1)&&z<=cap.zoom.max}):[];
+   if(zl.length>1){var zb=$('zoom');zb.innerHTML=zl.map(function(z,i){return '<button type="button" data-sc-z="'+z+'" aria-pressed="'+(i===0)+'" aria-label="Zoom '+z+' kali">'+z+'×</button>'}).join('');zb.hidden=false}
    try{if(cap.focusMode&&cap.focusMode.indexOf('continuous')>-1)tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
    timer=setTimeout(pantau,700);
   }).catch(function(e){
@@ -1097,17 +1108,25 @@ function pkScan(opt){
   var tr=stream&&stream.getVideoTracks()[0];if(!tr)return;torch=!torch;
   tr.applyConstraints({advanced:[{torch:torch}]}).then(function(){$('torch').setAttribute('aria-pressed',String(torch))}).catch(function(){torch=false;toast('Lampu kamera tidak didukung.')});
  });
- $('tinjau').addEventListener('click',function(){if(cepat)toast('Mode Tinjau: atur potongan dan filter dulu sebelum halaman disimpan.');cepat=false;$('tinjau').setAttribute('aria-pressed','true');$('cepat').setAttribute('aria-pressed','false')});
- $('cepat').addEventListener('click',function(){cepat=true;$('tinjau').setAttribute('aria-pressed','false');$('cepat').setAttribute('aria-pressed','true');toast('Mode Cepat: potong otomatis, halaman langsung disimpan. Ketuk halaman untuk mengedit.')});
- $('ukuran').addEventListener('change',function(e){ukuran=e.target.value==='asli'?'asli':'a4'});
- $('ocr').addEventListener('change',function(e){ocr=e.target.value==='1'});
- $('shot').addEventListener('click',function(){
+ var OPSI_KUNCI='tbsm.pindai.opsi';
+ function simpanOpsi(){try{localStorage.setItem(OPSI_KUNCI,JSON.stringify({u:ukuran,o:ocr?1:0,c:cepat?1:0,a:otomatis?1:0}))}catch(e){}}
+ try{var oo=JSON.parse(localStorage.getItem(OPSI_KUNCI)||'null');if(oo){ukuran=oo.u==='asli'?'asli':'a4';ocr=!!oo.o;cepat=!!oo.c;otomatis=!!oo.a;
+  $('ukuran').value=ukuran;$('ocr').value=ocr?'1':'0';$('tinjau').setAttribute('aria-pressed',String(!cepat));$('cepat').setAttribute('aria-pressed',String(cepat));$('auto').setAttribute('aria-pressed',String(otomatis))}}catch(e){}
+ $('auto').addEventListener('click',function(){otomatis=!otomatis;armed=true;stab=0;$('auto').setAttribute('aria-pressed',String(otomatis));simpanOpsi();toast(otomatis?'Foto otomatis aktif: tahan kamera di atas dokumen sampai terpotret.':'Foto otomatis mati.')});
+ $('zoom').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-sc-z]');if(!b||!stream)return;var z=+b.getAttribute('data-sc-z'),tr=stream.getVideoTracks()[0];if(!tr)return;
+  tr.applyConstraints({advanced:[{zoom:z}]}).then(function(){Array.prototype.forEach.call($('zoom').querySelectorAll('[data-sc-z]'),function(x){x.setAttribute('aria-pressed',String(x===b))})}).catch(function(){toast('Zoom tidak didukung perangkat ini.')})});
+ $('tinjau').addEventListener('click',function(){if(cepat)toast('Mode Tinjau: atur potongan dan filter dulu sebelum halaman disimpan.');cepat=false;$('tinjau').setAttribute('aria-pressed','true');$('cepat').setAttribute('aria-pressed','false');simpanOpsi()});
+ $('cepat').addEventListener('click',function(){cepat=true;$('tinjau').setAttribute('aria-pressed','false');$('cepat').setAttribute('aria-pressed','true');toast('Mode Cepat: potong otomatis, halaman langsung disimpan. Ketuk halaman untuk mengedit.');simpanOpsi()});
+ $('ukuran').addEventListener('change',function(e){ukuran=e.target.value==='asli'?'asli':'a4';simpanOpsi()});
+ $('ocr').addEventListener('change',function(e){ocr=e.target.value==='1';simpanOpsi()});
+ function jepret(){
   if(!stream||busy||ed||pages.length+antre.length>=PK_SCAN_HAL)return;
   var w=vid.videoWidth,h=vid.videoHeight;if(!w||!h)return;
   var c=pdCanvas(w,h);c.getContext('2d').drawImage(vid,0,0,w,h);
   try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}ov.classList.add('kilat');setTimeout(function(){ov.classList.remove('kilat')},140);
   c.toBlob(function(b){if(b)masuk([b]);else toast('Foto gagal diambil.')},'image/jpeg',.92);
- });
+ }
+ $('shot').addEventListener('click',jepret);
  ov.addEventListener('input',function(e){
   var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-sc');if(!ed||(k!=='kec'&&k!=='kon'))return;
   ed[k]=+t.value||0;gambarNanti();
@@ -1127,6 +1146,10 @@ function pkScan(opt){
   if(a==='pkiri'||a==='pkanan'){
    var j=a==='pkiri'?sel-1:sel+1;if(sel<0||j<0||j>=pages.length)return;
    var t=pages[sel];pages[sel]=pages[j];pages[j]=t;sel=j;paint();return;
+  }
+  if(a==='pputar'){
+   if(sel<0||busy)return;var p0=pages[sel],i0=sel;busy=true;hint('Memutar halaman…');paint();
+   pdMuat(p0.src).then(function(c){busy=false;var np=c&&halaman(c,p0.src,p0.c,p0.f,p0.kec,p0.kon,(p0.rot+90)%360);if(np&&pages[i0]===p0)pages[i0]=np;else if(!np)toast('Halaman gagal diputar.');paint()});return;
   }
   if(a==='phapus'){if(sel>=0){pages.splice(sel,1);sel=Math.min(sel,pages.length-1);paint()}return}
   if(!ed)return;

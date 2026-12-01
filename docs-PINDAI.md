@@ -53,3 +53,10 @@ Layar kamera ditata ulang: video di atas, dock kaca di bawah (miniatur halaman, 
 
 ## Pratinjau sebelum simpan
 Tombol **Buat PDF** di layar kamera kini membuka layar **Pratinjau PDF**: semua halaman tampil seperti di PDF (A4 atau sesuai halaman), dengan jumlah halaman, perkiraan ukuran, dan catatan bila ukuran melewati batas (gambar dikecilkan otomatis). Ketuk halaman untuk kembali dan mengeditnya; **Kembali** menutup pratinjau; **Simpan PDF** baru membuat PDF (termasuk OCR) lalu memanggil `onPdf`. Escape juga menutup pratinjau. Elemen: `pv`, `pvsub`, `pvnote`, `pvlist`, `pvback`, `pvok`.
+
+## Fitur tambahan kamera
+- **Auto** (tombol di bilah atas): memotret otomatis saat kertas terdeteksi dan diam sekitar 1,5 detik. Setelah terpotret, pemindai baru memotret lagi bila kertas berganti atau kamera digeser. Garis hijau dihaluskan (rata-rata bergerak) agar tidak bergetar. Fungsi murni: `pdGeser`, `pdHaluskan`.
+- **Zoom** 1x/2x/3x di atas bingkai, hanya muncul bila kamera mendukung zoom perangkat keras.
+- **Putar** di bilah halaman (ketuk miniatur dulu): memutar 90 derajat tanpa membuka layar edit.
+- **Pilihan diingat**: Ukuran PDF, OCR, mode Tinjau/Cepat, dan Auto tersimpan di perangkat (`localStorage`, kunci `tbsm.pindai.opsi`).
+Belum bisa diuji di sini: kamera sungguhan (waktu tunggu Auto dan zoom perlu dicoba di HP).

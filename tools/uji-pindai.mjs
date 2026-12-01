@@ -6,7 +6,7 @@ let pass = 0, fail = 0;
 const T = (n, c, i) => { if (c) pass++; else fail++; console.log((c ? '  ok   ' : '  GAGAL ') + n + (c ? '' : ' ' + JSON.stringify(i))); };
 const baca = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const ctx = { console, Math, JSON, Object, Array, Number, String, Date, Promise, Uint8ClampedArray, Uint8Array, Int32Array, Float32Array, setTimeout, clearTimeout };
-vm.createContext(ctx); vm.runInContext(baca('js/pindai.js') + '\n;this.PD={pdRapikan,pdPangkas,pdMiringTeks,pdRotasi,pdRasioSejati,pdRapikanTepi,pdCanny,pdHough,pdGradien,pdImg,pdKecilkan,pdLuma,pdOtsu,pdDeteksi,pdHomografi,pdWarp,pdUkuran,pdFilter,pdKuadSah,pdKonveks,pdLuas,PD_PENUH};', ctx);
+vm.createContext(ctx); vm.runInContext(baca('js/pindai.js') + '\n;this.PD={pdGeser,pdHaluskan,pdRapikan,pdPangkas,pdMiringTeks,pdRotasi,pdRasioSejati,pdRapikanTepi,pdCanny,pdHough,pdGradien,pdImg,pdKecilkan,pdLuma,pdOtsu,pdDeteksi,pdHomografi,pdWarp,pdUkuran,pdFilter,pdKuadSah,pdKonveks,pdLuas,PD_PENUH};', ctx);
 const P = ctx.PD;
 
 /* ---- foto sintetis ---- */
@@ -53,6 +53,11 @@ r = P.pdDeteksi(foto({ q: QB, kotak: [[60, 334, 480, 360, 250], [250, 324, 260, 
 T('kotak terang lebar di bawah kertas, tersambung: kertasnya yang dipilih', r.ok && dekat(r, QB, 8), r.c.map((p) => [Math.round(p.x * W), Math.round(p.y * H)]));
 T('kuadrilateral bersilang ditolak, normal diterima', P.pdKuadSah([{ x: 0, y: 0 }, { x: 100, y: 100 }, { x: 100, y: 0 }, { x: 0, y: 100 }], 200, 200) === false && P.pdKuadSah([{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }], 200, 200) === true);
 T('empat titik berimpit ditolak', P.pdKuadSah([{ x: 5, y: 5 }, { x: 6, y: 5 }, { x: 6, y: 6 }, { x: 5, y: 6 }], 400, 400) === false);
+const GQ1 = [{ x: .1, y: .1 }, { x: .9, y: .1 }, { x: .9, y: .9 }, { x: .1, y: .9 }];
+T('pdGeser: sudut sama = 0, geser 0,1 = 0,1, jumlah titik salah = 1', P.pdGeser(GQ1, GQ1) === 0 && Math.abs(P.pdGeser(GQ1, GQ1.map((p) => ({ x: p.x + .1, y: p.y }))) - .1) < 1e-9 && P.pdGeser(GQ1, null) === 1 && P.pdGeser(GQ1, GQ1.slice(0, 3)) === 1);
+const GQ2 = GQ1.map((p) => ({ x: p.x + .04, y: p.y }));
+const GH = P.pdHaluskan(GQ1, GQ2);
+T('pdHaluskan: geser kecil diperhalus (di antara lama dan baru), lompatan besar mengikuti baru', GH[0].x > GQ1[0].x && GH[0].x < GQ2[0].x && P.pdHaluskan(GQ1, GQ1.map((p) => ({ x: p.x + .3, y: p.y })))[0].x === GQ1[0].x + .3 && P.pdHaluskan(null, GQ2)[0].x === GQ2[0].x, [GH[0].x]);
 
 console.log('Geometri');
 const idn = P.pdHomografi([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }], [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }]);
@@ -249,6 +254,12 @@ d.klikAtr('t', 'pedit'); await d.tunggu();
 T('Edit membuka kembali halaman dari foto asli (judul Edit halaman)', d.el.ed.hidden === false && /Edit halaman/.test(d.el.edjd.textContent), d.el.edjd.textContent);
 d.el.edok.click(); await d.tunggu();
 T('menyimpan hasil edit mengganti halaman, jumlah tetap 2', /2 dari 8 halaman/.test(d.el.cnt.textContent));
+d.el.auto.click();
+T('tombol Auto menyalakan foto otomatis (aria-pressed) dan memberi tahu', d.el.auto.attrs['aria-pressed'] === 'true' && d.log.toast.some((m) => /Foto otomatis aktif/.test(m)), [d.el.auto.attrs, d.log.toast]);
+d.el.auto.click();
+T('Auto dimatikan lagi', d.el.auto.attrs['aria-pressed'] === 'false');
+d.klikAtr('t', '0', 'pg'); d.klikAtr('t', 'pputar'); await d.tunggu();
+T('Putar: halaman tetap 2 dan tidak ada galat', /2 dari 8 halaman/.test(d.el.cnt.textContent) && !d.log.toast.some((m) => /gagal diputar/.test(m)), [d.el.cnt.textContent, d.log.toast]);
 d.el.ukuran.ls.change[0]({ target: { value: 'asli' } });
 d.el.pdf.click();
 T('Buat PDF membuka pratinjau dulu: belum ada PDF, layar kamera tersembunyi', d.el.pv.hidden === false && d.el.cam.hidden === true && !d.hasil && d.log.pdf.length === 0, [d.el.pv.hidden, d.el.cam.hidden, d.log.pdf.length]);
