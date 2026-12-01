@@ -19,7 +19,7 @@ Mode **Cepat** (kamera): tiap foto langsung dipotong otomatis dan disimpan sebag
 - **Deteksi** (`pdDeteksi`): foto diperkecil ke 200 px (160 px untuk garis langsung di kamera). Tepi Canny; Hough bertanda mencari garis dengan normal searah gradien; segi empat disusun dari dua pasang garis berlawanan yang saling tegak (sisi maya di tepi foto bila kertas terpotong); tiap segi empat dinilai: dukungan tepi di sepanjang sisi, kontras dalam-luar, luas, rasio sisi mendekati A4/F4, letak dekat tengah. Bila belum meyakinkan, kandidat komponen terang/gelap (cara lama) dinilai dengan penilai yang sama dan ambang tepi yang lebih rendah dicoba.
 - **Perapian sudut** (`pdRapikanTepi`, hanya saat memotong foto, bukan di kamera): tiap sisi dicocokkan ke gradien terkuat pada foto sekitar 640 px, garis dihitung kuadrat terkecil, sudut = perpotongan garis.
 - **Luruskan**: homografi 4 titik dan interpolasi bilinear. Rasio sisi dikoreksi dari perspektif (`pdRasioSejati`, metode Zhang dan He, pusat optik di tengah foto); hampir A4 (1,414) atau F4 (1,571) dibulatkan ke rasio bakunya.
-- **Rapikan hasil** (`pdRapikan`): `pdPangkas` membuang pita latar di tepi, `pdMiringTeks` meluruskan baris teks (profil proyeksi) bila yakin; tepi hasil putaran diisi piksel tepi.
+- **Rapikan hasil** (`pdRapikan`): `pdPangkas` membuang pita latar di tepi (gelap, atau berwarna jenuh walau terang, dihitung berurutan dari tepi; maks 8% gelap dan 5% berwarna per sisi, plus sisa 0,5%), `pdMiringTeks` meluruskan baris teks (profil proyeksi) bila yakin; tepi hasil putaran diisi piksel tepi.
 - **Filter Dokumen**: perataan latar (peta terang per wilayah dari filter maksimum lalu diburamkan, piksel dibagi peta itu), kurva nada netral (hitam 30, putih 238, gamma 2) dan kurva lembut untuk warna jenuh, penajaman tipis, sisa abu-abu muda jadi putih.
 - **Hitam putih**: setelah perataan latar, ambang adaptif Sauvola (jendela sekitar 1/12 lebar, k 0,2) dikurangi Kecerahan.
 
@@ -35,3 +35,15 @@ Mode **Cepat** (kamera): tiap foto langsung dipotong otomatis dan disimpan sebag
 
 ## Deteksi kertas: cara memilih kandidat
 Lihat bagian Algoritma. Benda terang yang menempel (kotak plastik) kalah karena sisinya tidak punya dukungan tepi yang searah, atau kontras dalam-luarnya terbalik. Garis langsung di kamera memakai mode ringan (satu lintasan tepi, tanpa perapian) agar HP lama tidak tersendat. Bila tak ada kandidat yang layak, hasilnya seluruh foto dan titik digeser manual. Tepi yang tidak tampak (mis. kop hijau di atas alas hijau tanpa margin putih) tidak bisa dideteksi: geser titiknya.
+
+
+## OCR: PDF yang teksnya bisa dicari dan disalin
+Pilih **OCR: Teks bisa dicari** di layar kamera, lalu Buat PDF. Tombol menampilkan kemajuan ("Mengenali teks… hal. 1/3 (45%)").
+- Mesin: Tesseract.js 5.0.2 (bahasa Indonesia `ind`). Pemakaian pertama mengunduh mesin WebAssembly dan data bahasa (sekitar 10 MB) dari jsdelivr dan tessdata.projectnaptha.com; setelah itu disimpan service worker.
+- Hasil: PDF tetap berupa gambar hasil pindai, dengan teks tak terlihat di atasnya, jadi tampilannya sama dan teks bisa dicari/disalin di pembaca PDF. Tulisan tangan dan cap tidak dikenali.
+- Mutu OCR mengikuti mutu foto: kertas penuh bingkai, tidak miring, terang merata. Filter Dokumen atau Hitam putih umumnya paling baik.
+- Gagal memuat OCR (tanpa internet): PDF tetap dibuat tanpa teks dan ada pesan.
+- Teks lengkap ikut ke `onPdf(data, jumlahHalaman, teks)` dan `PK.pksPdf.teks`.
+
+## Filter Dokumen setia ke asli
+Levels adaptif (titik hitam dari tinta tergelap halaman, putih 244, gamma 1,4), penajaman ringan, dan kertas dirata jadi putih bersih. Tujuannya mirip dokumen cetak aslinya: tinta tipis tidak menebal, warna kop dan cap tetap.

@@ -149,6 +149,15 @@ const pg = P.pdPangkas(dgBorder);
 const yg = (m) => { const a = []; for (let i = 0; i < m.width * m.height; i++) a.push(.299 * m.data[i * 4] + .587 * m.data[i * 4 + 1] + .114 * m.data[i * 4 + 2]); return a };
 const barisTepi = (m) => { const a = yg(m); let g = 0; for (let x = 0; x < m.width; x++) { if (a[x] < 150) g++; if (a[(m.height - 1) * m.width + x] < 150) g++ } for (let y = 0; y < m.height; y++) { if (a[y * m.width] < 150) g++; if (a[y * m.width + m.width - 1] < 150) g++ } return g };
 T('pangkas: pita hijau di atas dan kiri terbuang, tepi tak lagi gelap', pg.height <= 800 - 14 && pg.width <= 600 - 10 && pg.height >= 770 && barisTepi(pg) === 0, [pg.width, pg.height, barisTepi(pg)]);
+/* latar berwarna terang (kain/dinding biru-hijau) yang melengkung di atas dan menyempit di kanan, serta pita gelap pendek di bawah */
+const TEAL = [90, 170, 190];
+const dgLengkung = hal(600, 800, (x, y) => (y < 26 * Math.sin(Math.PI * Math.min(1, x / 300)) && x < 320) ? TEAL : (x > 586 && y > 300 && y < 420) ? TEAL : (y > 790 && x > 130 && x < 330) ? [20, 20, 20] : teksMiring(0)(x, y));
+const pl = P.pdPangkas(dgLengkung);
+const warnaTepi = (m) => { let g = 0; const c = (i) => { const r = m.data[i], gg = m.data[i + 1], b = m.data[i + 2], mk = Math.max(r, gg, b), mn = Math.min(r, gg, b); if ((mk > 60 && mk - mn >= mk * .3) || (.299 * r + .587 * gg + .114 * b) < 150) g++ }; for (let x = 0; x < m.width; x++) { c(x * 4); c(((m.height - 1) * m.width + x) * 4) } for (let y = 0; y < m.height; y++) { c(y * m.width * 4); c((y * m.width + m.width - 1) * 4) } return g };
+T('pangkas: latar berwarna terang melengkung dan pita gelap pendek terbuang, isi tetap utuh', pl.height < 800 && pl.width < 600 && pl.height >= 745 && pl.width >= 540 && warnaTepi(pl) === 0, [pl.width, pl.height, warnaTepi(pl)]);
+const dgKop = hal(600, 800, (x, y) => (y >= 30 && y < 70 && x > 60 && x < 540) ? HIJAU : teksMiring(0)(x, y));
+const pk = P.pdPangkas(dgKop);
+T('pangkas: kop berwarna yang tidak menempel tepi foto tidak dipangkas', pk.width === 600 && pk.height === 800, [pk.width, pk.height]);
 const bersih = hal(600, 800, teksMiring(0));
 T('pangkas: halaman tanpa sisa latar tidak berubah', P.pdPangkas(bersih) === bersih);
 const tabelGelap = hal(600, 800, (x, y) => (y > 790) ? [20, 20, 20] : [250, 250, 250]);
@@ -176,10 +185,16 @@ T('Dokumen: teks pucat di kolom kanan (185 di bawah bayangan) cukup gelap (rata-
 T('Dokumen: kertas tetap putih bersih di sela baris', (() => { let s = 0, n = 0; for (let y = 55; y < 740; y++) { if (((y - 40) % 28) < 10) continue; for (let x = 60; x < 540; x += 3) { s += dkP.data[(y * 600 + x) * 4]; n++ } } return s / n })() > 252);
 T('Hitam putih: teks pucat (185) di kolom kanan menjadi hitam (> 90% piksel inti baris)', (() => { let h = 0, n = 0; for (let y = 60; y < 740; y++) { if (!(((y - 40) % 28) >= 1 && ((y - 40) % 28) <= 4)) continue; for (let x = 350; x < 540; x++) { n++; if (bwP.data[(y * 600 + x) * 4] === 0) h++ } } return h / n })() > .9);
 
+/* ---- filter Dokumen setia ke asli: tinta tipis tidak menebal berlebihan ---- */
+{ const W2 = 600, H2 = 800, im = P.pdImg(W2, H2); let ref = 0;
+  for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) { let k = 0; if (x > 40 && x < 560 && y > 40 && y < 760) { const v = y % 24; k = v < 2 ? 1 : v < 3 ? .5 : 0; if ((x % 37) < 2) k = Math.max(k, .7) } ref += k * 225 / 255; const L = (255 - k * 225) * (1 - .25 * (x / W2)) * .9, i = (y * W2 + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = L; im.data[i + 3] = 255 }
+  const o = P.pdFilter(im, 'dok', 0, 0); let cv = 0; for (let i = 0; i < W2 * H2; i++) cv += (255 - o.data[i * 4 + 1]) / 255;
+  T('Dokumen: cakupan tinta hasil tidak lebih dari 1,3 kali aslinya, dan kertas tetap putih bersih', cv / ref <= 1.3 && cv / ref >= .9 && o.data[(20 * W2 + 20) * 4] === 255, [cv / ref, o.data[(20 * W2 + 20) * 4]]); }
+
 /* ================= Bagian 2: antarmuka dengan DOM tiruan ================= */
 console.log('Alur antarmuka (DOM dan canvas tiruan)');
 function dunia(opt = {}) {
-  const log = { toast: [], confirm: [], pdf: [], addPage: [], added: [], props: null, encode: [], removed: 0, stop: 0, down: [] };
+  const log = { toast: [], confirm: [], pdf: [], addPage: [], added: [], props: null, encode: [], removed: 0, stop: 0, down: [], teks: [], ocr: { dibuat: 0, kenal: 0, henti: 0, bhs: null }, skrip: [] };
   const elemen = {};
   const mkEl = (tag) => {
     const e = { tag, attrs: {}, hidden: false, disabled: false, textContent: '', style: {}, ls: {}, files: [], value: '', _html: '',
@@ -201,11 +216,11 @@ function dunia(opt = {}) {
   ov.querySelectorAll = () => [];
   const hs = {};
   const doc = { addEventListener(t, f) { (hs[t] = hs[t] || []).push(f) }, removeEventListener(t, f) { hs[t] = (hs[t] || []).filter((x) => x !== f) }, getElementById: () => null, querySelector: () => null,
-    createElement: (t) => t === 'div' ? ov : mkEl(t), head: mkEl('head'), body: { appendChild() {}, contains: () => true } };
-  const fakeJsPDF = function (o) { log.pdf.push(o); this.addPage = (f, ori) => log.addPage.push([f, ori]); this.addImage = (...a) => log.added.push(a); this.setProperties = (p) => { log.props = p };
+    createElement: (t) => t === 'div' ? ov : mkEl(t), head: { appendChild(sc) { log.skrip.push(sc.src); Promise.resolve().then(() => opt.ocrMuat === false ? sc.onerror && sc.onerror() : sc.onload && sc.onload()) } }, body: { appendChild() {}, contains: () => true } };
+  const fakeJsPDF = function (o) { log.pdf.push(o); this.addPage = (f, ori) => log.addPage.push([f, ori]); this.addImage = (...a) => log.added.push(a); this.setProperties = (p) => { log.props = p }; this.setFont = () => {}; this.setFontSize = (v) => { this._fs = v }; this.getTextWidth = (t) => t.length * (this._fs || 10) * 0.2; this.text = (t, x, y, o) => log.teks.push([t, x, y, o, this._fs]);
     this.output = () => 'data:application/pdf;filename=generated.pdf;base64,' + 'B'.repeat((opt.pdfUkuran || 100000) / (this._k = 1)); };
   const c = { console, Math, JSON, Object, Array, Number, String, Date, Promise, Uint8ClampedArray, Uint8Array, Int32Array, Float32Array, setTimeout: (f) => { Promise.resolve().then(f); return 1 }, clearTimeout() {},
-    document: doc, navigator: { mediaDevices: undefined }, window: { jspdf: { jsPDF: fakeJsPDF }, addEventListener() {} }, ImageData: function (d, w, h) { return { data: d, width: w, height: h } },
+    document: doc, navigator: { mediaDevices: undefined }, window: { jspdf: { jsPDF: fakeJsPDF }, addEventListener() {}, Tesseract: opt.ocr ? { createWorker: async (bhs) => { log.ocr.dibuat++; log.ocr.bhs = bhs; return { recognize: async () => { log.ocr.kenal++; if (opt.ocr === 'gagal') throw new Error('x'); return { data: { text: 'Halo dunia\nrendah', words: [{ text: 'Halo', bbox: { x0: 100, y0: 200, x1: 300, y1: 260 }, confidence: 92 }, { text: 'dunia', bbox: { x0: 320, y0: 200, x1: 540, y1: 260 }, confidence: 88 }, { text: 'rendah', bbox: { x0: 100, y0: 300, x1: 200, y1: 340 }, confidence: 10 }, { text: '', bbox: { x0: 0, y0: 0, x1: 5, y1: 5 }, confidence: 99 }] } } }, terminate() { log.ocr.henti++ } } } } : undefined }, ImageData: function (d, w, h) { return { data: d, width: w, height: h } },
     URL: { createObjectURL: () => 'blob:x', revokeObjectURL() {} }, Image: function () { setTimeout(() => {}); Object.defineProperty(this, 'src', { set: (v) => { Promise.resolve().then(() => this.onload && this.onload()) } }); this.naturalWidth = opt.lebar || 800; this.naturalHeight = opt.tinggi || 1100 },
     esc: (s) => String(s), toast: (m) => log.toast.push(m), uiConfirm: async (m) => { log.confirm.push(m); return opt.ya !== false }, render() {}, PK: {} };
   vm.createContext(c); vm.runInContext(baca('js/pindai.js'), c);
@@ -260,5 +275,23 @@ d = dunia(); d.c.pkScan(); await d.tunggu(); (d.hs.keydown || []).forEach((f) =>
 T('tombol Escape menutup pemindai kosong dan melepas pendengar papan ketik', d.log.removed === 1 && (d.hs.keydown || []).length === 0);
 d = dunia(); d.c.window.jspdf = undefined; d.c.pkScan(); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); d.el.pdf.click(); await d.tunggu();
 T('PDF tanpa pustaka jsPDF: pesan jelas dan tombol aktif kembali', d.log.toast.some((m) => /Pustaka PDF/.test(m)) && d.el.pdf.disabled === false, d.log.toast);
+
+/* ---- OCR ---- */
+const pilihOcr = (d) => { (d.el.ocr.ls.change || []).forEach((f) => f({ target: { value: '1' } })) };
+d = dunia({ ocr: true }); d.c.pkScan({ judul: 'Uji', onPdf: (u, n, t) => { d.hasil = [u, n, t] } }); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu();
+T('markup memuat pilihan OCR (bawaan mati)', d.ov.innerHTML.includes('data-sc="ocr"') && /value="0">Mati/.test(d.ov.innerHTML));
+d.el.pdf.click(); await d.tunggu();
+T('OCR mati: Tesseract tidak dipanggil, PDF tanpa lapisan teks', d.log.ocr.kenal === 0 && d.log.teks.length === 0 && d.hasil && d.hasil[2] === '', [d.log.ocr, d.log.teks.length, d.hasil && d.hasil[2]]);
+d = dunia({ ocr: true }); d.c.pkScan({ judul: 'Uji', onPdf: (u, n, t) => { d.hasil = [u, n, t] } }); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); pilihOcr(d); d.el.pdf.click(); await d.tunggu();
+T('OCR hidup: bahasa Indonesia, tiap halaman dikenali sekali', d.log.ocr.bhs === 'ind' && d.log.ocr.dibuat === 1 && d.log.ocr.kenal === 1, d.log.ocr);
+T('OCR: lapisan teks tak terlihat; kata yakin rendah dan kata kosong dibuang', d.log.teks.length === 2 && d.log.teks.every((t) => t[3] && t[3].renderingMode === 'invisible') && d.log.teks.map((t) => t[0]).join(' ') === 'Halo dunia', d.log.teks);
+T('OCR: kotak kata dipetakan ke halaman PDF (kata kedua di kanan kata pertama, ukuran huruf wajar)', d.log.teks[1][1] > d.log.teks[0][1] && d.log.teks.every((t) => t[4] >= 2 && t[4] < 80), d.log.teks.map((t) => [t[1], t[2], t[4]]));
+T('OCR: teks lengkap diteruskan ke onPdf dan pekerja dihentikan saat pemindai tertutup', d.hasil && d.hasil[1] === 1 && /Halo dunia/.test(d.hasil[2]) && d.log.ocr.henti === 1, [d.hasil && d.hasil[2], d.log.ocr.henti]);
+d = dunia({ ocr: true, pdfUkuran: 9000000 }); d.c.pkScan({ judul: 'Uji', batas: 5000000, onPdf: (u, n, t) => { d.hasil = [u, n, t] } }); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); pilihOcr(d); d.el.pdf.click(); await d.tunggu();
+T('OCR: halaman dikecilkan karena PDF besar tetap membawa kata (koordinat relatif) dan tidak dikenali ulang', d.log.ocr.kenal === 1 && d.log.teks.length >= 2 * 2, [d.log.ocr, d.log.teks.length]);
+d = dunia({ ocr: true, ocrMuat: false }); d.c.pkScan({ judul: 'Uji', onPdf: (u, n, t) => { d.hasil = [u, n, t] } }); await d.tunggu(); d.c.window.Tesseract = undefined; await d.pilih(1); d.el.edok.click(); await d.tunggu(); pilihOcr(d); d.el.pdf.click(); await d.tunggu();
+T('OCR tidak bisa dimuat: pesan jelas, PDF tetap jadi tanpa teks', d.log.toast.some((m) => /OCR tidak bisa dimuat/.test(m)) && d.hasil && d.hasil[1] === 1 && d.log.teks.length === 0 && d.log.skrip.some((u) => /tesseract\.js\/5\.0\.2\/tesseract\.min\.js/.test(u)), [d.log.toast, d.log.skrip]);
+d = dunia({ ocr: 'gagal' }); d.c.pkScan({ judul: 'Uji', onPdf: (u, n, t) => { d.hasil = [u, n, t] } }); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); pilihOcr(d); d.el.pdf.click(); await d.tunggu();
+T('OCR gagal di satu halaman: PDF tetap dibuat tanpa teks halaman itu', d.hasil && d.hasil[1] === 1 && d.log.teks.length === 0, [d.hasil, d.log.teks]);
 
 console.log(`\nUji pindai: ${pass} lulus, ${fail} gagal`); process.exit(fail ? 1 : 0);

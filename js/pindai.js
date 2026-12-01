@@ -435,21 +435,29 @@ function pdDeteksi(im,ringan,halus){
 /* pangkas sisa latar di tepi hasil luruskan: baris/kolom di tepi yang hampir seluruhnya jauh lebih gelap dari kertas
    (alas meja yang ikut terpotong) dibuang, maksimal 8% per sisi dan hanya yang bersambung dari tepi */
 function pdPangkas(im){
- var w=im.width,h=im.height,d=im.data,y=pdLuma(im),n=w*h,i,x,yy,hs=new Int32Array(256),c=0,pb,ang,bar=new Int32Array(h),kol=new Int32Array(w),
-  t0=0,t1=h,l0=0,l1=w,mx=Math.round(h*.08),mxw=Math.round(w*.08),gelap,r;
+ var w=im.width,h=im.height,d=im.data,y=pdLuma(im),n=w*h,i,x,yy,hs=new Int32Array(256),c=0,pb,ang,bar=new Int32Array(h),kol=new Int32Array(w),wr=new Int32Array(h),wk=new Int32Array(w),
+  t0=0,t1=h,l0=0,l1=w,mx=Math.round(h*.08),mxw=Math.round(w*.08),mc=Math.round(h*.05),mcw=Math.round(w*.05),gelap,r,mk,mn,sat,ex,ey,nt,nl,nb,nr;
  if(w<40||h<40)return im;
  for(i=0;i<n;i++)hs[y[i]]++;
  for(i=0;i<256;i++){c+=hs[i];if(c>=n*.85){pb=i;break}}
  if(!pb||pb<90)return im;
  gelap=pb*.72;
- for(yy=0;yy<h;yy++)for(x=0;x<w;x++)if(y[yy*w+x]<gelap){bar[yy]++;kol[x]++}
- while(t0<mx&&bar[t0]>w*.6)t0++;
- while(t1>h-mx&&bar[t1-1]>w*.6)t1--;
- while(l0<mxw&&kol[l0]>h*.6)l0++;
- while(l1>w-mxw&&kol[l1-1]>h*.6)l1--;
+ /* gelap: latar gelap; berwarna: latar jenuh (meja, kain, dinding) yang terang tetapi bukan kertas. Warna dihitung sebagai jenuh >= 0,30 */
+ for(yy=0;yy<h;yy++)for(x=0;x<w;x++){
+  i=yy*w+x;
+  if(y[i]<gelap){bar[yy]++;kol[x]++}
+  mk=d[i*4];mn=mk;if(d[i*4+1]>mk)mk=d[i*4+1];if(d[i*4+2]>mk)mk=d[i*4+2];if(d[i*4+1]<mn)mn=d[i*4+1];if(d[i*4+2]<mn)mn=d[i*4+2];
+  if(mk>60&&(mk-mn)>=mk*.30){wr[yy]++;wk[x]++}
+ }
+ while(t0<mx&&(bar[t0]>w*.6||(t0<mc&&(wr[t0]>w*.04||bar[t0]>w*.15))))t0++;
+ while(t1>h-mx&&(bar[t1-1]>w*.6||(t1>h-mc&&(wr[t1-1]>w*.04||bar[t1-1]>w*.15))))t1--;
+ while(l0<mxw&&(kol[l0]>h*.6||(l0<mcw&&(wk[l0]>h*.04||kol[l0]>h*.15))))l0++;
+ while(l1>w-mxw&&(kol[l1-1]>h*.6||(l1>w-mcw&&(wk[l1-1]>h*.04||kol[l1-1]>h*.15))))l1--;
  if(t0<2&&l0<2&&h-t1<2&&w-l1<2)return im;
- /* sisakan 1 piksel ekstra supaya garis tepi tipis tidak tersisa */
- t0=Math.min(t0?t0+1:0,h-20);l0=Math.min(l0?l0+1:0,w-20);t1=Math.max(t1<h?t1-1:h,t0+20);l1=Math.max(l1<w?l1-1:w,l0+20);
+ /* sisi yang dipangkas diberi sisa ekstra (0,5%) agar tepi lengkung dan bayangan tipis tidak tersisa, seperti potongan rapat pemindai */
+ ex=Math.round(w*.005);ey=Math.round(h*.005);
+ nt=t0?t0+1+ey:0;nl=l0?l0+1+ex:0;nb=t1<h?t1-1-ey:h;nr=l1<w?l1-1-ex:w;
+ t0=Math.min(nt,h-20);l0=Math.min(nl,w-20);t1=Math.max(nb,t0+20);l1=Math.max(nr,l0+20);
  r=pdImg(l1-l0,t1-t0);
  for(yy=t0;yy<t1;yy++)for(x=l0;x<l1;x++){i=(yy*w+x)*4;c=((yy-t0)*(l1-l0)+(x-l0))*4;r.data[c]=d[i];r.data[c+1]=d[i+1];r.data[c+2]=d[i+2];r.data[c+3]=255}
  return r;
@@ -636,7 +644,13 @@ function pdFilter(im,mode,kec,kon){
   }
   return o;
  }
- for(i=0;i<256;i++){v=(i-30)/208;v=v<0?0:v>1?1:v;tone[i]=Math.round(Math.pow(v,2)*255);v=(i-25)*1.186;lembut[i]=v<0?0:v>255?255:Math.round(v)}
+ /* levels adaptif: titik hitam dari tinta tergelap di halaman ini (persentil 0,3, dibatasi 0 sampai 70), titik putih 244 (kertas sudah dirata 255),
+    gamma lembut 1,2. Dulu hitam 30, putih 238, gamma 2: tinta tipis jadi tebal dan tepi huruf bergerigi, tidak mirip dokumen asli. */
+ var hl=new Int32Array(256),bp=0,cb=0,wp=244,gm=1.4;
+ for(i=0;i<n;i++)hl[(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8]++;
+ for(i=0;i<256;i++){cb+=hl[i];if(cb>=n*.003){bp=i;break}}
+ if(bp>70)bp=70;
+ for(i=0;i<256;i++){v=(i-bp)/(wp-bp);v=v<0?0:v>1?1:v;tone[i]=Math.round(Math.pow(v,gm)*255);v=(i-bp*.8)*(255/(250-bp*.8));lembut[i]=v<0?0:v>255?255:Math.round(v)}
  Lf=new Float32Array(n);
  for(i=0;i<n;i++){
   j4=i*4;r=d[j4];g=d[j4+1];b=d[j4+2];
@@ -644,12 +658,12 @@ function pdFilter(im,mode,kec,kon){
   wj=(Math.max(r,g,b)-Math.min(r,g,b))/60;if(wj>1)wj=1;
   r=bc(tone[r]*(1-wj)+lembut[r]*wj);g=bc(tone[g]*(1-wj)+lembut[g]*wj);b=bc(tone[b]*(1-wj)+lembut[b]*wj);
   if(mode==='abu'){L=.299*r+.587*g+.114*b;r=g=b=L}
-  if(r>232&&g>232&&b>232){r=g=b=255}                      /* sisa warna kertas jadi putih bersih */
+  if(r>242&&g>242&&b>242){r=g=b=255}                      /* sisa warna kertas jadi putih bersih */
   d[j4]=r;d[j4+1]=g;d[j4+2]=b;Lf[i]=.299*d[j4]+.587*d[j4+1]+.114*d[j4+2];
  }
  Lb=pdBlur(Lf,w,h,1);
  for(i=0;i<n;i++){
-  dl=(Lf[i]-Lb[i])*.6;if(dl>-1&&dl<1)continue;j4=i*4;
+  dl=(Lf[i]-Lb[i])*.35;if(dl>-1&&dl<1)continue;j4=i*4;
   r=d[j4]+dl;g=d[j4+1]+dl;b=d[j4+2]+dl;d[j4]=r<0?0:r>255?255:r;d[j4+1]=g<0?0:g>255?255:g;d[j4+2]=b<0?0:b>255?255:b;
  }
  return o;
@@ -715,6 +729,83 @@ function pdPustaka(){
  if(window.Pustaka&&Pustaka.muat)return Pustaka.muat().then(ok,function(){return false});
  return Promise.resolve(false);
 }
+/* ---------- OCR (Tesseract.js): teks di PDF bisa dicari dan disalin ----------
+   Pustaka dimuat saat OCR dipakai (cdnjs, versi dipatok); mesin WebAssembly dan data bahasa Indonesia diunduh Tesseract.js dari
+   jsdelivr dan tessdata.projectnaptha.com, lalu disimpan service worker untuk pemakaian berikutnya. Kata dikenali pada gambar halaman final
+   (p.d); koordinat disimpan relatif 0..1 supaya tetap pas bila halaman dikecilkan. PDF memuat gambar asli dengan lapisan teks tak terlihat. */
+var PD_OCR_JS='https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.2/tesseract.min.js',PD_OCR_BHS='ind',PD_OCR_MINYAKIN=35;
+var pdOcrJanji=null,pdOcrPekerja=null;
+function pdOcrPustaka(){
+ if(window.Tesseract&&window.Tesseract.createWorker)return Promise.resolve(true);
+ if(pdOcrJanji)return pdOcrJanji;
+ pdOcrJanji=new Promise(function(res){
+  var sc=document.createElement('script');sc.src=PD_OCR_JS;sc.crossOrigin='anonymous';
+  sc.onload=function(){var ok=!!(window.Tesseract&&window.Tesseract.createWorker);if(!ok)pdOcrJanji=null;res(ok)};
+  sc.onerror=function(){pdOcrJanji=null;res(false)};
+  document.head.appendChild(sc);
+ });
+ return pdOcrJanji;
+}
+function pdOcrPekerjaBuat(prog){
+ if(pdOcrPekerja)return pdOcrPekerja;
+ pdOcrPekerja=Promise.resolve(window.Tesseract.createWorker(PD_OCR_BHS,1,{logger:function(m){if(m&&typeof prog==='function')prog(m)}})).catch(function(e){pdOcrPekerja=null;throw e});
+ return pdOcrPekerja;
+}
+function pdOcrAkhir(){
+ var j=pdOcrPekerja;pdOcrPekerja=null;
+ if(j)j.then(function(w){try{w.terminate()}catch(e){}},function(){});
+}
+/* kata dari hasil Tesseract (bentuk v5: data.words; cadangan: lines atau blocks), dengan kotak relatif 0..1 */
+function pdOcrKata(data,w,h){
+ var ws=[],out=[];
+ if(!data)return out;
+ if(data.words&&data.words.length)ws=data.words;
+ else if(data.lines&&data.lines.length)data.lines.forEach(function(l){(l.words||[]).forEach(function(k){ws.push(k)})});
+ else if(data.blocks)data.blocks.forEach(function(b){(b.paragraphs||[]).forEach(function(pa){(pa.lines||[]).forEach(function(l){(l.words||[]).forEach(function(k){ws.push(k)})})})});
+ ws.forEach(function(k){
+  var t=String(k&&k.text!=null?k.text:'').replace(/\s+/g,' ').trim(),b=k&&k.bbox,x0,y0,x1,y1;
+  if(!t||!b)return;
+  if(typeof k.confidence==='number'&&k.confidence<PD_OCR_MINYAKIN)return;
+  x0=Math.max(0,b.x0/w);y0=Math.max(0,b.y0/h);x1=Math.min(1,b.x1/w);y1=Math.min(1,b.y1/h);
+  if(x1>x0&&y1>y0)out.push({t:t,x0:x0,y0:y0,x1:x1,y1:y1});
+ });
+ return out;
+}
+/* lapisan teks tak terlihat (jsPDF renderingMode invisible), tiap kata di kotaknya; ukuran huruf disesuaikan lebar kata agar blok seleksi pas */
+function pdLapisTeks(doc,ws,x,y,w,h){
+ var pt=2.8346;
+ try{doc.setFont('helvetica','normal')}catch(e){}
+ ws.forEach(function(k){
+  var t=String(k.t).replace(/[^\x20-\x7E\xA0-\xFF]/g,'?'),bw=(k.x1-k.x0)*w,bh=(k.y1-k.y0)*h,fs=Math.max(2,bh*pt*.85),tw;
+  try{
+   doc.setFontSize(fs);tw=doc.getTextWidth?doc.getTextWidth(t):0;
+   if(tw>0){fs=Math.min(fs*1.6,Math.max(fs*.5,fs*bw/tw));doc.setFontSize(fs)}
+   doc.text(t,x+k.x0*w,y+k.y1*h-bh*.2,{renderingMode:'invisible'});
+  }catch(e){}
+ });
+}
+/* OCR semua halaman yang belum dikenali; kembali ke daftar halaman (objek yang sama, diisi p.ow dan p.teks). Gagal = PDF tanpa teks. */
+function pdOcrSemua(pages,prog){
+ return pdOcrPustaka().then(function(ok){
+  if(!ok){toast('OCR tidak bisa dimuat (periksa internet). PDF dibuat tanpa teks.');return pages}
+  var i=0;
+  function lagi(){
+   if(i>=pages.length)return pages;
+   var p=pages[i],no=++i;
+   if(p.ow)return lagi();
+   if(typeof prog==='function')prog('Mengenali teks… hal. '+no+'/'+pages.length);
+   return pdOcrPekerjaBuat(function(m){
+     if(typeof prog==='function'&&m.progress>=0&&m.progress<=1)prog('Mengenali teks… hal. '+no+'/'+pages.length+' ('+Math.round(m.progress*100)+'%)');
+    }).then(function(wk){
+     return pdMuat(p.d).then(function(c){
+      if(!c)return;
+      return wk.recognize(c).then(function(r){var dt=r&&r.data;p.ow=pdOcrKata(dt,p.w,p.h);p.teks=dt&&dt.text?String(dt.text).trim():''});
+     });
+    }).catch(function(){p.ow=[];p.teks=''}).then(lagi);
+  }
+  return Promise.resolve(lagi());
+ },function(){return pages});
+}
 /* susun PDF dari halaman [{d,w,h}]; ukuran 'a4' (halaman dimuat utuh, landscape bila lebar) atau 'asli' (lebar 210 mm, tinggi mengikuti foto) */
 function pdSusun(ps,ukuran,judul){
  var J=window.jspdf.jsPDF,doc=null;
@@ -724,6 +815,7 @@ function pdSusun(ps,ukuran,judul){
   else{var land=p.w>p.h;pw=land?297:210;ph=land?210:297;r=Math.min(pw/p.w,ph/p.h);w=p.w*r;h=p.h*r;x=(pw-w)/2;y=(ph-h)/2;fmt='a4';ori=land?'l':'p'}
   if(!doc)doc=new J({unit:'mm',format:fmt,orientation:ori});else doc.addPage(fmt,ori);
   doc.addImage(p.d,'JPEG',x,y,w,h,undefined,'FAST');
+  if(p.ow&&p.ow.length)pdLapisTeks(doc,p.ow,x,y,w,h);
  });
  try{doc.setProperties({title:judul||'Dokumen pindai',subject:'Dokumen hasil pindai',creator:'KBM Praktik TBSM'})}catch(e){}
  return doc.output('datauristring').replace(/^data:application\/pdf;[^,]*base64,/,'data:application/pdf;base64,');
@@ -733,7 +825,7 @@ function pdKecilHal(p,k){
   if(!c)return p;
   var t=pdCanvas(Math.max(1,Math.round(p.w*k)),Math.max(1,Math.round(p.h*k))),g=t.getContext('2d');
   g.fillStyle='#fff';g.fillRect(0,0,t.width,t.height);g.imageSmoothingQuality='high';g.drawImage(c,0,0,t.width,t.height);
-  return {d:t.toDataURL('image/jpeg',.62),w:t.width,h:t.height};
+  return {d:t.toDataURL('image/jpeg',.62),w:t.width,h:t.height,ow:p.ow,teks:p.teks};
  });
 }
 /* PDF dengan batas ukuran: bila melewati batas, halaman dikecilkan bertahap (maks 4 kali); null bila tetap terlalu besar */
@@ -758,7 +850,7 @@ var PD_IK={x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke
 function pkScan(opt){
  opt=opt||{};
  var jdl=opt.judul||'Pindai surat perjanjian',batas=opt.batas||PD_BATAS;
- var pages=[],sel=-1,stream=null,busy=false,torch=false,cepat=false,ukuran='a4',modeDef='dok',antre=[],ed=null,timer=0,rafEd=0,tc=null,
+ var pages=[],sel=-1,stream=null,busy=false,torch=false,cepat=false,ukuran='a4',ocr=false,modeDef='dok',antre=[],ed=null,timer=0,rafEd=0,tc=null,
   ov=document.createElement('div');
  ov.className='pk-sc';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',jdl);
  var chips=PD_FILTER.map(function(f){return '<button type="button" data-sc-f="'+f[0]+'" aria-pressed="false">'+f[1]+'</button>'}).join('');
@@ -770,7 +862,7 @@ function pkScan(opt){
    '<div class="pk-sc-strip" data-sc="strip"></div>'+
    '<div class="pk-sc-bar"><button type="button" class="pk-sc-sd" data-sc="gal">'+PD_IK.gal+'<span>Galeri</span></button><button type="button" class="pk-sc-shut" data-sc="shot" aria-label="Ambil foto halaman" disabled><i></i></button>'+
    '<div class="pk-sc-mode" role="group" aria-label="Cara memproses foto"><button type="button" data-sc="tinjau" aria-pressed="true">Tinjau</button><button type="button" data-sc="cepat" aria-pressed="false">Cepat</button></div></div>'+
-   '<div class="pk-sc-opsi"><label>Ukuran PDF <select data-sc="ukuran"><option value="a4">A4</option><option value="asli">Sesuai halaman</option></select></label></div>'+
+   '<div class="pk-sc-opsi"><label>Ukuran PDF <select data-sc="ukuran"><option value="a4">A4</option><option value="asli">Sesuai halaman</option></select></label> <label>OCR <select data-sc="ocr"><option value="0">Mati</option><option value="1">Teks bisa dicari</option></select></label></div>'+
    '<div class="pk-sc-act"><button type="button" class="btn" data-sc="batal">Batal</button><button type="button" class="btn primary" data-sc="pdf" disabled>Buat PDF</button></div>'+
   '</div>'+
   '<div class="pk-sc-ed" data-sc="ed" hidden>'+
@@ -785,7 +877,7 @@ function pkScan(opt){
  var $=function(k){return ov.querySelector('[data-sc="'+k+'"]')},vid=$('vid'),
   hint=function(t){$('hint').textContent=t},
   henti=function(){if(timer){clearTimeout(timer);timer=0}if(stream){stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});stream=null}},
-  tutup=function(){henti();if(document.removeEventListener)document.removeEventListener('keydown',onKey);ov.remove()},
+  tutup=function(){henti();pdOcrAkhir();if(document.removeEventListener)document.removeEventListener('keydown',onKey);ov.remove()},
   tampil=function(v){$('cam').hidden=v!=='cam';$('ed').hidden=v!=='ed'},
   paint=function(){
    $('cnt').textContent=pages.length?pages.length+' dari '+PK_SCAN_HAL+' halaman':'Belum ada halaman';
@@ -1000,6 +1092,7 @@ function pkScan(opt){
  $('tinjau').addEventListener('click',function(){cepat=false;$('tinjau').setAttribute('aria-pressed','true');$('cepat').setAttribute('aria-pressed','false')});
  $('cepat').addEventListener('click',function(){cepat=true;$('tinjau').setAttribute('aria-pressed','false');$('cepat').setAttribute('aria-pressed','true');toast('Mode Cepat: potong otomatis, halaman langsung disimpan. Ketuk halaman untuk mengedit.')});
  $('ukuran').addEventListener('change',function(e){ukuran=e.target.value==='asli'?'asli':'a4'});
+ $('ocr').addEventListener('change',function(e){ocr=e.target.value==='1'});
  $('shot').addEventListener('click',function(){
   if(!stream||busy||ed||pages.length+antre.length>=PK_SCAN_HAL)return;
   var w=vid.videoWidth,h=vid.videoHeight;if(!w||!h)return;
@@ -1039,11 +1132,12 @@ function pkScan(opt){
   var gagal=function(m){busy=false;paint();toast(m)};
   pdPustaka().then(function(ok){
    if(!ok)return gagal('Pustaka PDF belum termuat. Periksa internet lalu coba lagi.');
-   return pdBuat(pages,ukuran,batas,jdl).then(function(d){
+   var pakai=ocr?pdOcrSemua(pages,function(m){$('pdf').textContent=m}):Promise.resolve(pages);
+   return pakai.then(function(){$('pdf').textContent='Menyiapkan PDF…';return pdBuat(pages,ukuran,batas,jdl)}).then(function(d){
     if(!d)return gagal('PDF terlalu besar. Kurangi jumlah halaman atau pakai filter Hitam putih.');
-    var n=pages.length;busy=false;
-    if(typeof opt.onPdf==='function'){tutup();opt.onPdf(d,n);return}
-    PK.pksPdf={data:d,hal:n};tutup();render();
+    var n=pages.length,teks=ocr?pages.map(function(p){return p.teks||''}).filter(Boolean).join('\n\n'):'';busy=false;
+    if(typeof opt.onPdf==='function'){tutup();opt.onPdf(d,n,teks);return}
+    PK.pksPdf={data:d,hal:n,teks:teks};tutup();render();
    });
   }).catch(function(){gagal('PDF gagal dibuat.')});
  });
