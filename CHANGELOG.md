@@ -1,3 +1,13 @@
+## Penggabungan dua cabang: beranda publik + UKK terbaru dengan akses latihan tertutup
+- Dasar: cabang dengan beranda publik, halaman panduan SEO, Pindai PDF, UKK XI-2/XI-3, nilai UKK terbesar, dan penanganan 401 pada data hasil.
+- Dari cabang lain: `js/banksoal.js` (pembacaan sesi 30 menit, tombol Kembali terpusat, akses latihan tertutup), `js/akses-latihan.js` (hapus akses = tutup + hapus), uji dan dokumennya, serta 11 entri riwayat perubahan yang hilang.
+- Ditambah perbaikan UI/UX (entri di bawah).
+
+## Audit UI/UX menyeluruh: Bank soal, tab geser, area ketuk, istilah Prodi
+- `js/ux.js` + `css/ux.css` (bagian 11): blok aksi Bank soal, petunjuk geser pada tab, area ketuk (ringkasan lipatan, pil, kotak centang), footer 12 px, petak beranda guru, panah pada lipatan kecil, tombol nonaktif jelas.
+- `js/ui.js`: Unduh Excel/PDF di Rekap nilai nonaktif saat data kosong. `js/alumni.js`: "Jurusan" menjadi "Prodi". `js/lkpd-mode.js`: pengantar LKPD siswa lebih ringkas, spanduk mode Latihan/Ujian tidak lagi muncul di daftar LKPD (hanya di dalam LKPD).
+- Uji: `uji-ux` (bertambah), `uji-alumni` disesuaikan. Rincian: `docs-UX.md`.
+
 ## Beranda publik: perapian tampilan HP
 - `css/publik.css`: ornamen motor di kartu utama dipindah ke kanan bawah agar tidak menimpa teks (terlihat pada tautan `?s=df`), dan tab Kalkulator mesin dipendekkan (Volume cc, Kompresi, BBM, Servis) agar muat satu baris.
 
@@ -17,6 +27,70 @@
 - Login dibuka lewat tombol **Masuk** (alamat `#masuk`, tombol back kembali ke Beranda). Tautan `tentang.html` ke `?s=df#masuk` dan `?s=medina#masuk` langsung ke login sekolah itu. Pengguna yang sesinya masih aktif tetap langsung masuk.
 - Semua alat berjalan di perangkat: tanpa server, tanpa data pengguna, ikut tersimpan di cache offline. Lembar alat memakai state `{sheet:'pb'}` sehingga tombol back HP menutup lembar (back.js mengabaikannya). Mode gelap, reduced-motion, dan tombol Pasang di HP dan Bagikan ikut didukung.
 - `viewLogin()` dibungkus; layar login lama tidak berubah selain tombol Beranda. Uji: `tools/uji-publik.mjs` (17). Dokumen: `docs-PUBLIK.md`.
+
+## Hemat database reads: siswa hanya membaca LKPD terbit dan aktif
+- `core.js` (`muatData`): untuk siswa, `lkpd_modules` dibaca dengan saringan `status=published` dan `active=true` (memakai indeks `idx_lkpd_modules_status`), jadi draf dan LKPD nonaktif tidak lagi dihitung sebagai reads. Guru/admin tetap membaca semuanya. Bila saringan gagal (indeks hilang), otomatis kembali membaca semua modul seperti semula.
+- Uji: `uji-baca-bertahap` bertambah (draf tidak terbaca siswa; cadangan saat saringan gagal).
+
+## Lapisan UI/UX: header ringkas, satu baris Kembali, target sentuh, beranda, layar lebar
+- Baru `css/ux.css` dan `js/ux.js` (dimuat terakhir, sebelum `rute.js`); layar ujian tidak disentuh. Rincian dan angka audit: `docs-UX.md`.
+- Header sub-halaman 154 menjadi 85 px; Kembali dan breadcrumb satu baris; baris konteks tersusun dua baris (sekolah dulu, lalu tahun ajaran).
+- Input 16 px / 44 px, target sentuh diperluas, teks minimal 12 px, label otomatis untuk kolom tanpa label, tombol Lihat sandi.
+- Beranda: catatan nilai kosong, Kelas saya (siswa), Terakhir dibuka. Layar 1024 px ke atas: wadah 1120 px, pintasan 4 kolom, laci menu panel samping.
+- Dari uji di HP: tombol Lanjut ujian tidak terpotong, kepala kartu soal ringkas, jarak formulir admin, kotak peringatan, lencana Soal siap.
+- Beranda lebih padat di HP: hero lebih rendah, motor dekoratif disembunyikan, pintasan lebih ringkas, petunjuk geser di Terakhir dibuka.
+- Uji: `tools/uji-ux.mjs` (21). Regresi penuh bersih (2762 pemeriksaan).
+
+## Tombol Kembali terpusat di bawah breadcrumb, tanpa tombol ganda
+- `js/back.js`: logika "naik satu tingkat" kini satu tabel (`BK_LANGKAH`) dengan `bkLangkah()`, `bkLabel()`, dan `bkKlik()`; tombol back HP dan tombol baru memakai tabel yang sama, jadi konfirmasi dan nonaktif-saat-ujian selalu sama. Tingkat baru yang kini dikenali: rekap absensi, form alumni, detail kompetensi, hub LKPD guru, kelola unit UKK, pratinjau unit, Observasi UKK, nilai akhir UKK, sesi dan soal uraian, PKL (sebelumnya sebagian jatuh ke Beranda).
+- `js/breadcrumb.js` + `css/app.css`: tombol `‹ <tujuan>` tepat di bawah breadcrumb (halaman dalam tanpa breadcrumb dapat tombol yang sama di paling atas). Tidak tampil di Beranda, layar formulir/editor, layar penilaian/hasil, dan saat ujian. Nama tujuan mengikuti tingkat yang aktif.
+- Dihapus karena ganda: tombol Kembali/‹ Daftar di LKPD (daftar, hub guru, analisis, detail pengumpulan), kelola dan pratinjau UKK, detail dan rekap observasi (guru, v2, UKK), rekap absensi, form alumni, detail kompetensi, nilai akhir UKK, sesi dan soal uraian, serta Riwayat, Atur latihan, dan Hasil di Bank soal dan CBT. Tombol `Kembali` pada soal berurutan menjadi `Sebelumnya`. Dipertahankan: layar gagal kirim CBT, layar penilaian/hasil, Batal di formulir, tombol reset.
+- Perbaikan: `js/lkpd-v2-struktur.js` mendeklarasikan ulang `var LKS={...}` sehingga menimpa status hub LKPD guru dari `js/lkpd-staff.js` (`LKS.tab`, `LKS.f`, `LKS.tata` hilang saat dimuat). Kini objek yang ada diperluas dengan `Object.assign`.
+- Uji: `tools/uji-back.mjs` (61). Rincian dan cara menambah halaman dalam baru: `docs-KEMBALI.md`.
+
+## Fungsi akun-admin: aksi CBT tidak lagi memanggil users.get dua kali
+- `functions/akun-admin/src/main.js`: aksi CBT dilayani sebelum `users.get`; kode CBT sudah memeriksa login dan mengambil pengguna sendiri (`whoami`, dengan cache). Mengurangi panggilan `/v1/users/{id}` per aksi ujian. Perilaku tidak berubah. Uji: `tools/uji-verifikasi-email.mjs` (11).
+
+## Email akun login wajib terverifikasi (opsional) dan skrip pengisian ulang
+- `functions/akun-admin/src/main.js`: `setpw` menandai email terverifikasi (akun baru dan lama). Variabel fungsi `WAJIB_VERIF=1` (bawaan mati) membuat `claim` dan `profil` menolak akun login yang belum terverifikasi; `functions/cbt/src/main.js` (`whoami`) sama, disalin ke `akun-admin/src/cbt.js` lewat `tools/gabung-cbt.mjs`.
+- Baru `tools/verifikasi-akun.mjs` (daftar dulu, `--terapkan` untuk menandai) dan `docs-VERIFIKASI-EMAIL.md` (urutan pasang, pemulihan, dan langkah mengisi `SEB_CONFIG_KEYS`).
+- Uji: `tools/uji-verifikasi-email.mjs` (9). `functions/akun-admin.tar.gz` dibangun ulang.
+
+## Perbaikan keamanan: sumber gambar foto dan paket fungsi akun-admin
+- `js/pkl.js` (`pkFotoSrc`), `js/lkpd-drive.js` (`ldImgHtml`), `js/soal-gambar.js` (`sgIsData`): nilai `foto`/`data` dari database dipakai sebagai `src` gambar tanpa disaring. Siswa boleh menulis dokumen `pkl_catat` dan `lkpd_bukti` sendiri, jadi isian berisi tanda kutip bisa menyisipkan HTML ke tampilan guru (XSS tersimpan). Kini hanya data URL gambar base64 yang diterima; selain itu dibuang.
+- `functions/akun-admin.tar.gz` dibangun ulang dari `functions/akun-admin/` (sebelumnya `src/main.js` di arsip belum memuat aksi `profil`).
+
+## Komponen bersama: pilihan, tombol, kartu, lipatan
+- Baru `js/komponen.js` (pembangun `bpSelect`, `bpField`, `bpO`, `bpG`, `uiBtn`, `uiBtns`, `uiCard`, `uiLip`) dan `css/komponen.css` (varian tombol `ghost`, `danger.solid`, `block`, `grow`, `btn-row`; kartu `card-h`, `card-f`, `flat`, `tint`, `warn`, `bad`, `ok`; lipatan `details.lip`). Dokumen: `docs-KOMPONEN.md`.
+- `js/pkl.js`: semua `<select>` PKL lewat satu pembangun bersama; dua pilihan di tab Pengaturan (zona absen, daftar tempat) yang tadinya manual kini memakai judul lembar dan keterangan pilihan.
+- `js/bank-pilihan.js`: judul lembar terbaca juga bila teks label tidak di simpul pertama.
+- Lipatan `<details>` polos (Akademik, LKPD, PKL) otomatis seragam; tinggi sentuh tombol 40 px (small 34 px) dan cincin fokus terlihat.
+- Temuan audit: 22 tombol `class="btn"` tanpa `type="button"` diperbaiki (di dalam formulir bisa mengirim formulir tanpa sengaja). Tombol Masuk/Daftar tetap `type="submit"`.
+- Uji: `tools/uji-komponen.mjs` (22 pemeriksaan); `uji-pkl`, `uji-pkl-xls`, `uji-pkl-io` memuat `komponen.js`.
+
+## Optimalisasi pembacaan database Appwrite (tahap uji, sebelum akses guru dan siswa dibuka)
+- `js/core.js`: jeda pembacaan penuh login: siswa 3 jam menjadi **24 jam**, staf 8 jam menjadi **12 jam** (hasil, LKPD, modul LKPD, akun, observasi). Di antaranya hanya dokumen yang berubah yang dibaca.
+- `js/banksoal.js`: pembacaan penuh bank soal dan sesi: siswa 6 jam menjadi **24 jam**, staf tetap 6 jam.
+- `js/pkl.js`: **PKL staf kini bertahap**. Sebelumnya tiap muat membaca seluruh `pkl`, `pkl_catat` (absen dan jurnal harian), dan `pkl_nilai`. Sekarang setelah pembacaan penuh, hanya dokumen berubah; penuh lagi tiap 24 jam. Dokumen lokal yang belum terkirim tidak ditimpa. Siswa tetap hanya membaca miliknya.
+- Akibat: dokumen yang dihapus di perangkat lain baru hilang di perangkat ini pada pembacaan penuh berikutnya (siswa 24 jam, staf 12 jam, PKL 24 jam). Akses latihan sudah memakai penanda hapus, jadi tidak terpengaruh.
+- Uji: `tools/uji-pkl-bertahap.mjs` (11 pemeriksaan); `tools/uji-baca-bertahap.mjs` dan `tools/uji-akses-latihan.mjs` disesuaikan. Dokumen: `docs-OPTIMASI-APPWRITE.md`.
+
+## Gerbang latihan ditutup rapat dan sapaan dua kata
+- `js/ui.js`: sapaan header menampilkan dua kata pertama nama (mis. "Halo, Budi Santoso"); teks setelah koma tetap dibuang.
+- `js/banksoal.js`: layar **Atur latihan** sebelumnya bisa terbuka tanpa akses lewat tiga jalur (pintasan Latihan soal di Beranda, pemulihan draf formulir, sisa tampilan setelah akses ditutup). Semuanya kini memeriksa `bsLatBuka()`. `bsPool('latihan')` kosong untuk siswa tanpa akses, jadi salinan bank soal di perangkat tidak lagi dihitung atau ditampilkan.
+- **Hapus akses latihan** tidak lagi menghapus dokumen di server: ditandai tutup + `hapus`. Sebelumnya siswa dengan salinan lama tetap melihat akses terbuka sampai pembacaan penuh (paling lama 6 jam), karena pembacaan bertahap tidak mengetahui dokumen yang terhapus.
+- Batas yang tetap ada: gerbang ini mengatur alur di aplikasi. Koleksi `banksoal` tetap terbaca semua pengguna login lewat API (kunci jawaban dipisah di `soal_kunci`).
+- Uji: `tools/uji-akses-latihan.mjs` (27).
+
+## Koleksi akun tertutup untuk siswa (profil lewat fungsi)
+- `functions/akun-admin/src/main.js`: aksi **`profil`**; `js/core.js`: `Cloud.resolve` memakainya (cadangan ke cara lama bila fungsi belum diperbarui).
+- `appwrite.json` (`akun`): create hanya admin, read guru dan admin. **Pasang berurutan: fungsi, aplikasi, baru izin** (lihat `docs-AKUN-TERTUTUP.md`).
+- Uji: `tools/uji-profil-fungsi.mjs` (8); `tools/uji-hak-akses.mjs` dan baseline `tools/audit-izin.baseline.json` disesuaikan.
+
+## Administrasi Akademik: pembacaan bertahap
+- `js/akademik.js`: `akLoad` tidak lagi membaca seluruh koleksi `akademik` (dan `akademik_sdm` untuk admin) tiap halaman dibuka atau dimuat ulang. Setelah pembacaan penuh, berikutnya hanya dokumen yang berubah sejak cap `$updatedAt` server terbaru (mundur 2 detik) yang diambil dan digabung ke salinan di perangkat. Pembacaan penuh diulang tiap 6 jam (mendeteksi dokumen yang dihapus pengguna lain) dan bila pembacaan bertahap gagal. Perubahan lokal yang belum terkirim tidak ditimpa. `akClear` (keluar) menghapus status bertahap.
+- Latar belakang: Cek sinkronisasi menunjukkan `akademik` 360 dokumen dalam 10 permintaan (sekitar 73% pembacaan perangkat admin hari itu), karena tiap pemuatan membaca semua 36 dokumen.
+- Uji: `tools/uji-akademik-bertahap.mjs` (14 pemeriksaan). Dokumen: `docs-OPTIMASI-APPWRITE.md`.
 
 ## Akses latihan dibuka guru dan pembacaan bank soal lebih hemat (CBT tetap mode aman)
 - `js/akses-latihan.js` (baru) dan `js/banksoal.js`: siswa hanya bisa memulai **Latihan** bila guru/admin membuka aksesnya (per tingkat X/XI/XII atau semua, jadwal buka/tutup opsional). Tanpa akses, kartu Latihan menampilkan "Latihan belum dibuka oleh guru" dan aksi Mulai latihan ditolak. Ujian tetap lewat sesi (aktif, jadwal, token).

@@ -169,3 +169,43 @@ main:focus{outline:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){.btn,.pill,.chips button,.tile,.kcard,.ux-rc button{border:1px solid ButtonText}.btn.primary,.chips button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}}
 @media print{.ux-skip,.ux-rc-wrap,.bc-row{display:none}}
+
+/* ---------- 11. Hasil audit Desember: area ketuk, tab yang bisa digeser, blok aksi Bank soal, teks kecil ---------- */
+/* teks kaki halaman tidak lebih kecil dari 12px */
+footer.school{font-size:clamp(11.5px,3.08vw,12.5px)}
+/* ringkasan lipatan kecil (mis. "8 elemen CP"): tinggi sentuh 40px tanpa mengubah tampilan teks */
+details>summary.note{display:flex;align-items:center;min-height:40px;cursor:pointer}
+/* pil bernomor yang bisa diketuk (mis. angka jumlah di Tata kelola): area ketuk 40px lewat pseudo-elemen */
+button.pill{position:relative;min-height:28px}
+button.pill::after{content:"";position:absolute;inset:-8px -4px}
+/* kotak centang di daftar pilihan: ukuran nyaman dan seluruh baris label bisa diketuk */
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--accent)}
+label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:40px;display:flex;align-items:center;gap:10px}
+span:has(>input[type=checkbox][data-act="hn-cek"]){display:inline-flex;align-items:center;gap:10px;min-height:40px}
+
+/* tab dan deretan yang bisa digeser: bayangan di tepi yang masih menyimpan isi */
+.akd-tabs[data-geser="awal"],.ptabs[data-geser="awal"],.pk-sc-strip[data-geser="awal"]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+.akd-tabs[data-geser="akhir"],.ptabs[data-geser="akhir"],.pk-sc-strip[data-geser="akhir"]{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 22px),transparent)}
+.akd-tabs[data-geser="tengah"],.ptabs[data-geser="tengah"],.pk-sc-strip[data-geser="tengah"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+
+/* Bank soal: satu blok aksi. Aksi utama selebar layar, sisanya berpasangan dengan tinggi dan huruf seragam */
+.bs-acts{display:flex;flex-wrap:wrap;gap:8px}
+.bs-acts .row,.bs-acts .lks-acts{display:contents}
+.bs-acts .btn{flex:1 1 calc(50% - 4px);min-height:44px;justify-content:center;font-size:14px;margin:0}
+.bs-acts .btn.primary{flex-basis:100%;order:-1}
+.bs-acts input[type=file]{display:none}
+@media(min-width:620px){.bs-acts .btn{flex:1 1 150px}.bs-acts .btn.primary{flex:0 1 auto;order:0}}
+
+/* tombol yang nonaktif tampak jelas nonaktif (mis. Unduh saat belum ada data) */
+.btn:disabled,.btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+
+/* petak pintasan: bila jumlahnya menyisakan satu petak sendirian di baris terakhir (guru: 10), "Menu" dibuat selebar baris seperti pada 7 dan 13 petak */
+.tiles.n10 .tile:last-child,.tiles.n16 .tile:last-child{grid-column:1/-1;flex-direction:row;justify-content:center;padding:12px 8px}
+.tiles.n10 .tile:last-child .ico,.tiles.n16 .tile:last-child .ico{width:40px;height:40px;border-radius:14px}
+
+/* lipatan kecil berkelas (mis. "Kode SKKNI", "8 elemen CP") tampak seperti lipatan: ada panah yang berputar saat dibuka */
+details[class]:not(.lip)>summary.note{list-style:none;gap:10px}
+details[class]:not(.lip)>summary.note::-webkit-details-marker{display:none}
+details[class]:not(.lip)>summary.note::after{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-top:-3px;transition:transform .15s}
+details[class]:not(.lip)[open]>summary.note::after{transform:rotate(225deg);margin-top:3px}
+details[class]:not(.lip)>summary.note{justify-content:flex-start}

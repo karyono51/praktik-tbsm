@@ -80,7 +80,7 @@ function lkListView(){
  var cards=typeof lkElGroup==='function'?lkElGroup(mods,cardsArr):cardsArr.join('');
  var top=staff?'<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn primary small" data-act="lkc-new">+ LKPD baru</button><button type="button" class="btn small" data-act="lkc-rekap">Rekap kelas</button><button type="button" class="btn small" data-act="lkm-showall">Tampilkan semua</button><button type="button" class="btn small" data-act="lkm-hideall">Sembunyikan semua</button></div>':'<div class="row"><button type="button" class="btn small" data-act="lkc-rekap">Riwayat saya</button></div>';
  return '<div class="row sb"><div><h2>'+lkEsc(k.judul)+'</h2><p class="note">'+lkEsc(k.sub)+'</p></div><span class="pill plain">'+mods.length+' LKPD</span></div>'+
-  '<p class="note">'+(staff?'Mode guru: atur tampil/sembunyi, mode Ujian atau Latihan, kesempatan, dan jadwal tiap LKPD lewat tombol Pengaturan. Nilai Ujian masuk rekap, nilai Latihan tidak.':'Kerjakan LKPD praktik, lampirkan foto bukti, lalu kirim. LKPD berlabel Latihan boleh diulang dan nilainya tidak masuk rekap. LKPD berlabel Ujian dinilai guru.')+' '+(kb.length>1?'Ganti kelas lewat menu di dasbor.':'LKPD di sini khusus kelas kamu.')+'</p>'+top+panel+
+  '<p class="note">'+(staff?'Mode guru: atur tampil/sembunyi, mode Ujian atau Latihan, kesempatan, dan jadwal tiap LKPD lewat tombol Pengaturan. Nilai Ujian masuk rekap, nilai Latihan tidak.':'Kerjakan LKPD, lampirkan foto bukti, lalu kirim. Label Latihan boleh diulang; label Ujian dinilai guru.')+' '+(kb.length>1?'Ganti kelas lewat menu di dasbor.':'LKPD di sini khusus kelas kamu.')+'</p>'+top+panel+
   '<div class="jobs">'+(cards||'<div class="card muted">'+(staff?'Belum ada LKPD untuk kelas ini.':'Belum ada LKPD tampil untuk kelas ini. Hubungi guru.')+'</div>')+'</div>';
 }
 
@@ -163,6 +163,7 @@ var _lkmView=viewLKPD;
 viewLKPD=function(){
  var h=_lkmView();
  if(LK.detail||LK.editor||['materi','kerja','evaluasi'].indexOf(LK.tab)<0)return h;
+ if(h.indexOf('<div class="jobs">')>-1)return h; /* daftar LKPD: spanduk mode hanya di dalam LKPD; kartu daftar sudah punya label Latihan/Ujian dan tahap */
  var m=lkmCur();if(!m)return h;
  var c=lkmCfg(m),lock=lkmLock(m),t;
  if(c.mode==='latihan')t='<b>Mode Latihan</b> Boleh diulang tanpa batas, nilai tidak masuk rekap'+(c.showKey?', pembahasan bisa dilihat di '+(typeof lk2Is==='function'&&lk2Is(m)?'bagian bawah Lembar Kerja.':'tab Evaluasi.'):'.');

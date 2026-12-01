@@ -103,6 +103,35 @@
   nilaiKosong(main);kelasSaya(main);terakhir(main);
  }
 
+
+ /* 4b. Bank soal: tombol aksi yang tadinya berserakan (lebar dan gaya beragam) dikelompokkan jadi satu blok:
+    "Tambah soal sendiri" utama selebar layar, sisanya berpasangan. Hanya memindahkan simpul; data-bs/data-act tetap sehingga pengendali klik tidak berubah. */
+ function aksiBank(){
+  var main=q('#app main.stack');if(!main||q('.bs-acts',main))return;
+  var baru=q(':scope>[data-bs="baru"]',main);if(!baru)return;
+  var dup=q(':scope>[data-bs="dup"]',main),cetak=q(':scope>[data-bs="cetaksoal"]',main),tata=q(':scope>.lks-acts',main),io=null;
+  qa(':scope>.row',main).forEach(function(r){if(!io&&q('button',r)&&!q('[data-bs="baru"]',r))io=r});
+  var w=document.createElement('div');w.className='bs-acts';w.setAttribute('role','group');w.setAttribute('aria-label','Aksi bank soal');
+  main.insertBefore(w,baru);
+  [baru,io,dup,cetak,tata].forEach(function(n){if(n)w.appendChild(n)});
+ }
+
+ /* 4c. Deretan tab/pil yang bisa digeser: beri petunjuk bayangan di tepi yang masih punya isi tersembunyi */
+ function petunjukGeser(){
+  qa('.akd-tabs,.ptabs,.pk-sc-strip').forEach(function(el){
+   if(el.getAttribute('data-gl'))return;
+   el.setAttribute('data-gl','1');
+   var up=function(){
+    var max=el.scrollWidth-el.clientWidth;
+    if(max<4){el.removeAttribute('data-geser');return}
+    var x=Math.abs(el.scrollLeft);
+    el.setAttribute('data-geser',x<4?'awal':(x>max-4?'akhir':'tengah'));
+   };
+   el.addEventListener('scroll',up,{passive:true});
+   up();setTimeout(up,250);
+  });
+ }
+
  /* 5. lewati ke konten */
  function konten(){
   var m=q('#app main');if(m){if(!m.id)m.id='konten';if(!m.hasAttribute('tabindex'))m.setAttribute('tabindex','-1')}
@@ -114,7 +143,7 @@
 
  function aman(){
   if(ujian())return;
-  var langkah=[barisNavigasi,labelKolom,tombolSandi,beranda,konten];
+  var langkah=[barisNavigasi,labelKolom,tombolSandi,beranda,aksiBank,petunjukGeser,konten];
   for(var i=0;i<langkah.length;i++){try{langkah[i]()}catch(e){}}
  }
 

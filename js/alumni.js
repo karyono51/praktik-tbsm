@@ -21,10 +21,10 @@ function alProdiList(sek){return AL_PRODI_SEK[sek]||['TSM','TKR','TKJ','OTKP']}
    AL_PIL = daftar dropdown: judul lembar dan teks pilihan kosong (null = tanpa pilihan kosong). Menambah dropdown baru = satu baris di sini,
    lalu panggil alSel(kunci, atribut, daftar, nilai). Daftar berisi [nilai, teks] atau [nilai, teks, keterangan]. */
 var AL_PIL={
- prodi:{judul:'Jurusan',kosong:'Pilih jurusan'},
+ prodi:{judul:'Prodi',kosong:'Pilih prodi'},
  status:{judul:'Status alumni',kosong:'Belum diketahui'},
  dudiStatus:{judul:'Status tautan atasan',kosong:null},
- fProdi:{judul:'Filter jurusan',kosong:'Semua jurusan'},
+ fProdi:{judul:'Filter prodi',kosong:'Semua prodi'},
  fTahun:{judul:'Filter tahun lulus',kosong:'Semua tahun'},
  fStatus:{judul:'Filter status',kosong:'Semua status'},
  tanya:{judul:'Pilih jawaban',kosong:'Pilih'}
@@ -232,7 +232,7 @@ function viewAlumniForm(){
   h+='<section class="card">'+
    '<label class="f">NISN (10 digit)<input data-alf="nisn" inputmode="numeric" maxlength="10" value="'+esc(c.nisn)+'"></label>'+
    '<label class="f">Nama lengkap<input data-alf="nama" value="'+esc(c.nama)+'" autocomplete="off"></label>'+
-   '<label class="f">Jurusan'+alSel('prodi','data-alf="prodi"',alProdiItem(c.sekolah||alSek()),c.prodi)+'</label>'+
+   '<label class="f">Prodi'+alSel('prodi','data-alf="prodi"',alProdiItem(c.sekolah||alSek()),c.prodi)+'</label>'+
    '<label class="f">Tahun lulus<input data-alf="tahun" inputmode="numeric" maxlength="4" value="'+esc(c.tahun)+'"></label>'+
    '<label class="f">No. HP/WhatsApp<input data-alf="hp" inputmode="tel" value="'+esc(c.hp||'')+'"></label>'+
    '<label class="f">Email<input data-alf="email" type="email" value="'+esc(c.email||'')+'"></label>'+
@@ -303,7 +303,7 @@ async function alHapus(){
  ALM.v='list';ALM.cur=null;toast('Data alumni dihapus');render();
 }
 function alKolomXls(){
- var h=['NISN','Nama','Jurusan','Tahun lulus','HP','Email','Status','Tracer terisi','Status tautan atasan','Kab/kota','Bentuk kegiatan','Pekerjaan','Tempat kerja','Jenis instansi','Gaji','Kesesuaian'];
+ var h=['NISN','Nama','Prodi','Tahun lulus','HP','Email','Status','Tracer terisi','Status tautan atasan','Kab/kota','Bentuk kegiatan','Pekerjaan','Tempat kerja','Jenis instansi','Gaji','Kesesuaian'];
  AL_ASPEK.forEach(function(a,i){h.push('Aspek '+(i+1)+' '+a)});
  return h;
 }
@@ -322,9 +322,9 @@ function alEkspor(){
 }
 function alTemplate(){
  if(!needX())return;
- var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([['NISN','Nama','Jurusan','Tahun lulus','HP','Email','Status'],['0061234567','Contoh Nama','TSM',2025,'081234567890','nama@contoh.id','bekerja']]);
+ var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([['NISN','Nama','Prodi','Tahun lulus','HP','Email','Status'],['0061234567','Contoh Nama','TSM',2025,'081234567890','nama@contoh.id','bekerja']]);
  ws['!cols']=[{wch:14},{wch:26},{wch:10},{wch:12},{wch:16},{wch:26},{wch:14}];
- var ket=XLSX.utils.aoa_to_sheet([['Kolom Status (boleh kosong): '+AL_STATUS.map(function(s){return s[0]}).join(', ')],['Kolom Jurusan: isi kode atau nama lengkap. Darul Fatwa: TSM, TKJ. Medina: TSM, TKR, TKJ, OTKP.'],['NISN wajib 10 digit. Baris dengan NISN yang sudah ada akan memperbarui data, bukan menggandakan.']]);
+ var ket=XLSX.utils.aoa_to_sheet([['Kolom Status (boleh kosong): '+AL_STATUS.map(function(s){return s[0]}).join(', ')],['Kolom Prodi: isi kode atau nama lengkap. Darul Fatwa: TSM, TKJ. Medina: TSM, TKR, TKJ, OTKP.'],['NISN wajib 10 digit. Baris dengan NISN yang sudah ada akan memperbarui data, bukan menggandakan.']]);
  XLSX.utils.book_append_sheet(wb,ws,'Alumni');XLSX.utils.book_append_sheet(wb,ket,'Petunjuk');
  XLSX.writeFile(wb,'Template_Impor_Alumni.xlsx');
 }
