@@ -33,7 +33,7 @@ function boot(opt = {}) {
     XLSX: null, ...(opt.ctx || {}),
   };
   vm.createContext(ctx);
-  vm.runInContext(baca('js/komponen.js') + '\n' + baca('js/pkl.js') + '\n;this.PK=PK;', ctx);
+  vm.runInContext(baca('js/komponen.js') + '\n' + baca('js/pkl.js') + '\n' + baca('js/pindai.js') + '\n;this.PK=PK;', ctx);
   const klik = (act, d = {}) => hs.click.forEach((f) => f({ target: { closest: () => ({ dataset: { act, ...d } }) } }));
   return { ctx, log, hs, store, dbDocs, klik };
 }
@@ -510,7 +510,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     besar.pkSimpan(); for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r));
     T('mode lokal: PDF terlalu besar ditolak dengan pesan', besar.PK.D.tempat.length === 0 && /terlalu besar/.test(besar.PK.msg), besar.PK.msg);
     y.PK.pksPdf = { data: 'x', hal: 1 }; y.PK.f = { pksFile: 'drive:Q', pksHal: 1 };
-    T('Lepas surat: fungsi tersedia', typeof y.pkSuratBuka === 'function' && typeof y.pkScan === 'function' && typeof y.pkScanDok === 'function');
+    T('Lepas surat: fungsi tersedia', typeof y.pkSuratBuka === 'function' && typeof y.pkScan === 'function' && typeof y.pdFilter === 'function' && typeof y.pdDeteksi === 'function');
   }
 
   console.log('Pemindai surat: kamera langsung dan cadangan');

@@ -1,3 +1,9 @@
+## Pemindai dokumen v2: potong perspektif, filter, urutan halaman
+- Baru `js/pindai.js` (menggantikan pemindai lama di `pkl.js`): deteksi tepi kertas dengan garis langsung di kamera, potong empat titik yang bisa digeser (kaca pembesar), filter Dokumen (hapus bayangan) / Warna asli / Abu-abu / Hitam putih, kecerahan, kontras, putar, edit ulang dari foto asli, geser dan hapus halaman, mode Cepat, ukuran PDF A4 atau sesuai halaman, PDF otomatis dikecilkan bila melewati batas.
+- Perbaikan: toast dan dialog konfirmasi tertutup lapisan pemindai; Buat PDF diblokir bila plugin autoTable belum termuat; Batal/Escape membuang halaman tanpa konfirmasi.
+- `css/app.css`: gaya layar edit; `pkl.js`: pemindai lama dibuang, tombol Pindai surat memberi batas ukuran sesuai mode (Appwrite 5 MB, lokal 690 KB).
+- Uji: `tools/uji-pindai.mjs` (49); `uji-pkl` memuat `pindai.js`. Dokumen: `docs-PINDAI.md`. Belum dicoba di HP sungguhan.
+
 ## UKK kelas XI: Pemeriksaan Celah Klep (Honda Supra Fit dan Suzuki Smash)
 - Unit baru `UKK-XI-2` (Honda Supra Fit) dan `UKK-XI-3` (Suzuki Smash), kelas XI, 30 menit, 10 butir; berpasangan dengan lembar **Observasi XI-2** dan **XI-3** (20 aspek tiap lembar); aturan angka untuk celah IN dan EX (rentang); prasyarat praktik 5 soal tiap unit. Rincian dan sumber angka di `docs-OBSERVASI-UKK.md` dan `docs-UKK-GERBANG.md`.
 - Catatan: celah Smash 0,07 mm (toleransi ± 0,02 mm sebagai acuan) dari daftar sekunder; cocokkan ke buku manual Suzuki sebelum dipakai.

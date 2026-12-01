@@ -667,6 +667,34 @@ header.top,header.top .logo{transition:none}
 .pk-sc-mode button[aria-pressed=true]{background:#fff;color:#0c1110}
 .pk-sc-act{display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:4px 14px calc(14px + env(safe-area-inset-bottom,0px))}
 .pk-sc.kilat .pk-sc-view::after{content:"";position:absolute;inset:0;background:#fff;opacity:.55}
+/* pemindai v2 (js/pindai.js): dua layar (kamera, edit), toast dan dialog tampil di atasnya */
+.pk-sc-cam,.pk-sc-ed{display:flex;flex-direction:column;flex:1;min-height:0}
+.pk-sc-cam[hidden],.pk-sc-ed[hidden],.pk-sc-pgbar[hidden]{display:none}
+.pk-sc~.toast{z-index:3100}
+.pk-sc~.ui-ov{z-index:3200}
+.pk-sc-gar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pk-sc-gar[hidden]{display:none}
+.pk-sc-th{border:0;background:none;padding:0;cursor:pointer}
+.pk-sc-th[aria-pressed=true] img{border-color:#4ade80;box-shadow:0 0 0 2px rgba(74,222,128,.45)}
+.pk-sc-pgbar{display:flex;gap:8px;padding:8px 14px 0;overflow-x:auto}
+.pk-sc-pgbar button{flex:none;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;padding:7px 14px;font-size:13px;min-height:36px}
+.pk-sc-pgbar .pk-sc-bahaya{background:#e5484d;margin-left:auto}
+.pk-sc-opsi{padding:0 18px 4px;font-size:12.5px;color:rgba(255,255,255,.75)}
+.pk-sc-opsi select{margin-left:6px;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;padding:5px 8px;font-size:13px}
+.pk-sc-opsi option{color:#111}
+.pk-sc-tabs{display:flex;gap:6px;margin:0 12px 8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px}
+.pk-sc-tabs button{flex:1;border:0;background:none;color:#fff;padding:8px 10px;border-radius:999px;font-size:14px}
+.pk-sc-tabs button[aria-pressed=true]{background:#fff;color:#0c1110;font-weight:600}
+.pk-sc-stage{flex:1;min-height:0;margin:0 12px;border-radius:14px;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pk-sc-stage canvas{max-width:100%;max-height:100%;touch-action:none;display:block}
+.pk-sc-tools{padding:10px 14px 2px;display:flex;flex-direction:column;gap:8px}
+.pk-sc-trow{display:flex;gap:8px;flex-wrap:wrap}
+.pk-sc-cat{font-size:12px;color:rgba(255,255,255,.6)}
+.pk-sc-chips{display:flex;gap:6px;flex-wrap:wrap}
+.pk-sc-chips button{border:1.5px solid rgba(255,255,255,.3);background:none;color:#fff;border-radius:999px;padding:7px 12px;font-size:13px;min-height:36px}
+.pk-sc-chips button[aria-pressed=true]{background:#fff;color:#0c1110;border-color:#fff;font-weight:600}
+.pk-sc-sl{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:8px;font-size:13px}
+.pk-sc-sl input{width:100%;min-height:32px}
 
 /* gulir: cegah penyesuaian otomatis browser saat tinggi header berubah */
 html,body{overflow-anchor:none}
