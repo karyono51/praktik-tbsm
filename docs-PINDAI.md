@@ -47,3 +47,6 @@ Pilih **OCR: Teks bisa dicari** di layar kamera, lalu Buat PDF. Tombol menampilk
 
 ## Filter Dokumen setia ke asli
 Levels adaptif (titik hitam dari tinta tergelap halaman, putih 244, gamma 1,4), penajaman ringan, dan kertas dirata jadi putih bersih. Tujuannya mirip dokumen cetak aslinya: tinta tipis tidak menebal, warna kop dan cap tetap.
+
+## Tampilan kamera v3
+Layar kamera ditata ulang: video di atas, dock kaca di bawah (miniatur halaman, Galeri, tombol bulat, mode Tinjau/Cepat, pilihan Ukuran PDF dan OCR sebaris, lalu Batal dan Buat PDF). Saat kertas terdeteksi, penanda status, sudut bingkai, dan cincin tombol bulat berubah hijau (kelas `pk-ok`). Perubahan hanya di `js/pindai.js` (markup dock, kelas `pk-ok`, getar singkat saat memotret) dan blok "pemindai v3" di akhir `css/app.css`.

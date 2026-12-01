@@ -739,7 +739,7 @@ function pdOcrPustaka(){
  if(window.Tesseract&&window.Tesseract.createWorker)return Promise.resolve(true);
  if(pdOcrJanji)return pdOcrJanji;
  pdOcrJanji=new Promise(function(res){
-  var sc=document.createElement('script');sc.src=PD_OCR_JS;sc.crossOrigin='anonymous';
+  var sc=document.createElement('script');sc.src=PD_OCR_JS;sc.integrity='sha384-x6URQJIpUembdvHMRULePqlNucmjbzA1M+zntAl+KLgR33ZB74jAO1gdQ1qqIEtc';sc.crossOrigin='anonymous';
   sc.onload=function(){var ok=!!(window.Tesseract&&window.Tesseract.createWorker);if(!ok)pdOcrJanji=null;res(ok)};
   sc.onerror=function(){pdOcrJanji=null;res(false)};
   document.head.appendChild(sc);
@@ -858,12 +858,14 @@ function pkScan(opt){
   '<div class="pk-sc-cam" data-sc="cam">'+
    '<div class="pk-sc-top"><button type="button" class="pk-sc-ic" data-sc="x" aria-label="Tutup">'+PD_IK.x+'</button><div class="pk-sc-jd"><b>'+esc(jdl)+'</b><span data-sc="cnt"></span></div><button type="button" class="pk-sc-ic" data-sc="torch" aria-label="Lampu kamera" aria-pressed="false" hidden>'+PD_IK.bolt+'</button></div>'+
    '<div class="pk-sc-view"><video playsinline muted autoplay data-sc="vid"></video><canvas class="pk-sc-gar" data-sc="gar" aria-hidden="true"></canvas><div class="pk-sc-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="pk-sc-hint" data-sc="hint" role="status">Menyalakan kamera…</div><div class="pk-sc-off" data-sc="off" hidden></div></div>'+
+   '<div class="pk-sc-dock">'+
    '<div class="pk-sc-pgbar" data-sc="pgbar" hidden><button type="button" data-sc-a="pedit">Edit</button><button type="button" data-sc-a="pkiri" aria-label="Geser ke kiri">◀</button><button type="button" data-sc-a="pkanan" aria-label="Geser ke kanan">▶</button><button type="button" data-sc-a="phapus" class="pk-sc-bahaya">Hapus</button></div>'+
    '<div class="pk-sc-strip" data-sc="strip"></div>'+
    '<div class="pk-sc-bar"><button type="button" class="pk-sc-sd" data-sc="gal">'+PD_IK.gal+'<span>Galeri</span></button><button type="button" class="pk-sc-shut" data-sc="shot" aria-label="Ambil foto halaman" disabled><i></i></button>'+
    '<div class="pk-sc-mode" role="group" aria-label="Cara memproses foto"><button type="button" data-sc="tinjau" aria-pressed="true">Tinjau</button><button type="button" data-sc="cepat" aria-pressed="false">Cepat</button></div></div>'+
-   '<div class="pk-sc-opsi"><label>Ukuran PDF <select data-sc="ukuran"><option value="a4">A4</option><option value="asli">Sesuai halaman</option></select></label> <label>OCR <select data-sc="ocr"><option value="0">Mati</option><option value="1">Teks bisa dicari</option></select></label></div>'+
+   '<div class="pk-sc-opsi"><label class="pk-sc-pil"><span>Ukuran PDF</span><select data-sc="ukuran" aria-label="Ukuran PDF"><option value="a4">A4</option><option value="asli">Sesuai halaman</option></select></label><label class="pk-sc-pil"><span>OCR</span><select data-sc="ocr" aria-label="OCR, teks bisa dicari"><option value="0">Mati</option><option value="1">Teks bisa dicari</option></select></label></div>'+
    '<div class="pk-sc-act"><button type="button" class="btn" data-sc="batal">Batal</button><button type="button" class="btn primary" data-sc="pdf" disabled>Buat PDF</button></div>'+
+   '</div>'+
   '</div>'+
   '<div class="pk-sc-ed" data-sc="ed" hidden>'+
    '<div class="pk-sc-top"><button type="button" class="pk-sc-ic" data-sc="edx" aria-label="Batal edit">'+PD_IK.x+'</button><div class="pk-sc-jd"><b data-sc="edjd">Atur halaman</b><span data-sc="edsub"></span></div></div>'+
@@ -894,7 +896,7 @@ function pkScan(opt){
   },
   onKey=function(e){if(e&&e.key==='Escape'){if(ed)batalEd();else minta()}},
   mati=function(msg){
-   henti();vid.hidden=true;$('gar').hidden=true;var o=$('off');o.hidden=false;
+   henti();ov.classList.remove('pk-ok');vid.hidden=true;$('gar').hidden=true;var o=$('off');o.hidden=false;
    o.innerHTML='<div class="pk-sc-offt">'+esc(msg)+'</div><button type="button" class="btn primary" data-sc="fkbtn">Buka kamera perangkat</button><button type="button" class="btn" data-sc="galbtn">Pilih dari galeri</button>';
    $('fkbtn').addEventListener('click',function(){$('fk').click()});$('galbtn').addEventListener('click',function(){$('fg').click()});
    hint('Kamera langsung tidak aktif');paint();
@@ -919,7 +921,7 @@ function pkScan(opt){
     var w=vid.videoWidth,h=vid.videoHeight,k=Math.min(1,240/Math.max(w,h));
     if(!tc)tc=pdCanvas(1,1);tc.width=Math.max(8,Math.round(w*k));tc.height=Math.max(8,Math.round(h*k));
     tc.getContext('2d').drawImage(vid,0,0,tc.width,tc.height);
-    var r=pdDeteksi(pdBacaGambar(tc),true);gambarGaris(r);hint(r.ok?'Dokumen terdeteksi. Ketuk tombol bulat.':'Mundurkan kamera sampai keempat tepi kertas terlihat');
+    var r=pdDeteksi(pdBacaGambar(tc),true);gambarGaris(r);ov.classList.toggle('pk-ok',!!r.ok);hint(r.ok?'Dokumen terdeteksi. Ketuk tombol bulat.':'Mundurkan kamera sampai keempat tepi kertas terlihat');
    }catch(e){}
   }
   timer=setTimeout(pantau,450);
@@ -1089,7 +1091,7 @@ function pkScan(opt){
   var tr=stream&&stream.getVideoTracks()[0];if(!tr)return;torch=!torch;
   tr.applyConstraints({advanced:[{torch:torch}]}).then(function(){$('torch').setAttribute('aria-pressed',String(torch))}).catch(function(){torch=false;toast('Lampu kamera tidak didukung.')});
  });
- $('tinjau').addEventListener('click',function(){cepat=false;$('tinjau').setAttribute('aria-pressed','true');$('cepat').setAttribute('aria-pressed','false')});
+ $('tinjau').addEventListener('click',function(){if(cepat)toast('Mode Tinjau: atur potongan dan filter dulu sebelum halaman disimpan.');cepat=false;$('tinjau').setAttribute('aria-pressed','true');$('cepat').setAttribute('aria-pressed','false')});
  $('cepat').addEventListener('click',function(){cepat=true;$('tinjau').setAttribute('aria-pressed','false');$('cepat').setAttribute('aria-pressed','true');toast('Mode Cepat: potong otomatis, halaman langsung disimpan. Ketuk halaman untuk mengedit.')});
  $('ukuran').addEventListener('change',function(e){ukuran=e.target.value==='asli'?'asli':'a4'});
  $('ocr').addEventListener('change',function(e){ocr=e.target.value==='1'});
@@ -1097,7 +1099,7 @@ function pkScan(opt){
   if(!stream||busy||ed||pages.length+antre.length>=PK_SCAN_HAL)return;
   var w=vid.videoWidth,h=vid.videoHeight;if(!w||!h)return;
   var c=pdCanvas(w,h);c.getContext('2d').drawImage(vid,0,0,w,h);
-  ov.classList.add('kilat');setTimeout(function(){ov.classList.remove('kilat')},140);
+  try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}ov.classList.add('kilat');setTimeout(function(){ov.classList.remove('kilat')},140);
   c.toBlob(function(b){if(b)masuk([b]);else toast('Foto gagal diambil.')},'image/jpeg',.92);
  });
  ov.addEventListener('input',function(e){
