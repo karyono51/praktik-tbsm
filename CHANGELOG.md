@@ -1,3 +1,8 @@
+## Pemindai: kamera layar penuh
+- `css/app.css`: layar kamera pemindai kini layar penuh. Video memenuhi seluruh layar (sampai ke belakang notch dan bilah bawah), judul, galeri, tombol bulat, mode Tinjau/Cepat, ukuran PDF, Batal, dan Buat PDF melayang di atas video dengan bayangan gelap di atas dan bawah agar tetap terbaca. Garis hijau deteksi tetap pas karena pemetaan layar sudah memakai skala `cover`. Layar Potong/Filter tidak berubah.
+- `js/pindai.js`: petunjuk saat kertas belum terdeteksi menjadi "Mundurkan kamera sampai keempat tepi kertas terlihat". Dari scan nyata: foto yang diambil terlalu dekat (kertas memenuhi bingkai) tidak punya tepi yang bisa dideteksi, jadi hasilnya seluruh foto dengan sisa latar di atas dan bawah.
+- Diuji di Chromium ukuran HP dengan kamera tiruan memakai foto jadwal PKL nyata: garis hijau pas di tepi kertas. Belum dicoba di HP sungguhan.
+
 ## Pemindai: tombol terbaca di layar gelap, deteksi kertas tidak lagi tertipu benda terang
 - Perbaikan: tombol putih (Deteksi otomatis, Seluruh foto, Putar 90°, Atur ulang, Batal) tampak kosong karena `.btn` berlatar terang sedangkan teks pemindai putih. `css/app.css` memberi `.pk-sc .btn` warna sendiri (latar transparan, teks putih; Simpan halaman/Buat PDF hijau).
 - Perbaikan: deteksi otomatis menangkap kotak plastik, bukan kertas. `pdDeteksi` kini menilai beberapa kandidat, bukan hanya komponen terang terbesar: beberapa ambang terang (satu ambang Otsu menggeser sisi kertas yang kena bayangan bila ada benda sangat terang), pembukaan morfologi dan pemotongan di tepi gambar yang kuat (memisahkan benda yang menempel), lalu skor dari kepersegian, letak dekat tengah, rasio sisi mendekati A4/F4, tidak menempel tepi foto, dan keselarasan sisi dengan tepi gambar.

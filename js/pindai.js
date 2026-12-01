@@ -439,7 +439,7 @@ function pkScan(opt){
     var w=vid.videoWidth,h=vid.videoHeight,k=Math.min(1,240/Math.max(w,h));
     if(!tc)tc=pdCanvas(1,1);tc.width=Math.max(8,Math.round(w*k));tc.height=Math.max(8,Math.round(h*k));
     tc.getContext('2d').drawImage(vid,0,0,tc.width,tc.height);
-    var r=pdDeteksi(pdBacaGambar(tc),true);gambarGaris(r);hint(r.ok?'Dokumen terdeteksi. Ketuk tombol bulat.':'Sejajarkan halaman di dalam bingkai');
+    var r=pdDeteksi(pdBacaGambar(tc),true);gambarGaris(r);hint(r.ok?'Dokumen terdeteksi. Ketuk tombol bulat.':'Mundurkan kamera sampai keempat tepi kertas terlihat');
    }catch(e){}
   }
   timer=setTimeout(pantau,450);

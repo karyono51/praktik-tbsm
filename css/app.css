@@ -672,6 +672,20 @@ header.top,header.top .logo{transition:none}
 .pk-sc-cam[hidden],.pk-sc-ed[hidden],.pk-sc-pgbar[hidden]{display:none}
 .pk-sc~.toast{z-index:3100}
 .pk-sc~.ui-ov{z-index:3200}
+/* kamera layar penuh: video memenuhi seluruh layar, kontrol melayang di atasnya (layar edit tetap seperti biasa) */
+.pk-sc-cam{position:relative}
+.pk-sc-cam::before,.pk-sc-cam::after{content:"";position:absolute;left:0;right:0;pointer-events:none;z-index:1}
+.pk-sc-cam::before{top:0;height:calc(110px + env(safe-area-inset-top,0px));background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.pk-sc-cam::after{bottom:0;height:52%;background:linear-gradient(transparent,rgba(0,0,0,.78) 70%)}
+.pk-sc-cam>.pk-sc-view{position:absolute;inset:0;margin:0;border-radius:0;flex:none;z-index:0}
+.pk-sc-cam>:not(.pk-sc-view){position:relative;z-index:2}
+.pk-sc-cam .pk-sc-hint{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
+.pk-sc-cam .pk-sc-frame{inset:calc(70px + env(safe-area-inset-top,0px)) 6% calc(300px + env(safe-area-inset-bottom,0px))}
+.pk-sc-cam>.pk-sc-pgbar:not([hidden]){margin-top:auto}
+.pk-sc-cam>.pk-sc-pgbar:not([hidden])~.pk-sc-strip{margin-top:0}
+.pk-sc-cam>.pk-sc-pgbar[hidden]~.pk-sc-strip{margin-top:auto}
+.pk-sc-cam .pk-sc-th img{border-color:rgba(255,255,255,.7)}
+.pk-sc-opsi select{width:auto;min-width:0;max-width:60%}
 /* tombol .btn berlatar terang, sedangkan teks pemindai putih: di layar gelap tombol jadi tampak kosong. Beri warna sendiri. */
 .pk-sc .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}
 .pk-sc .btn:hover:not(:disabled){border-color:#fff;background:rgba(255,255,255,.22)}
