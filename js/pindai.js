@@ -844,13 +844,13 @@ function pdBuat(pages,ukuran,batas,judul){
 }
 
 /* ================= 3. ANTARMUKA ================= */
-var PD_IK={x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+var PD_IK={back:'<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 5l-7 7 7 7\"/></svg>',x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
  bolt:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>',
  gal:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>'};
 function pkScan(opt){
  opt=opt||{};
  var jdl=opt.judul||'Pindai surat perjanjian',batas=opt.batas||PD_BATAS;
- var pages=[],sel=-1,stream=null,busy=false,torch=false,cepat=false,ukuran='a4',ocr=false,modeDef='dok',antre=[],ed=null,timer=0,rafEd=0,tc=null,
+ var pages=[],sel=-1,stream=null,busy=false,torch=false,cepat=false,ukuran='a4',ocr=false,modeDef='dok',antre=[],ed=null,pv=false,timer=0,rafEd=0,tc=null,
   ov=document.createElement('div');
  ov.className='pk-sc';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',jdl);
  var chips=PD_FILTER.map(function(f){return '<button type="button" data-sc-f="'+f[0]+'" aria-pressed="false">'+f[1]+'</button>'}).join('');
@@ -874,19 +874,25 @@ function pkScan(opt){
    '<div class="pk-sc-tools" data-sc="tools"></div>'+
    '<div class="pk-sc-act"><button type="button" class="btn" data-sc="edbatal">Batal</button><button type="button" class="btn primary" data-sc="edok">Simpan halaman</button></div>'+
   '</div>'+
+  '<div class=\"pk-sc-pv\" data-sc=\"pv\" hidden>'+
+   '<div class=\"pk-sc-top\"><button type=\"button\" class=\"pk-sc-ic\" data-sc=\"pvx\" aria-label=\"Kembali ke kamera\">'+PD_IK.back+'</button><div class=\"pk-sc-jd\"><b>Pratinjau PDF</b><span data-sc=\"pvsub\"></span></div></div>'+
+   '<div class=\"pk-sc-pvnote\" data-sc=\"pvnote\" hidden></div>'+
+   '<div class=\"pk-sc-pvlist\" data-sc=\"pvlist\"></div>'+
+   '<div class=\"pk-sc-act\"><button type=\"button\" class=\"btn\" data-sc=\"pvback\">Kembali</button><button type=\"button\" class=\"btn primary\" data-sc=\"pvok\">Simpan PDF</button></div>'+
+  '</div>'+
   '<input type="file" accept="image/*" capture="environment" data-sc="fk" hidden><input type="file" accept="image/*" multiple data-sc="fg" hidden>';
  document.body.appendChild(ov);
  var $=function(k){return ov.querySelector('[data-sc="'+k+'"]')},vid=$('vid'),
   hint=function(t){$('hint').textContent=t},
   henti=function(){if(timer){clearTimeout(timer);timer=0}if(stream){stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});stream=null}},
   tutup=function(){henti();pdOcrAkhir();if(document.removeEventListener)document.removeEventListener('keydown',onKey);ov.remove()},
-  tampil=function(v){$('cam').hidden=v!=='cam';$('ed').hidden=v!=='ed'},
+  tampil=function(v){pv=v==='pv';$('cam').hidden=v!=='cam';$('ed').hidden=v!=='ed';$('pv').hidden=v!=='pv'},
   paint=function(){
    $('cnt').textContent=pages.length?pages.length+' dari '+PK_SCAN_HAL+' halaman':'Belum ada halaman';
    $('strip').innerHTML=pages.length?pages.map(function(p,i){return '<button type="button" class="pk-sc-th" data-sc-pg="'+i+'" aria-pressed="'+(i===sel)+'" aria-label="Halaman '+(i+1)+'"><img src="'+esc(p.d)+'" alt=""><b>'+(i+1)+'</b></button>'}).join(''):'<span class="pk-sc-kosong">Halaman yang sudah difoto tampil di sini.</span>';
    var st=$('strip');if(st.scrollTo&&sel<0)st.scrollTo({left:st.scrollWidth});
    $('pgbar').hidden=sel<0||sel>=pages.length;
-   $('pdf').disabled=!pages.length||busy;$('pdf').textContent=pages.length?'Buat PDF ('+pages.length+' hal.)':'Buat PDF';
+   $('pvok').disabled=!pages.length||busy;$('pvback').disabled=busy;$('pdf').disabled=!pages.length||busy;$('pdf').textContent=pages.length?'Buat PDF ('+pages.length+' hal.)':'Buat PDF';
    $('shot').disabled=!stream||busy||!!ed||pages.length+antre.length>=PK_SCAN_HAL;
   },
   minta=function(){
@@ -894,7 +900,7 @@ function pkScan(opt){
    var t='Tutup pemindai?\nHalaman yang belum dibuat PDF-nya akan hilang.';
    (typeof uiConfirm==='function'?uiConfirm(t,{ok:'Tutup'}):Promise.resolve(true)).then(function(ok){if(ok)tutup()});
   },
-  onKey=function(e){if(e&&e.key==='Escape'){if(ed)batalEd();else minta()}},
+  onKey=function(e){if(e&&e.key==='Escape'){if(pv){if(!busy)tampil('cam')}else if(ed)batalEd();else minta()}},
   mati=function(msg){
    henti();ov.classList.remove('pk-ok');vid.hidden=true;$('gar').hidden=true;var o=$('off');o.hidden=false;
    o.innerHTML='<div class="pk-sc-offt">'+esc(msg)+'</div><button type="button" class="btn primary" data-sc="fkbtn">Buka kamera perangkat</button><button type="button" class="btn" data-sc="galbtn">Pilih dari galeri</button>';
@@ -916,7 +922,7 @@ function pkScan(opt){
  function pantau(){
   timer=0;
   if(!document.body.contains(ov)||!stream)return;
-  if(!ed&&!busy&&vid.videoWidth&&!vid.paused){
+  if(!ed&&!busy&&!pv&&vid.videoWidth&&!vid.paused){
    try{
     var w=vid.videoWidth,h=vid.videoHeight,k=Math.min(1,240/Math.max(w,h));
     if(!tc)tc=pdCanvas(1,1);tc.width=Math.max(8,Math.round(w*k));tc.height=Math.max(8,Math.round(h*k));
@@ -1107,7 +1113,8 @@ function pkScan(opt){
   ed[k]=+t.value||0;gambarNanti();
  });
  ov.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('[data-sc-pg],[data-sc-tab],[data-sc-f],[data-sc-a]');if(!b)return;
+  var b=e.target.closest&&e.target.closest('[data-sc-pg],[data-sc-pv],[data-sc-tab],[data-sc-f],[data-sc-a]');if(!b)return;
+  if(b.hasAttribute('data-sc-pv')){if(busy)return;var q=+b.getAttribute('data-sc-pv');if(q>=0&&q<pages.length){sel=q;tampil('cam');paint()}return}
   if(b.hasAttribute('data-sc-pg')){var i=+b.getAttribute('data-sc-pg');sel=sel===i?-1:i;paint();return}
   if(!ed&&!b.hasAttribute('data-sc-a'))return;
   if(b.hasAttribute('data-sc-tab')){pasangTab(b.getAttribute('data-sc-tab'));return}
@@ -1128,19 +1135,35 @@ function pkScan(opt){
   if(a==='rot'){ed.rot=(ed.rot+90)%360;gambarEd();return}
   if(a==='reset'){ed.kec=0;ed.kon=0;ed.rot=0;ed.f='dok';pasangTab('filter')}
  });
- $('pdf').addEventListener('click',function(){
+ function ukur(n){return n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB'}
+ function bukaPv(){
   if(!pages.length||busy||ed)return;
-  busy=true;paint();$('pdf').textContent='Menyiapkan PDF…';
-  var gagal=function(m){busy=false;paint();toast(m)};
+  var byt=0;pages.forEach(function(p){byt+=Math.round(((p.d||'').length)*.75)});
+  $('pvsub').textContent=pages.length+' halaman · sekitar '+ukur(byt)+' · '+(ukuran==='asli'?'ukuran sesuai halaman':'A4')+(ocr?' · teks bisa dicari':'');
+  var nt=$('pvnote');nt.hidden=byt<=batas;nt.textContent=byt>batas?'Perkiraan ukuran melewati batas '+ukur(batas)+'. Gambar akan dikecilkan otomatis saat disimpan, kualitas bisa turun sedikit.':'';
+  $('pvlist').innerHTML=pages.map(function(p,i){
+   var r=ukuran==='asli'?(p.w&&p.h?p.w+' / '+p.h:'210 / 297'):(p.w>p.h?'297 / 210':'210 / 297');
+   return '<button type=\"button\" class=\"pk-sc-pvp\" data-sc-pv=\"'+i+'\" aria-label=\"Halaman '+(i+1)+' dari '+pages.length+'\"><span class=\"pk-sc-pvk\" style=\"aspect-ratio:'+r+'\"><img src=\"'+esc(p.d)+'\" alt=\"\"></span><span class=\"pk-sc-pvl\"><b>Halaman '+(i+1)+'</b><i>Ketuk untuk edit</i></span></button>'}).join('');
+  $('pvlist').scrollTop=0;tampil('pv');paint();
+ }
+ var prog=function(t){$('pdf').textContent=t;$('pvok').textContent=t};
+ function buatPdf(){
+  if(!pages.length||busy||ed)return;
+  busy=true;paint();prog('Menyiapkan PDF…');
+  var gagal=function(m){busy=false;paint();prog('Simpan PDF');toast(m)};
   pdPustaka().then(function(ok){
    if(!ok)return gagal('Pustaka PDF belum termuat. Periksa internet lalu coba lagi.');
-   var pakai=ocr?pdOcrSemua(pages,function(m){$('pdf').textContent=m}):Promise.resolve(pages);
-   return pakai.then(function(){$('pdf').textContent='Menyiapkan PDF…';return pdBuat(pages,ukuran,batas,jdl)}).then(function(d){
+   var pakai=ocr?pdOcrSemua(pages,function(m){prog(m)}):Promise.resolve(pages);
+   return pakai.then(function(){prog('Menyiapkan PDF…');return pdBuat(pages,ukuran,batas,jdl)}).then(function(d){
     if(!d)return gagal('PDF terlalu besar. Kurangi jumlah halaman atau pakai filter Hitam putih.');
     var n=pages.length,teks=ocr?pages.map(function(p){return p.teks||''}).filter(Boolean).join('\n\n'):'';busy=false;
     if(typeof opt.onPdf==='function'){tutup();opt.onPdf(d,n,teks);return}
     PK.pksPdf={data:d,hal:n,teks:teks};tutup();render();
    });
   }).catch(function(){gagal('PDF gagal dibuat.')});
- });
+ }
+ $('pdf').addEventListener('click',bukaPv);
+ $('pvok').addEventListener('click',buatPdf);
+ $('pvback').addEventListener('click',function(){if(!busy){tampil('cam');paint()}});
+ $('pvx').addEventListener('click',function(){if(!busy){tampil('cam');paint()}});
 }

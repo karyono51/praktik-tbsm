@@ -250,16 +250,23 @@ T('Edit membuka kembali halaman dari foto asli (judul Edit halaman)', d.el.ed.hi
 d.el.edok.click(); await d.tunggu();
 T('menyimpan hasil edit mengganti halaman, jumlah tetap 2', /2 dari 8 halaman/.test(d.el.cnt.textContent));
 d.el.ukuran.ls.change[0]({ target: { value: 'asli' } });
-d.el.pdf.click(); await d.tunggu();
+d.el.pdf.click();
+T('Buat PDF membuka pratinjau dulu: belum ada PDF, layar kamera tersembunyi', d.el.pv.hidden === false && d.el.cam.hidden === true && !d.hasil && d.log.pdf.length === 0, [d.el.pv.hidden, d.el.cam.hidden, d.log.pdf.length]);
+T('pratinjau memuat 2 halaman dan keterangan ukuran yang dipilih', (d.el.pvlist.innerHTML.match(/data-sc-pv=/g) || []).length === 2 && /2 halaman/.test(d.el.pvsub.textContent) && /sesuai halaman/.test(d.el.pvsub.textContent), [d.el.pvsub.textContent]);
+d.el.pvback.click();
+T('Kembali dari pratinjau: kamera tampil lagi, 2 halaman tetap ada', d.el.cam.hidden === false && d.el.pv.hidden === true && /2 dari 8 halaman/.test(d.el.cnt.textContent), [d.el.cam.hidden, d.el.cnt.textContent]);
+d.el.pdf.click(); d.klikAtr('t', '1', 'pv');
+T('ketuk halaman di pratinjau: kembali ke kamera dengan halaman itu terpilih', d.el.cam.hidden === false && d.el.pgbar.hidden === false && /data-sc-pg="1" aria-pressed="true"/.test(d.el.strip.innerHTML), [d.el.pgbar.hidden]);
+d.el.pdf.click(); d.el.pvok.click(); await d.tunggu();
 T('Buat PDF: onPdf menerima data PDF dan jumlah halaman', d.hasil && /^data:application\/pdf;base64,/.test(d.hasil[0]) && d.hasil[1] === 2, d.hasil && d.hasil[1]);
 T('ukuran Sesuai halaman: halaman PDF 210 mm lebar dan tinggi mengikuti foto', d.log.pdf[0] && Array.isArray(d.log.pdf[0].format) && d.log.pdf[0].format[0] === 210 && d.log.added.length === 2, d.log.pdf[0]);
 T('PDF diberi judul dan pencipta', d.log.props && d.log.props.title === 'Uji' && /TBSM/.test(d.log.props.creator));
 T('pemindai ditutup setelah PDF dibuat', d.log.removed >= 1);
 
 /* A4, kompres ulang bila melewati batas */
-d = dunia({ pdfUkuran: 900000 }); d.c.pkScan({ batas: 500000, onPdf: (u, n) => { d.hasil = [u, n] } }); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); d.el.pdf.click(); await d.tunggu();
+d = dunia({ pdfUkuran: 900000 }); d.c.pkScan({ batas: 500000, onPdf: (u, n) => { d.hasil = [u, n] } }); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); d.el.pdf.click(); d.el.pvok.click(); await d.tunggu();
 T('PDF melewati batas: halaman dikecilkan lalu dicoba lagi, akhirnya gagal dengan pesan bila tetap besar', d.log.toast.some((m) => /terlalu besar/.test(m)) && !d.hasil, d.log.toast);
-d = dunia({ pdfUkuran: 100000 }); d.c.pkScan({ onPdf: (u, n) => { d.hasil = [u, n] } }); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); d.el.pdf.click(); await d.tunggu();
+d = dunia({ pdfUkuran: 100000 }); d.c.pkScan({ onPdf: (u, n) => { d.hasil = [u, n] } }); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); d.el.pdf.click(); d.el.pvok.click(); await d.tunggu();
 T('ukuran A4 (bawaan): format a4, orientasi portrait untuk halaman tegak', d.hasil && d.log.pdf[0].format === 'a4' && d.log.pdf[0].orientation === 'p', d.log.pdf[0]);
 /* mode Cepat */
 d = dunia(); d.c.pkScan(); await d.tunggu(); d.el.cepat.click(); await d.pilih(3);
@@ -273,25 +280,25 @@ d = dunia(); d.c.pkScan(); await d.tunggu(); d.el.x.click(); await d.tunggu();
 T('tutup tanpa halaman: langsung tertutup tanpa konfirmasi', d.log.confirm.length === 0 && d.log.removed === 1);
 d = dunia(); d.c.pkScan(); await d.tunggu(); (d.hs.keydown || []).forEach((f) => f({ key: 'Escape' })); await d.tunggu();
 T('tombol Escape menutup pemindai kosong dan melepas pendengar papan ketik', d.log.removed === 1 && (d.hs.keydown || []).length === 0);
-d = dunia(); d.c.window.jspdf = undefined; d.c.pkScan(); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); d.el.pdf.click(); await d.tunggu();
+d = dunia(); d.c.window.jspdf = undefined; d.c.pkScan(); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); d.el.pdf.click(); d.el.pvok.click(); await d.tunggu();
 T('PDF tanpa pustaka jsPDF: pesan jelas dan tombol aktif kembali', d.log.toast.some((m) => /Pustaka PDF/.test(m)) && d.el.pdf.disabled === false, d.log.toast);
 
 /* ---- OCR ---- */
 const pilihOcr = (d) => { (d.el.ocr.ls.change || []).forEach((f) => f({ target: { value: '1' } })) };
 d = dunia({ ocr: true }); d.c.pkScan({ judul: 'Uji', onPdf: (u, n, t) => { d.hasil = [u, n, t] } }); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu();
 T('markup memuat pilihan OCR (bawaan mati)', d.ov.innerHTML.includes('data-sc="ocr"') && /value="0">Mati/.test(d.ov.innerHTML));
-d.el.pdf.click(); await d.tunggu();
+d.el.pdf.click(); d.el.pvok.click(); await d.tunggu();
 T('OCR mati: Tesseract tidak dipanggil, PDF tanpa lapisan teks', d.log.ocr.kenal === 0 && d.log.teks.length === 0 && d.hasil && d.hasil[2] === '', [d.log.ocr, d.log.teks.length, d.hasil && d.hasil[2]]);
-d = dunia({ ocr: true }); d.c.pkScan({ judul: 'Uji', onPdf: (u, n, t) => { d.hasil = [u, n, t] } }); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); pilihOcr(d); d.el.pdf.click(); await d.tunggu();
+d = dunia({ ocr: true }); d.c.pkScan({ judul: 'Uji', onPdf: (u, n, t) => { d.hasil = [u, n, t] } }); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); pilihOcr(d); d.el.pdf.click(); d.el.pvok.click(); await d.tunggu();
 T('OCR hidup: bahasa Indonesia, tiap halaman dikenali sekali', d.log.ocr.bhs === 'ind' && d.log.ocr.dibuat === 1 && d.log.ocr.kenal === 1, d.log.ocr);
 T('OCR: lapisan teks tak terlihat; kata yakin rendah dan kata kosong dibuang', d.log.teks.length === 2 && d.log.teks.every((t) => t[3] && t[3].renderingMode === 'invisible') && d.log.teks.map((t) => t[0]).join(' ') === 'Halo dunia', d.log.teks);
 T('OCR: kotak kata dipetakan ke halaman PDF (kata kedua di kanan kata pertama, ukuran huruf wajar)', d.log.teks[1][1] > d.log.teks[0][1] && d.log.teks.every((t) => t[4] >= 2 && t[4] < 80), d.log.teks.map((t) => [t[1], t[2], t[4]]));
 T('OCR: teks lengkap diteruskan ke onPdf dan pekerja dihentikan saat pemindai tertutup', d.hasil && d.hasil[1] === 1 && /Halo dunia/.test(d.hasil[2]) && d.log.ocr.henti === 1, [d.hasil && d.hasil[2], d.log.ocr.henti]);
-d = dunia({ ocr: true, pdfUkuran: 9000000 }); d.c.pkScan({ judul: 'Uji', batas: 5000000, onPdf: (u, n, t) => { d.hasil = [u, n, t] } }); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); pilihOcr(d); d.el.pdf.click(); await d.tunggu();
+d = dunia({ ocr: true, pdfUkuran: 9000000 }); d.c.pkScan({ judul: 'Uji', batas: 5000000, onPdf: (u, n, t) => { d.hasil = [u, n, t] } }); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); pilihOcr(d); d.el.pdf.click(); d.el.pvok.click(); await d.tunggu();
 T('OCR: halaman dikecilkan karena PDF besar tetap membawa kata (koordinat relatif) dan tidak dikenali ulang', d.log.ocr.kenal === 1 && d.log.teks.length >= 2 * 2, [d.log.ocr, d.log.teks.length]);
-d = dunia({ ocr: true, ocrMuat: false }); d.c.pkScan({ judul: 'Uji', onPdf: (u, n, t) => { d.hasil = [u, n, t] } }); await d.tunggu(); d.c.window.Tesseract = undefined; await d.pilih(1); d.el.edok.click(); await d.tunggu(); pilihOcr(d); d.el.pdf.click(); await d.tunggu();
+d = dunia({ ocr: true, ocrMuat: false }); d.c.pkScan({ judul: 'Uji', onPdf: (u, n, t) => { d.hasil = [u, n, t] } }); await d.tunggu(); d.c.window.Tesseract = undefined; await d.pilih(1); d.el.edok.click(); await d.tunggu(); pilihOcr(d); d.el.pdf.click(); d.el.pvok.click(); await d.tunggu();
 T('OCR tidak bisa dimuat: pesan jelas, PDF tetap jadi tanpa teks', d.log.toast.some((m) => /OCR tidak bisa dimuat/.test(m)) && d.hasil && d.hasil[1] === 1 && d.log.teks.length === 0 && d.log.skrip.some((u) => /tesseract\.js\/5\.0\.2\/tesseract\.min\.js/.test(u)), [d.log.toast, d.log.skrip]);
-d = dunia({ ocr: 'gagal' }); d.c.pkScan({ judul: 'Uji', onPdf: (u, n, t) => { d.hasil = [u, n, t] } }); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); pilihOcr(d); d.el.pdf.click(); await d.tunggu();
+d = dunia({ ocr: 'gagal' }); d.c.pkScan({ judul: 'Uji', onPdf: (u, n, t) => { d.hasil = [u, n, t] } }); await d.tunggu(); await d.pilih(1); d.el.edok.click(); await d.tunggu(); pilihOcr(d); d.el.pdf.click(); d.el.pvok.click(); await d.tunggu();
 T('OCR gagal di satu halaman: PDF tetap dibuat tanpa teks halaman itu', d.hasil && d.hasil[1] === 1 && d.log.teks.length === 0, [d.hasil, d.log.teks]);
 
 console.log(`\nUji pindai: ${pass} lulus, ${fail} gagal`); process.exit(fail ? 1 : 0);

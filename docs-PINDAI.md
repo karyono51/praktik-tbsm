@@ -50,3 +50,6 @@ Levels adaptif (titik hitam dari tinta tergelap halaman, putih 244, gamma 1,4), 
 
 ## Tampilan kamera v3
 Layar kamera ditata ulang: video di atas, dock kaca di bawah (miniatur halaman, Galeri, tombol bulat, mode Tinjau/Cepat, pilihan Ukuran PDF dan OCR sebaris, lalu Batal dan Buat PDF). Saat kertas terdeteksi, penanda status, sudut bingkai, dan cincin tombol bulat berubah hijau (kelas `pk-ok`). Perubahan hanya di `js/pindai.js` (markup dock, kelas `pk-ok`, getar singkat saat memotret) dan blok "pemindai v3" di akhir `css/app.css`.
+
+## Pratinjau sebelum simpan
+Tombol **Buat PDF** di layar kamera kini membuka layar **Pratinjau PDF**: semua halaman tampil seperti di PDF (A4 atau sesuai halaman), dengan jumlah halaman, perkiraan ukuran, dan catatan bila ukuran melewati batas (gambar dikecilkan otomatis). Ketuk halaman untuk kembali dan mengeditnya; **Kembali** menutup pratinjau; **Simpan PDF** baru membuat PDF (termasuk OCR) lalu memanggil `onPdf`. Escape juga menutup pratinjau. Elemen: `pv`, `pvsub`, `pvnote`, `pvlist`, `pvback`, `pvok`.
