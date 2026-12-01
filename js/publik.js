@@ -2,7 +2,7 @@
    Isinya alat bantu otomotif yang berguna untuk siapa saja dan berjalan penuh di perangkat (tanpa server, tanpa data pengguna).
    Memakai viewLogin() yang sudah ada sebagai layar masuk; dimuat sebelum rute.js. Lembar alat memakai state {sheet:'pb'} agar tombol back HP menutup lembar (back.js mengabaikannya). */
 (function(){
-var P={tool:'',tab:'cc',q:'',g:0,on:{}};
+var P={tool:'',tab:'cc',q:'',g:0,kc:0,on:{}};
 var IC={
  kalk:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
  siap:'<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="M9 12l2 2 4-4"/>',
@@ -13,9 +13,15 @@ var IC={
  unduh:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',
  bagi:'<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>',
  kembali:'<path d="M15 5l-7 7 7 7"/>',
- cek:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+ cek:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ aki:'<rect x="2.5" y="7" width="17" height="11" rx="2"/><path d="M22 11v3M8 10.5v4M6 12.5h4"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+ daya:'<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
+ konv:'<path d="M7 7h12M15 3l4 4-4 4M17 17H5M9 13l-4 4 4 4"/>',
+ cari:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+ salin:'<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'
 };
-var TOOLS=[['kalk','Kalkulator mesin','cc, rasio kompresi, BBM, jadwal servis'],['siap','Siap berkendara','Daftar periksa sebelum jalan'],['gejala','Cek gejala','Urutan periksa kerusakan umum'],['kamus','Kamus otomotif','Istilah mesin dan kelistrikan']];
+var TOOLS=[['kalk','Kalkulator mesin','cc, rasio kompresi, BBM, jadwal servis','cc bore stroke kompresi bbm konsumsi servis odometer volume silinder'],['siap','Siap berkendara','Daftar periksa sebelum jalan','periksa ban rem lampu oli berkendara touring'],['gejala','Cek gejala','Urutan periksa kerusakan umum','gejala rusak mogok brebet boros rem asap cvt'],['kamus','Kamus otomotif','Istilah mesin dan kelistrikan','istilah kamus arti busi koil cdi ecu torsi'],['aki','Cek aki dan pengisian','Tegangan aki, kiprok, starter','aki accu baterai tegangan voltase kiprok spul starter multimeter'],['gear','Gir dan kecepatan','Rasio akhir, rpm, ukuran ban','gir gear sprocket rantai rasio kecepatan rpm ban velg'],['daya','Torsi dan tenaga','Nm, rpm ke PS, HP, kW','torsi tenaga daya hp ps kw dyno nm rpm'],['konv','Konversi satuan','Nm, psi, kPa, mm, inci','konversi satuan nm kgf psi kpa bar mm inci liter']];
 var TIPS=[['Tekanan ban','Cek tiap minggu. Tekanan kurang membuat boros dan ban cepat aus; angkanya ada di label motor.'],['Oli sesuai jadwal','Oli lama kehilangan daya lumas dan membuat mesin cepat aus.'],['Gas dan rem halus','Tarikan kasar dan rem mendadak memboroskan BBM serta merusak komponen.'],['Panaskan sebentar','Mesin injeksi cukup dipanaskan singkat, lalu jalan pelan sampai suhu normal.'],['Jaga beban','Beban berlebih membuat mesin dan CVT bekerja lebih berat dan boros.'],['Rantai dan CVT','Rantai kering atau V-belt aus menambah beban mesin. Bersihkan dan setel berkala.']];
 var SV=[['Oli mesin',3000],['Oli gardan (matic)',8000],['Busi',12000],['Filter udara',12000],['V-belt dan roller CVT',24000],['Minyak rem',20000]];
 var SP=['Ban: tekanan cukup, tidak ada benjol, sobek, atau paku.','Rem depan dan belakang: tuas tidak terlalu dalam, tidak berbunyi, tidak seret.','Lampu utama, lampu rem, sein, dan klakson berfungsi.','Oli mesin: level di antara batas bawah dan atas (motor tegak).','BBM cukup untuk perjalanan.','Rantai atau V-belt: tidak kendur, terlumasi, tidak ada suara aneh.','Spion terpasang rapi; gas dan tuas kembali halus.','Starter tegas dan tidak ada kabel terkelupas.','Tidak ada tetesan oli, bensin, atau minyak rem di bawah motor.','Perlengkapan: helm berstandar SNI, jaket, sarung tangan, SIM, dan STNK.'];
@@ -66,6 +72,11 @@ function nm(s){var v=parseFloat(String(s).replace(',','.'));return isFinite(v)?v
 function inp(k,l,ph){return '<label class="f">'+l+'<input inputmode="decimal" data-k="'+k+'" placeholder="'+ph+'" autocomplete="off"></label>'}
 function chips(arr,cur,a){return '<div class="chips pb-chips" role="group">'+arr.map(function(x){return '<button type="button" data-pb="'+a+'" data-v="'+x[0]+'" aria-pressed="'+(cur===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'}
 
+var KV=[['Torsi',[['Nm',1],['kgf·m',9.80665],['kgf·cm',.0980665],['lb·ft',1.3558179]],'Torsi baut dan mesin sering diberi dalam Nm atau kgf·m; pastikan satuan sebelum mengencangkan.'],['Tekanan',[['kPa',1],['psi',6.894757],['bar',100],['kgf/cm²',98.0665]],'Tekanan ban yang benar tertera di label motor; ukur saat ban dingin.'],['Panjang',[['mm',1],['cm',10],['inci',25.4]],'Ukuran velg dan ban umumnya dalam inci, bore dan stroke dalam mm.'],['Volume',[['cc atau ml',1],['liter',1000]],'1 cc sama dengan 1 ml.']];
+function angka(x){return x.toLocaleString('id-ID',{maximumFractionDigits:4,useGrouping:false})}
+function konvAll(c,i,txt){var u=KV[c][1],v=nm(txt);if(!isFinite(v))return u.map(function(){return ''});var base=v*u[i][1];return u.map(function(x,j){return j===i?String(txt):angka(base/x[1])})}
+function salinBtn(){return '<button type="button" class="btn small pb-salin" data-pb="salin">'+svg(IC.salin,16)+'Salin hasil</button>'}
+function tabAwal(t){return t==='kalk'?'cc':t==='daya'?'tq':t==='aki'||t==='gear'?t:P.tab}
 /* ---------- isi lembar ---------- */
 function bodyKalk(){
  var T=[['cc','Volume cc'],['kr','Kompresi'],['bbm','BBM'],['sv','Servis']],h=chips(T,P.tab,'tab'),b='';
@@ -73,7 +84,7 @@ function bodyKalk(){
  else if(P.tab==='kr')b=inp('vs','Volume langkah Vs (cc)','mis. 124,8')+inp('vc','Volume ruang bakar Vc (cc)','mis. 12,5');
  else if(P.tab==='bbm')b=inp('km','Jarak tempuh (km)','mis. 180')+inp('l','BBM terpakai, isi penuh ke penuh (liter)','mis. 3,2')+inp('hg','Harga per liter, opsional (Rp)','mis. 13000');
  else b=inp('now','Odometer sekarang (km)','mis. 15200')+inp('last','Odometer saat servis terakhir (km)','mis. 12000');
- return h+'<div class="pb-form">'+b+'</div><div class="pb-out" id="pb-out" aria-live="polite">Isi data di atas untuk melihat hasil.</div>'+
+ return h+'<div class="pb-form">'+b+'</div><div class="pb-out" id="pb-out" aria-live="polite">Isi data di atas untuk melihat hasil.</div>'+salinBtn()+
   (P.tab==='sv'?'<p class="note">Interval hanya acuan umum, bukan angka pabrikan. Ikuti buku manual motor Anda.</p>':'')
 }
 function hitung(){
@@ -85,6 +96,20 @@ function hitung(){
   if(vs>0&&vc>0)h='<div class="pb-big">'+f((vs+vc)/vc)+' : 1</div><div>Rumus (Vs + Vc) / Vc. Makin tinggi rasio, makin besar tenaga, tetapi bahan bakar harus beroktan sesuai.</div>'}
  else if(P.tab==='bbm'){var km=v('km'),l=v('l'),hg=v('hg');
   if(km>0&&l>0)h='<div class="pb-big">'+f(km/l)+' km/liter</div><div>'+f(l/km*100)+' liter per 100 km'+(hg>0?'<br>Biaya sekitar Rp '+f(hg*l/km,0)+' per km, Rp '+f(hg*l/km*100,0)+' per 100 km':'')+'</div>'}
+ else if(P.tab==='aki'){var vo=v('vo'),vn=v('vn'),vs=v('vst'),r=[];
+  if(vo>0)r.push(['Aki mesin mati',f(vo,2)+' V',vo>=12.6?'ok':vo>=12.4?'ok':vo>=12?'warn':'bad',vo>=12.6?'Penuh':vo>=12.4?'Cukup':vo>=12?'Lemah, isi ulang':'Kosong atau rusak']);
+  if(vn>0)r.push(['Mesin hidup (putaran sedang)',f(vn,2)+' V',vn>15?'bad':vn>=13.5?'ok':vn>=12.8?'warn':'bad',vn>15?'Terlalu tinggi, curigai kiprok':vn>=13.5?'Pengisian normal':vn>=12.8?'Pengisian kurang':'Tidak mengisi']);
+  if(vs>0)r.push(['Saat starter ditekan',f(vs,2)+' V',vs>=9.6?'ok':vs>=9?'warn':'bad',vs>=9.6?'Kuat':vs>=9?'Mulai lemah':'Jatuh, aki lemah']);
+  h=r.map(function(x){return '<div class="pb-row"><span><b>'+x[0]+'</b><small>'+x[1]+'</small></span><span class="pill '+x[2]+'">'+x[3]+'</span></div>'}).join('');
+  if(r.some(function(x){return x[2]==='bad'}))h+='<p class="note">Ada nilai di luar batas. Bersihkan terminal, uji ulang, lalu cek aki, kiprok, dan spul sesuai panduan Aki cepat habis.</p>'}
+ else if(P.tab==='gear'){var gd=v('gd'),gb=v('gb'),rt=isFinite(v('rt'))&&v('rt')>0?v('rt'):1,lb=v('lb'),pr=v('pr'),vg=v('vg'),rp=v('rpm');
+  if(gd>0&&gb>0){var ra=gb/gd;h='<div class="pb-big">'+f(ra,3)+' : 1</div><div>Rasio akhir (gir belakang / gir depan). Makin besar, tarikan makin ringan tetapi kecepatan puncak turun.</div>';
+   if(lb>0&&pr>0&&vg>0){var kl=Math.PI*(vg*25.4+2*lb*pr/100)/1000,rw=rt*ra;h+='<div class="pb-row"><span><b>Keliling ban</b></span><span>'+f(kl,3)+' m</span></div><div class="pb-row"><span><b>Putaran mesin pada 60 km/jam</b></span><span>'+f(60000/60/kl*rw,0)+' rpm</span></div>';
+    if(rp>0)h+='<div class="pb-row"><span><b>Kecepatan pada '+f(rp,0)+' rpm</b></span><span>'+f(rp/rw*kl*60/1000,1)+' km/jam</span></div>'}}}
+ else if(P.tab==='tq'){var tq=v('tq'),rr=v('rpm');
+  if(tq>0&&rr>0){var kw=tq*rr/9549.3;h='<div class="pb-big">'+f(kw*1.35962,1)+' PS</div><div>'+f(kw,2)+' kW · '+f(kw*1.34102,1)+' HP<br>Rumus: tenaga (kW) = torsi (Nm) × rpm / 9.549</div>'}}
+ else if(P.tab==='pw'){var ps=v('ps'),rq=v('rpm');
+  if(ps>0&&rq>0){var kw2=ps/1.35962;h='<div class="pb-big">'+f(kw2*9549.3/rq,1)+' Nm</div><div>'+f(kw2,2)+' kW · '+f(kw2*1.34102,1)+' HP pada '+f(rq,0)+' rpm</div>'}}
  else{var now=v('now'),ls=v('last');
   if(now>=0&&ls>=0&&now>=ls)h=SV.map(function(x){var due=ls+x[1],sisa=due-now,c=sisa<0?'bad':sisa<=500?'warn':'ok',t=sisa<0?'Lewat '+f(-sisa,0)+' km':sisa<=500?'Segera, '+f(sisa,0)+' km':'Sisa '+f(sisa,0)+' km';
    return '<div class="pb-row"><span><b>'+x[0]+'</b><small>ganti di '+f(due,0)+' km</small></span><span class="pill '+c+'">'+t+'</span></div>'}).join('')}
@@ -109,7 +134,12 @@ function listKamus(q){
  return r.length?r.map(function(x){return '<div class="pb-li"><div><b>'+x[0]+'</b><p>'+x[1]+'</p></div></div>'}).join(''):'<p class="muted">Istilah tidak ditemukan.</p>'
 }
 function bodyKamus(){return '<label class="f">Cari istilah<input id="pb-q" type="search" placeholder="mis. CVT, busi, torsi" autocomplete="off" value="'+esc(P.q)+'"></label><div class="pb-list" id="pb-kl">'+listKamus(P.q)+'</div>'}
-function isi(){var t=P.tool;return t==='kalk'?bodyKalk():t==='siap'?bodySiap():t==='gejala'?bodyGejala():bodyKamus()}
+function outBox(){return '<div class="pb-out" id="pb-out" aria-live="polite">Isi data di atas untuk melihat hasil.</div>'+salinBtn()}
+function bodyAki(){return '<p class="note">Ukur dengan multimeter DC. Aki diistirahatkan minimal satu jam sebelum mengukur tegangan mesin mati. Isi yang Anda punya saja.</p><div class="pb-form">'+inp('vo','Tegangan aki, mesin mati (V)','mis. 12,6')+inp('vn','Tegangan aki, mesin hidup di putaran sedang (V)','mis. 14,2')+inp('vst','Tegangan terendah saat starter ditekan (V)','mis. 10,1')+'</div>'+outBox()+'<p class="note">Batas ini acuan umum aki motor 12 V, bukan angka pabrikan.</p>'}
+function bodyGear(){return '<p class="note">Untuk motor berantai atau bergir. Rasio transmisi total (primer dikali gigi) opsional; kosongkan bila tidak tahu.</p><div class="pb-form">'+inp('gd','Jumlah gigi depan (gir sproket)','mis. 14')+inp('gb','Jumlah gigi belakang (gir roda)','mis. 42')+inp('lb','Lebar ban (mm)','mis. 80')+inp('pr','Profil ban (%)','mis. 90')+inp('vg','Diameter velg (inci)','mis. 17')+inp('rt','Rasio transmisi total, opsional','mis. 1')+inp('rpm','Putaran mesin, opsional (rpm)','mis. 8000')+'</div>'+outBox()+'<p class="note">Hasil teoretis, tanpa selip dan tanpa perubahan diameter ban saat melaju.</p>'}
+function bodyDaya(){var T=[['tq','Torsi ke tenaga'],['pw','Tenaga ke torsi']];return chips(T,P.tab,'tab')+'<div class="pb-form">'+(P.tab==='tq'?inp('tq','Torsi (Nm)','mis. 10,4'):inp('ps','Tenaga (PS)','mis. 9,5'))+inp('rpm','Putaran mesin (rpm)','mis. 6500')+'</div>'+outBox()+'<p class="note">1 PS = 0,7355 kW. 1 HP = 0,7457 kW.</p>'}
+function bodyKonv(){var k=KV[P.kc],T=KV.map(function(x,i){return [String(i),x[0]]});return chips(T,String(P.kc),'kat')+'<div class="pb-form">'+k[1].map(function(u,i){return '<label class="f">'+u[0]+'<input inputmode="decimal" data-kc="'+i+'" placeholder="0" autocomplete="off"></label>'}).join('')+'</div><p class="note">Ketik di kolom mana pun, kolom lain mengikuti. '+k[2]+'</p>'}
+function isi(){var t=P.tool;return t==='kalk'?bodyKalk():t==='siap'?bodySiap():t==='gejala'?bodyGejala():t==='aki'?bodyAki():t==='gear'?bodyGear():t==='daya'?bodyDaya():t==='konv'?bodyKonv():bodyKamus()}
 function sheet(){
  if(!P.tool)return '';
  var T=TOOLS.filter(function(x){return x[0]===P.tool})[0];
@@ -125,12 +155,13 @@ function pub(){
   return '<article class="pb-sk"><img class="logo" src="'+s.logo+'" alt="" loading="lazy"><div><b>'+s.nama+'</b><address>'+esc(s.alamat)+'</address><p class="note">NPSN '+s.npsn+' · '+s.program+'</p><div class="pb-act"><a class="btn small" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.nama+', '+s.alamat)+'" target="_blank" rel="noopener">'+svg(IC.pin,16)+'Buka peta</a><button type="button" class="btn small primary" data-pb="masuksek" data-v="'+c+'">Masuk warga sekolah</button></div></div></article>'}).join('');
  return '<div class="pb"><main>'+
   '<section class="pb-hero" aria-labelledby="pb-jd"><p class="pb-eyebrow">Teknik Sepeda Motor'+(k?' · '+k.nama:'')+'</p><h1 id="pb-jd">Pahami dan rawat motor dengan lebih mudah</h1><p>Alat bantu otomotif gratis untuk siapa saja, dan aplikasi praktik belajar untuk warga '+(k?k.nama:'SMKS Darul Fatwa dan SMKS Medina Bandung')+'.</p><ul class="pb-pts" aria-label="Keunggulan">'+['Gratis','Tanpa login','Data tetap di HP'].map(function(x){return '<li>'+svg(IC.cek,14)+x+'</li>'}).join('')+'</ul>'+moto+'<div class="pb-cta"><button type="button" class="btn pb-w" data-pb="masuk">Masuk aplikasi sekolah</button>'+pasang+'</div></section>'+
-  '<h2 class="pb-h">Alat bantu otomotif<small>Gratis, tanpa login</small></h2><div class="pb-grid">'+TOOLS.map(function(t,i){return '<button type="button" class="pb-tc" style="--i:'+i+'" data-pb="tool" data-v="'+t[0]+'"><span class="pb-ic">'+svg(IC[t[0]],24)+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></button>'}).join('')+'</div>'+
+  '<h2 class="pb-h" id="alat">Alat bantu otomotif<small>Gratis, tanpa login</small></h2><label class="pb-find">'+svg(IC.cari,18)+'<input id="pb-cari" type="search" placeholder="Cari alat atau istilah: busi, aki, torsi" autocomplete="off" aria-label="Cari alat atau istilah"></label><div id="pb-hasil" class="pb-hasil" aria-live="polite"></div><div class="pb-grid">'+TOOLS.map(function(t,i){return '<button type="button" class="pb-tc" style="--i:'+i+'" data-pb="tool" data-v="'+t[0]+'" data-cari="'+(t[1]+' '+t[2]+' '+t[3]).toLowerCase()+'"><span class="pb-ic">'+svg(IC[t[0]],24)+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></button>'}).join('')+'</div>'+
+  '<h2 class="pb-h">Motor bermasalah?<small>Pilih gejala, langkah periksa langsung muncul</small></h2><div class="pb-gj" role="group" aria-label="Pilih gejala">'+G.map(function(g,i){return '<button type="button" data-pb="gj" data-v="'+i+'">'+g[0]+'</button>'}).join('')+'</div>'+
   '<h2 class="pb-h">Tips rawat dan hemat BBM<small>Praktis untuk sehari-hari</small></h2><ul class="pb-fit">'+TIPS.map(function(x){return '<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join('')+'</ul>'+
   '<h2 class="pb-h">Panduan lengkap<small>Bisa dibaca tanpa login</small></h2><ul class="pb-fit pb-nav">'+PAGES.map(function(x){return '<li><a href="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></a></li>'}).join('')+'</ul>'+
   '<h2 class="pb-h">Pertanyaan umum</h2><div class="pb-faq">'+FAQ.map(function(x){return '<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>'}).join('')+'</div>'+
   '<h2 class="pb-h">'+(k?'Sekolah':'Sekolah kami')+'</h2>'+sek+'</main>'+
-  '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button><a class="btn small" href="tentang.html">Tentang aplikasi</a></div><p class="note">© 2026 '+(k?k.nama:'SMKS Darul Fatwa · SMKS Medina Bandung')+' | supported by @pakar1501</p></footer></div>'+sheet()
+  '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button><a class="btn small" href="tentang.html">Tentang aplikasi</a></div><p class="note">© 2026 '+(k?k.nama:'SMKS Darul Fatwa · SMKS Medina Bandung')+' | supported by @pakar1501</p></footer></div><div class="pb-fab" id="pb-fab"><button type="button" class="btn" data-pb="masuk">Masuk aplikasi sekolah</button></div>'+sheet()
 }
 
 /* ---------- pasang ke layar: viewLogin lama dipakai sebagai layar masuk ---------- */
@@ -138,8 +169,8 @@ function masuk(){return location.hash==='#masuk'||!!(A&&(A.err||A.reg))}
 var vl=viewLogin;
 viewLogin=function(){
  if(masuk()){P.tool='';document.body.style.overflow='';return vl().replace('<div class="auth">','<div class="auth"><button type="button" class="pb-back" data-pb="beranda">'+svg(IC.kembali,18)+'Beranda</button>')}
- var d=/^#alat-(kalk|siap|gejala|kamus)$/.exec(location.hash);
- if(d&&!P.tool&&!P.dl){P.dl=1;P.tool=d[1];document.body.style.overflow='hidden'}
+ var d=/^#alat-(kalk|siap|gejala|kamus|aki|gear|daya|konv)$/.exec(location.hash);
+ if(d&&!P.tool&&!P.dl){P.dl=1;P.tool=d[1];P.tab=tabAwal(d[1]);P.kc=0;document.body.style.overflow='hidden'}
  return pub();
 };
 
@@ -149,11 +180,29 @@ function tutup(){
  var a=document.querySelector('.pb-scrim'),b=document.querySelector('.pb-sheet');if(a)a.remove();if(b)b.remove();
 }
 function buka(t){
- P.tool=t;if(t==='kalk')P.tab='cc';
+ P.tool=t;P.tab=tabAwal(t);if(t==='konv')P.kc=0;
  var app=document.getElementById('app');app.insertAdjacentHTML('beforeend',sheet());document.body.style.overflow='hidden';
  try{history.pushState({sheet:'pb'},'')}catch(e){}
  var x=document.querySelector('.pb-x');if(x)x.focus();
 }
+function cocok(t,q){var i=-1;while((i=t.indexOf(q,i+1))>-1){if(i===0||!/[a-z0-9]/.test(t.charAt(i-1)))return true}return false}
+function cari(q){
+ q=String(q||'').toLowerCase().trim();var n=0,h='';
+ Array.prototype.forEach.call(document.querySelectorAll('.pb-tc'),function(c){var ok=!q||cocok(c.dataset.cari,q);c.hidden=!ok;if(ok)n++});
+ if(q){
+  KM.filter(function(x){return cocok((x[0]+' '+x[1]).toLowerCase(),q)}).slice(0,4).forEach(function(x){h+='<button type="button" class="pb-hit" data-pb="kamus" data-v="'+esc(x[0])+'"><b>'+x[0]+'</b><span>Kamus: '+x[1]+'</span></button>';n++});
+  G.forEach(function(g,i){if(cocok((g[0]+' '+g[1].join(' ')).toLowerCase(),q)&&h.split('data-pb="gj"').length<4){h+='<button type="button" class="pb-hit" data-pb="gj" data-v="'+i+'"><b>'+g[0]+'</b><span>Langkah periksa gejala</span></button>';n++}});
+  if(!n)h='<p class="note">Tidak ada hasil untuk "'+esc(q)+'". Coba kata lain, mis. busi, aki, rem.</p>';
+ }
+ var o=document.getElementById('pb-hasil');if(o)o.innerHTML=h;
+}
+function salin(){
+ var o=document.getElementById('pb-out'),t=o?(o.innerText||o.textContent||'').trim():'';
+ if(!t||/^Isi data/.test(t)){toast('Isi data dulu');return}
+ t+='\n(KBM Praktik TBSM)';
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('Hasil disalin')},function(){toast('Salin gagal')});else toast('Salin tidak didukung');
+}
+function fab(){var e=document.getElementById('pb-fab');if(e&&e.classList)e.classList.toggle('on',(window.scrollY||0)>360&&!P.tool)}
 function segar(){var b=document.getElementById('pb-body');if(b)b.innerHTML=isi()}
 function bagi(){
  var d={title:'KBM Praktik TBSM',text:'Alat bantu otomotif gratis dan aplikasi praktik Teknik Sepeda Motor.',url:location.origin+location.pathname};
@@ -174,10 +223,16 @@ document.addEventListener('click',function(e){
  else if(a==='gej'){P.g=+v;segar()}
  else if(a==='pasang'){if(typeof deferredInstall!=='undefined'&&deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}else toast('Buka menu peramban lalu pilih Tambahkan ke layar utama')}
  else if(a==='bagi')bagi();
+ else if(a==='salin')salin();
+ else if(a==='kat'){P.kc=+v;segar()}
+ else if(a==='kamus'){P.q=v;buka('kamus')}
+ else if(a==='gj'){P.g=+v;buka('gejala')}
 });
 document.addEventListener('input',function(e){
  if(S.user)return;var t=e.target;
  if(t.dataset&&t.dataset.k)hitung();
+ else if(t.dataset&&t.dataset.kc!==undefined){var r=konvAll(P.kc,+t.dataset.kc,t.value);Array.prototype.forEach.call(document.querySelectorAll('[data-kc]'),function(e,j){if(e!==t)e.value=r[j]})}
+ else if(t.id==='pb-cari')cari(t.value);
  else if(t.id==='pb-q'){P.q=t.value;var l=document.getElementById('pb-kl');if(l)l.innerHTML=listKamus(P.q)}
 });
 document.addEventListener('change',function(e){
@@ -187,6 +242,12 @@ document.addEventListener('change',function(e){
  var g=G[P.g],k=0;g[1].forEach(function(_,i){if(P.on['g'+P.g+'-'+i])k++});
  if(p)p.textContent=k+' dari '+g[1].length+' langkah diperiksa';
 });
+var dr=null;
+document.addEventListener('pointerdown',function(e){if(S.user||!e.target.closest)return;var h=e.target.closest('.pb-grab'),sh=document.querySelector('.pb-sheet');if(!h||!sh)return;dr={y:e.clientY,s:sh,d:0};try{h.setPointerCapture(e.pointerId)}catch(x){}});
+document.addEventListener('pointermove',function(e){if(!dr)return;dr.d=Math.max(0,e.clientY-dr.y);dr.s.style.animation='none';dr.s.style.transform='translateY('+dr.d+'px)'});
+function lepas(){if(!dr)return;var d=dr.d,sh=dr.s;dr=null;if(d>90){if(history.state&&history.state.sheet==='pb')history.back();else tutup()}else{sh.style.transform=''}}
+document.addEventListener('pointerup',lepas);document.addEventListener('pointercancel',lepas);
+window.addEventListener('scroll',fab,{passive:true});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&P.tool&&!S.user){if(history.state&&history.state.sheet==='pb')history.back();else tutup()}});
 window.addEventListener('popstate',function(){if(P.tool&&!(history.state&&history.state.sheet==='pb'))tutup()});
 window.addEventListener('hashchange',function(){if(!S.user){render();window.scrollTo(0,0)}});

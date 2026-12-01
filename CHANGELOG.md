@@ -1,3 +1,8 @@
+## Beranda publik: alat bertambah menjadi delapan, pencarian cepat, dan interaksi baru
+- `js/publik.js`, `css/publik.css`: empat alat baru untuk teknik sepeda motor: **Cek aki dan pengisian**, **Gir dan kecepatan**, **Torsi dan tenaga**, **Konversi satuan** (kolom saling terhubung). Ditambah kolom **Cari cepat** (alat, istilah kamus, gejala), deretan **Motor bermasalah?** yang langsung membuka langkah periksa, tombol **Salin hasil**, tombol **Masuk** melayang saat menggulir, lembar alat bisa ditutup dengan menggeser gagang, dan tautan langsung `#alat-aki`, `#alat-gear`, `#alat-daya`, `#alat-konv`.
+- `index.html`: featureList data terstruktur ditambah empat alat.
+- `tools/uji-publik.mjs`: dari 54 menjadi 70 pemeriksaan (rumus aki, gir, tenaga, konversi, pencarian, tab awal). Dokumen: `docs-PUBLIK.md`.
+
 ## Beranda publik: logo kartu utama dihapus, kartu utama dilengkapi
 - `js/publik.js`, `css/publik.css`: logo sekolah di kartu hijau utama dihapus (logo tetap ada di bagian Sekolah kami). Label prodi diberi titik merah penanda, ditambah tiga chip (Gratis, Tanpa login, Data tetap di HP), kartu diberi `aria-labelledby`, fokus keyboard tombol terlihat, dan tombol **Pasang di HP** disembunyikan bila aplikasi sudah terpasang.
 - `tools/bangun-seo.mjs`: header 5 halaman panduan statis tanpa logo (halaman dibangun ulang).

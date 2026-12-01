@@ -52,7 +52,7 @@ ctx.location.hash = ''; ctx.A.err = 'salah';
 ok(ctx.viewLogin().includes('login'), 'galat login tetap di layar login');
 /* kalkulator: jalankan hitung() lewat pembungkus kecil di konteks yang sama */
 const jalan = (tab, v) => { Object.keys(inputs).forEach((k) => delete inputs[k]); for (const k in v) inputs[k] = { value: v[k] }; vm.runInContext(`P.tab='${tab}'`, ctx); };
-vm.runInContext(js.replace('(function(){', 'var __pb=(function(){').replace(/\}\)\(\);\s*$/, 'return {P:P,hitung:hitung,bodyKalk:bodyKalk,bodySiap:bodySiap,bodyGejala:bodyGejala,listKamus:listKamus}})();'), ctx);
+vm.runInContext(js.replace('(function(){', 'var __pb=(function(){').replace(/\}\)\(\);\s*$/, 'return {P:P,hitung:hitung,bodyKalk:bodyKalk,bodySiap:bodySiap,bodyGejala:bodyGejala,listKamus:listKamus,konvAll:konvAll,isi:isi,tabAwal:tabAwal,KV:KV,TOOLS:TOOLS}})();'), ctx);
 const T = ctx.__pb;
 const hit = (tab, v) => { Object.keys(inputs).forEach((k) => delete inputs[k]); for (const k in v) inputs[k] = { value: v[k] }; T.P.tab = tab; T.hitung(); return els['pb-out'].innerHTML; };
 ok(/124,9 cc/.test(hit('cc', { b: '52,4', s: '57,9', n: '1' })), 'cc: bore 52,4 x stroke 57,9 = 124,9 cc');
@@ -78,4 +78,24 @@ for (const f of ['kalkulator-motor.html', 'cek-gejala-motor.html', 'siap-berkend
 }
 ok(new Set(judulSemua).size === judulSemua.length, 'judul halaman unik');
 ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html').includes('10,38 : 1'), 'contoh hitung di halaman kalkulator sama dengan alat');
+/* alat baru: aki, gir, tenaga, konversi, pencarian */
+ctx.A.err = ''; ctx.location.hash = '';
+ok(T.TOOLS.length === 8 && T.TOOLS.every((x) => x.length === 4), 'delapan alat, tiap alat punya kata kunci pencarian');
+ok(['aki', 'gear', 'daya', 'konv'].every((x) => h.includes('data-v="' + x + '"') || ctx.viewLogin().includes('data-v="' + x + '"')), 'beranda menampilkan alat aki, gir, tenaga, konversi');
+{ const b = ctx.viewLogin(); ok(b.includes('id="pb-cari"') && b.includes('data-cari="') && b.includes('data-pb="gj"') && b.includes('id="pb-fab"') && b.includes('id="alat"'), 'pencarian cepat, pintasan gejala, tombol melayang, dan jangkar alat tampil'); }
+const aki = hit('aki', { vo: '12,3', vn: '14,2', vst: '8,7' });
+ok(/Lemah, isi ulang/.test(aki) && /Pengisian normal/.test(aki) && /Jatuh, aki lemah/.test(aki), 'aki: 12,3 V lemah, 14,2 V normal, 8,7 V saat starter jatuh');
+ok(/Terlalu tinggi/.test(hit('aki', { vn: '15,6' })) && /Tidak mengisi/.test(hit('aki', { vn: '12,2' })) && /Penuh/.test(hit('aki', { vo: '12,7' })), 'aki: batas kiprok dan aki penuh');
+ok(hit('aki', {}).includes('Isi data'), 'aki: kosong tidak menampilkan NaN');
+const gr = hit('gear', { gd: '14', gb: '42', lb: '80', pr: '90', vg: '17', rt: '5', rpm: '8000' });
+ok(/3 : 1/.test(gr) && /1,809 m/.test(gr) && /Kecepatan pada 8\.000 rpm/.test(gr) && /57,9 km\/jam/.test(gr), 'gir 14/42, ban 80/90-17, rasio transmisi 5, 8000 rpm: 3 : 1, 1,809 m, 57,9 km/jam');
+ok(/8\.292 rpm/.test(gr), 'gir: putaran mesin pada 60 km/jam');
+ok(/3 : 1/.test(hit('gear', { gd: '14', gb: '42' })) && !/NaN/.test(els['pb-out'].innerHTML), 'gir: tanpa data ban hanya menampilkan rasio akhir');
+ok(/8,5 PS/.test(hit('tq', { tq: '10', rpm: '6000' })) && /6,28 kW/.test(els['pb-out'].innerHTML) && /8,4 HP/.test(els['pb-out'].innerHTML), 'torsi 10 Nm di 6000 rpm: 8,5 PS, 6,28 kW, 8,4 HP');
+ok(/10,0 Nm/.test(hit('pw', { ps: '8,5', rpm: '6000' })) || /9,9 Nm/.test(els['pb-out'].innerHTML), 'tenaga 8,5 PS di 6000 rpm: sekitar 10 Nm');
+ok(T.konvAll(0, 0, '10')[1] === '1,0197' && T.konvAll(1, 1, '30')[0] === '206,8427' && T.konvAll(2, 2, '17')[0] === '431,8', 'konversi: 10 Nm = 1,0197 kgf·m, 30 psi = 206,8427 kPa, 17 inci = 431,8 mm');
+ok(T.konvAll(0, 0, 'abc').every((x) => x === ''), 'konversi: input bukan angka dikosongkan');
+ok(T.tabAwal('daya') === 'tq' && T.tabAwal('aki') === 'aki' && T.tabAwal('kalk') === 'cc', 'tab awal tiap alat benar');
+ok(['aki', 'gear', 'daya', 'konv'].every((x) => { T.P.tool = x; T.P.tab = T.tabAwal(x); return T.isi().length > 200; }), 'isi lembar tiap alat baru terbentuk');
+ok(/kaki|pointerdown/.test(js) && js.includes('scroll') && !/localStorage/.test(js), 'geser tutup lembar dan tombol melayang ada, tanpa penyimpanan');
 console.log(`publik dan SEO: ${lulus} lulus, ${gagal} gagal`); process.exit(gagal ? 1 : 0);

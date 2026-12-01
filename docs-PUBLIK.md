@@ -19,13 +19,25 @@ Berkas `?s=df` atau `?s=medina` menampilkan hanya sekolah itu; tanpa parameter, 
 2. **Siap berkendara**: 10 butir daftar periksa sebelum jalan, dengan bilah kemajuan.
 3. **Cek gejala**: 7 gejala dengan langkah periksa berurutan dan ceklis.
 4. **Kamus otomotif**: 29 istilah, pencarian langsung.
+5. **Cek aki dan pengisian**: tegangan aki mesin mati (penuh 12,6 V ke atas, lemah di bawah 12,4 V), mesin hidup (normal 13,5 sampai 15 V, di atas 15 V curigai kiprok), dan saat starter (di bawah 9,6 V aki lemah). Tiap nilai diberi status berwarna. Batas adalah acuan umum aki motor 12 V.
+6. **Gir dan kecepatan**: rasio akhir (gir belakang / depan), keliling ban dari lebar, profil, dan velg, putaran mesin pada 60 km/jam, dan kecepatan pada rpm tertentu. Rasio transmisi total (primer dikali gigi) opsional.
+7. **Torsi dan tenaga**: torsi (Nm) dan rpm menjadi kW, PS, HP, dan sebaliknya (tenaga PS dan rpm menjadi Nm). Rumus kW = Nm x rpm / 9.549.
+8. **Konversi satuan**: torsi (Nm, kgf·m, kgf·cm, lb·ft), tekanan (kPa, psi, bar, kgf/cm²), panjang (mm, cm, inci), volume. Ketik di kolom mana pun, kolom lain ikut berubah.
+
+## Interaksi
+- **Cari cepat**: kolom di atas kartu alat menyaring alat dan menampilkan istilah kamus serta gejala yang cocok (pencocokan di awal kata). Mengetuk istilah membuka Kamus dengan kata itu, mengetuk gejala membuka langkah periksanya.
+- **Motor bermasalah?**: deretan gejala yang bisa digeser; satu ketukan membuka lembar Cek gejala pada gejala itu.
+- **Salin hasil**: tombol di Kalkulator, Aki, Gir, dan Tenaga menyalin hasil sebagai teks.
+- **Tombol Masuk melayang**: muncul setelah halaman digulir melewati kartu utama.
+- **Lembar alat**: bisa ditutup dengan tombol silang, Escape, tombol back HP, atau menggeser gagang ke bawah.
+- **Tautan langsung**: `#alat-kalk`, `#alat-siap`, `#alat-gejala`, `#alat-kamus`, `#alat-aki`, `#alat-gear`, `#alat-daya`, `#alat-konv`.
 
 ## Mengubah isi
-Semua data ada di bagian atas `js/publik.js`: `TOOLS`, `TIPS` (tips rawat), `SP` (daftar periksa), `SV` (interval servis, acuan umum), `G` (gejala), `KM` (kamus). Tambah baris di larik; tampilan menyesuaikan sendiri.
+Semua data ada di bagian atas `js/publik.js`: `TOOLS` (nama, deskripsi, kata kunci pencarian), `TIPS` (tips rawat), `SP` (daftar periksa), `SV` (interval servis, acuan umum), `G` (gejala), `KM` (kamus). Tambah baris di larik; tampilan menyesuaikan sendiri.
 
 ## Catatan
 - Interval servis, tegangan aki, dan urutan gejala adalah acuan umum, bukan angka pabrikan; kalimat itu sudah ditampilkan di aplikasi. Mohon ditinjau guru sebelum dirilis.
-- Menambah alat baru: tambah ke `TOOLS`, ikon di `IC`, fungsi `bodyXxx()`, dan cabang di `isi()`.
+- Menambah alat baru: tambah ke `TOOLS` (empat elemen, yang keempat kata kunci), ikon di `IC`, fungsi `bodyXxx()`, cabang di `isi()`, `tabAwal()`, dan `hitung()`, serta tambahkan nama alat ke ekspresi tautan langsung di `viewLogin`. Satuan baru untuk konversi cukup ditambah di `KV`.
 - Uji: `node tools/uji-publik.mjs`.
 
 ## SEO
