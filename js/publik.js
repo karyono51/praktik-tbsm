@@ -12,7 +12,8 @@ var IC={
  x:'<path d="M6 6l12 12M18 6 6 18"/>',
  unduh:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',
  bagi:'<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>',
- kembali:'<path d="M15 5l-7 7 7 7"/>'
+ kembali:'<path d="M15 5l-7 7 7 7"/>',
+ cek:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
 };
 var TOOLS=[['kalk','Kalkulator mesin','cc, rasio kompresi, BBM, jadwal servis'],['siap','Siap berkendara','Daftar periksa sebelum jalan'],['gejala','Cek gejala','Urutan periksa kerusakan umum'],['kamus','Kamus otomotif','Istilah mesin dan kelistrikan']];
 var TIPS=[['Tekanan ban','Cek tiap minggu. Tekanan kurang membuat boros dan ban cepat aus; angkanya ada di label motor.'],['Oli sesuai jadwal','Oli lama kehilangan daya lumas dan membuat mesin cepat aus.'],['Gas dan rem halus','Tarikan kasar dan rem mendadak memboroskan BBM serta merusak komponen.'],['Panaskan sebentar','Mesin injeksi cukup dipanaskan singkat, lalu jalan pelan sampai suhu normal.'],['Jaga beban','Beban berlebih membuat mesin dan CVT bekerja lebih berat dan boros.'],['Rantai dan CVT','Rantai kering atau V-belt aus menambah beban mesin. Bersihkan dan setel berkala.']];
@@ -116,13 +117,14 @@ function sheet(){
 }
 
 /* ---------- beranda ---------- */
+function terpasang(){try{return !!((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||(typeof navigator!=='undefined'&&navigator.standalone))}catch(e){return false}}
 function pub(){
  var sp=schParam(),k=sp?SCH_LIST[sp]:null,moto='<svg class="moto" viewBox="0 0 170 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="66" r="19"/><circle cx="138" cy="66" r="19"/><circle cx="32" cy="66" r="5"/><circle cx="138" cy="66" r="5"/><path d="M32 66 56 42h40l14 24M96 42l12-22h16M108 20 138 66M60 42l-6-8h24M62 66h32l8-14"/></svg>';
- var logos=k?'<img class="logo" src="'+k.logo+'" alt="Logo '+k.nama+'">':'<img class="logo" src="'+LOGO_DF+'" alt="Logo SMKS Darul Fatwa"><img class="logo" src="'+LOGO_MEDINA+'" alt="Logo SMKS Medina Bandung">';
+ var pasang=terpasang()?'':'<button type="button" class="btn pb-g" data-pb="pasang">'+svg(IC.unduh,18)+'Pasang di HP</button>';
  var sek=(sp?[sp]:SCH_URUT).map(function(c){var s=SCH_LIST[c];
   return '<article class="pb-sk"><img class="logo" src="'+s.logo+'" alt="" loading="lazy"><div><b>'+s.nama+'</b><address>'+esc(s.alamat)+'</address><p class="note">NPSN '+s.npsn+' · '+s.program+'</p><div class="pb-act"><a class="btn small" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.nama+', '+s.alamat)+'" target="_blank" rel="noopener">'+svg(IC.pin,16)+'Buka peta</a><button type="button" class="btn small primary" data-pb="masuksek" data-v="'+c+'">Masuk warga sekolah</button></div></div></article>'}).join('');
  return '<div class="pb"><main>'+
-  '<section class="pb-hero"><div class="pb-logos">'+logos+'</div><p class="pb-eyebrow">Teknik Sepeda Motor'+(k?' · '+k.nama:'')+'</p><h1>Pahami dan rawat motor dengan lebih mudah</h1><p>Alat bantu otomotif gratis untuk siapa saja, dan aplikasi praktik belajar untuk warga '+(k?k.nama:'SMKS Darul Fatwa dan SMKS Medina Bandung')+'.</p>'+moto+'<div class="pb-cta"><button type="button" class="btn pb-w" data-pb="masuk">Masuk aplikasi sekolah</button><button type="button" class="btn pb-g" data-pb="pasang">'+svg(IC.unduh,18)+'Pasang di HP</button></div></section>'+
+  '<section class="pb-hero" aria-labelledby="pb-jd"><p class="pb-eyebrow">Teknik Sepeda Motor'+(k?' · '+k.nama:'')+'</p><h1 id="pb-jd">Pahami dan rawat motor dengan lebih mudah</h1><p>Alat bantu otomotif gratis untuk siapa saja, dan aplikasi praktik belajar untuk warga '+(k?k.nama:'SMKS Darul Fatwa dan SMKS Medina Bandung')+'.</p><ul class="pb-pts" aria-label="Keunggulan">'+['Gratis','Tanpa login','Data tetap di HP'].map(function(x){return '<li>'+svg(IC.cek,14)+x+'</li>'}).join('')+'</ul>'+moto+'<div class="pb-cta"><button type="button" class="btn pb-w" data-pb="masuk">Masuk aplikasi sekolah</button>'+pasang+'</div></section>'+
   '<h2 class="pb-h">Alat bantu otomotif<small>Gratis, tanpa login</small></h2><div class="pb-grid">'+TOOLS.map(function(t,i){return '<button type="button" class="pb-tc" style="--i:'+i+'" data-pb="tool" data-v="'+t[0]+'"><span class="pb-ic">'+svg(IC[t[0]],24)+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></button>'}).join('')+'</div>'+
   '<h2 class="pb-h">Tips rawat dan hemat BBM<small>Praktis untuk sehari-hari</small></h2><ul class="pb-fit">'+TIPS.map(function(x){return '<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join('')+'</ul>'+
   '<h2 class="pb-h">Panduan lengkap<small>Bisa dibaca tanpa login</small></h2><ul class="pb-fit pb-nav">'+PAGES.map(function(x){return '<li><a href="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></a></li>'}).join('')+'</ul>'+

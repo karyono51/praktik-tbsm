@@ -3,9 +3,13 @@
 Tampilan awal aplikasi sebelum login (`js/publik.js`, `css/publik.css`).
 
 ## Alur
-- Buka situs: beranda publik. Tombol **Masuk aplikasi sekolah** (di kartu utama; header atas sudah dihapus) mengubah alamat menjadi `#masuk` dan menampilkan layar login lama (`viewLogin` asli, dibungkus). Tombol **Beranda** atau back HP kembali.
+- Buka situs: beranda publik. Tombol **Masuk aplikasi sekolah** (di kartu utama; header atas dan logo sekolah di kartu utama sudah dihapus; logo sekolah tetap tampil di bagian **Sekolah kami**) mengubah alamat menjadi `#masuk` dan menampilkan layar login lama (`viewLogin` asli, dibungkus). Tombol **Beranda** atau back HP kembali.
 - Sesi yang masih aktif tidak melihat beranda: aplikasi langsung masuk seperti biasa. Setelah **Keluar**, beranda publik tampil.
 - `tentang.html` menaut ke `./?s=df#masuk` dan `./?s=medina#masuk` agar warga sekolah langsung ke login.
+
+## Kartu utama
+- Berisi label prodi, judul, ringkasan, tiga chip (Gratis, Tanpa login, Data tetap di HP), dan dua tombol. Tombol **Pasang di HP** disembunyikan bila aplikasi sudah dibuka sebagai aplikasi terpasang (mode standalone).
+- Header halaman panduan statis (`kalkulator-motor.html` dan kawan-kawan) juga tanpa logo; sumbernya `tools/bangun-seo.mjs`.
 
 ## Sekolah sesuai link
 Berkas `?s=df` atau `?s=medina` menampilkan hanya sekolah itu; tanpa parameter, dua sekolah tampil.

@@ -1,3 +1,8 @@
+## Beranda publik: logo kartu utama dihapus, kartu utama dilengkapi
+- `js/publik.js`, `css/publik.css`: logo sekolah di kartu hijau utama dihapus (logo tetap ada di bagian Sekolah kami). Label prodi diberi titik merah penanda, ditambah tiga chip (Gratis, Tanpa login, Data tetap di HP), kartu diberi `aria-labelledby`, fokus keyboard tombol terlihat, dan tombol **Pasang di HP** disembunyikan bila aplikasi sudah terpasang.
+- `tools/bangun-seo.mjs`: header 5 halaman panduan statis tanpa logo (halaman dibangun ulang).
+- `tools/uji-publik.mjs`: 4 pemeriksaan baru. Dokumen: `docs-PUBLIK.md`.
+
 ## Beranda publik: header dihapus
 - `js/publik.js`, `css/publik.css`: bilah atas (logo, judul, tombol Masuk) dihapus. Logo sekolah pindah ke atas kartu utama, jarak atas mengikuti area aman layar (poni/status bar), dan akses login tetap lewat tombol **Masuk aplikasi sekolah** di kartu utama.
 - `tools/uji-publik.mjs`: memastikan tidak ada `pb-top`. Dokumen: `docs-PUBLIK.md`.

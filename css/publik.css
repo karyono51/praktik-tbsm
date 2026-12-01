@@ -1,12 +1,16 @@
 /* publik.css: Beranda publik sebelum login (js/publik.js). Memakai variabel tema app.css, jadi ikut mode gelap. */
 .pb{max-width:640px;margin:0 auto;padding-bottom:28px}
-.pb-logos{display:flex;gap:8px;margin-bottom:14px}.pb-hero .logo{width:40px;height:40px;border-radius:11px}
-.pb-hero{position:relative;overflow:hidden;margin-top:calc(14px + env(safe-area-inset-top));padding:26px 20px 22px;border-radius:26px;color:#fff;background:radial-gradient(120% 90% at 100% 0,#1E9E5A,transparent 60%),linear-gradient(135deg,#053D22,#0B6B3A);box-shadow:var(--sh);animation:pbr .5s ease both}
+.pb-hero{position:relative;overflow:hidden;margin-top:calc(14px + env(safe-area-inset-top));padding:28px 20px 24px;border-radius:26px;color:#fff;background:radial-gradient(120% 90% at 100% 0,#1E9E5A,transparent 60%),linear-gradient(135deg,#053D22,#0B6B3A);box-shadow:var(--sh);animation:pbr .5s ease both}
 .pb-hero::after{content:"";position:absolute;right:-34px;bottom:-34px;width:130px;height:130px;border-radius:50%;border:26px solid rgba(208,16,30,.6);pointer-events:none}
 .pb-hero .moto{position:absolute;right:16px;bottom:34px;width:112px;opacity:.16;color:#fff;pointer-events:none}
-.pb-hero h1{position:relative;margin:6px 0 10px;max-width:14em;font-size:clamp(25px,7.2vw,33px);line-height:1.14;letter-spacing:-.02em}
+.pb-hero h1{position:relative;margin:10px 0 10px;max-width:14em;font-size:clamp(25px,7.2vw,33px);line-height:1.14;letter-spacing:-.02em}
 .pb-hero p{position:relative;margin:0;max-width:32em;opacity:.92}
-.pb-hero .pb-eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;opacity:.85}
+.pb-hero .pb-eyebrow{display:flex;align-items:flex-start;gap:8px;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;opacity:.9}
+.pb-hero .pb-eyebrow::before{content:"";flex:none;width:8px;height:8px;margin-top:3px;border-radius:50%;background:#FF5A66;box-shadow:0 0 0 3px rgba(255,90,102,.25)}
+.pb-pts{position:relative;list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px}
+.pb-pts li{display:inline-flex;align-items:center;gap:5px;padding:5px 10px 5px 8px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);font-size:12.5px;font-weight:600}
+.pb-pts svg{flex:none;stroke:#9FF0C4;stroke-width:2.4}
+.pb-hero .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .pb-cta{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .pb-cta .btn{padding:12px 18px;border-radius:14px;font-weight:650}
 .pb-w{background:#fff;border-color:#fff;color:#064E2B}.pb-g{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}

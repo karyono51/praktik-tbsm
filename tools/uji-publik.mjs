@@ -36,7 +36,11 @@ ok(['kalk', 'siap', 'gejala', 'kamus'].every((t) => h.includes('data-v="' + t + 
 ok(h.includes('data-pb="masuk"') && h.includes('google.com/maps'), 'tombol Masuk dan tautan peta ada');
 ok(h.includes('Darul Fatwa') && h.includes('Medina') && !h.includes('Tips rawat') === false, 'tanpa link sekolah: dua sekolah tampil, ada tips');
 ok(!h.includes('Untuk warga sekolah') && !h.includes('Lampu indikator'), 'bagian lama sudah diganti');
+ok(!/<section class="pb-hero"[^>]*>(?:(?!<\/section>)[^])*<img/.test(h), 'kartu utama (dua sekolah): tidak ada <img> logo');
+ok(h.includes('class="pb-pts"') && h.includes('Tanpa login') && h.includes('data-pb="pasang"'), 'chip keunggulan dan tombol Pasang tampil');
+ok(!fs.readdirSync(root).filter((f) => /^(kalkulator|cek-gejala|siap|kamus|tips).*\.html$/.test(f)).some((f) => /<header>[^]*?<img/.test(r(f).split('</header>')[0] + '</header>')), 'header halaman panduan statis tanpa logo');
 ctx._sp = 'MEDINA'; h = ctx.viewLogin();
+ok(!/<section class="pb-hero"[^>]*>(?:(?!<\/section>)[^])*<img/.test(h), 'kartu utama (satu sekolah): tidak ada <img> logo');
 ok(h.includes('data-v="MEDINA"') && !h.includes('data-v="DF"'), 'link ?s=medina: hanya kartu Medina tampil');
 ctx._sp = 'DF'; h = ctx.viewLogin();
 ok(h.includes('data-v="DF"') && !h.includes('data-v="MEDINA"'), 'link ?s=df: hanya kartu Darul Fatwa tampil');
