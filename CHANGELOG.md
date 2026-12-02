@@ -2,7 +2,8 @@
 - `js/absen-selfie.js` (`aksRenderStaf`): Pengaturan, Arsip mingguan, dan Link report kini terlipat secara bawaan dengan satu baris ringkasan (ketuk untuk membuka). Terbuka otomatis bila ada perubahan belum disimpan atau pesan galat.
 - Selfie harian hanya menampilkan siswa yang sudah absen ("N dari M siswa sudah absen"); yang belum cukup satu baris nama lewat tombol "Belum absen (n)", tidak lagi 31 baris "Belum ada catatan".
 - Rekap bulanan: baris lebih rapat dan tombol "Link ortu" disingkat "Link". `css/absen-selfie.css` diperbarui.
-- `tools/uji-absen-selfie.mjs`: 6 pemeriksaan baru untuk lembar ringkas.
+- Link ortu: setelah dibuat, tombol Salin dan WA langsung muncul di baris siswa pada tabel rekap (tidak perlu menggulir ke bagian Link report); link kedaluwarsa kembali jadi tombol Link. Daftar link di bagian Link report ditata menurun supaya nama tidak menyempit.
+- `tools/uji-absen-selfie.mjs`: 8 pemeriksaan baru untuk lembar ringkas.
 
 ## Absensi: daftar siswa lebih ringkas, ringkasan bisa menyaring, tombol pindai selalu terjangkau
 - `js/absensi.js`: baris siswa dipadatkan dalam satu kartu berdaftar (sekitar sepertiga lebih pendek), dengan garis penanda warna status di tepi kiri. Tombol status terpilih diberi tanda centang dan kontras yang benar; **Izin kini biru**, tidak lagi sama hijau dengan Hadir.

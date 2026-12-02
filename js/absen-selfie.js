@@ -330,10 +330,12 @@ function aksRenderStaf(){
  h+=aksLipat('set','Pengaturan',(s.aktif!==false?'Aktif':'Nonaktif')+' · '+(s.ids||[]).length+' siswa · batas masuk '+(F.jamMasuk||'-'),pgIsi,AKS.dirty);
  var ids=s.ids||[],recs=pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),R=aksRekap(ids,recs,AKS.bulan);
  var urut=ids.slice().sort(function(a,b){return aksNamaSiswa(a).localeCompare(aksNamaSiswa(b),'id')});
+ /* link ortu yang masih berlaku: di baris siswa muncul Salin dan WA, tanpa perlu menggulir ke bagian Link report */
+ var Lk=AKS.tautan.filter(function(x){return x.rb===rb&&x.sid&&!(x.exp&&x.exp<Date.now())}).sort(function(a,b){return b.ts-a.ts});
  /* rekap */
  h+='<div class="card"><div class="row sb"><b>Rekap bulanan</b><input type="month" data-aksf="bulan" value="'+esc(AKS.bulan)+'" aria-label="Bulan"></div><div class="note">'+R.hari+' hari kelas (ada siswa masuk). H hadir, T terlambat, I izin, S sakit, A tanpa keterangan.</div>'+
   '<div class="aks-tab"><table><thead><tr><th>Siswa</th><th>H</th><th>T</th><th>I</th><th>S</th><th>A</th><th></th></tr></thead><tbody>'+
-  urut.map(function(id){var p=R.per[id];return '<tr><td>'+esc(aksNamaSiswa(id))+'</td><td>'+p.H+'</td><td>'+p.T+'</td><td>'+p.I+'</td><td>'+p.S+'</td><td>'+p.A+'</td><td><button type="button" class="link" data-act="aks-link" data-v="'+esc(id)+'" title="Link ortu">Link</button></td></tr>'}).join('')+'</tbody></table></div></div>';
+  urut.map(function(id){var p=R.per[id],lk=Lk.filter(function(x){return x.sid===id})[0];return '<tr><td>'+esc(aksNamaSiswa(id))+'</td><td>'+p.H+'</td><td>'+p.T+'</td><td>'+p.I+'</td><td>'+p.S+'</td><td>'+p.A+'</td><td>'+(lk?'<button type="button" class="link" data-act="aks-salin" data-v="'+esc(lk.id)+'">Salin</button> <button type="button" class="link" data-act="aks-wa" data-v="'+esc(lk.id)+'">WA</button>':'<button type="button" class="link" data-act="aks-link" data-v="'+esc(id)+'" title="Buat link ortu">Link</button>')+'</td></tr>'}).join('')+'</tbody></table></div></div>';
  /* harian: hanya siswa yang sudah absen; yang belum cukup satu baris nama */
  var hr=recs.filter(function(x){return x.tanggal===AKS.tgl});
  var baris=function(id){
@@ -460,7 +462,7 @@ async function aksBuatLink(sid){
   await Cloud.db.createDocument(CFG.DB,'pkl_nilai',tok,{jenis:'tautan',sekolah:String(s.sekolah||'').slice(0,8),nama:String(s.rn||'').slice(0,200),ts:now,oleh:String(S.user.id).slice(0,64),sid:sid||'',tanggal:ymd(now),payload:JSON.stringify(p)});
   if(Cloud.lcBersih)Cloud.lcBersih();
   AKS.msg='';await aksMuatTautan();
-  toast('Link dibuat. Ketuk Salin atau WhatsApp.');
+  toast(sid?'Link dibuat. Ketuk Salin atau WA di baris siswa.':'Link dibuat. Ketuk Salin atau WhatsApp.');
  }catch(e){AKS.msg='Link gagal dibuat: '+((e&&e.message)||e);aksRenderStaf()}
 }
 function aksPesanGrup(t){
