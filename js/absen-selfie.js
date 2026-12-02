@@ -40,7 +40,7 @@ function aksToken(){
  return s+Date.now().toString(36).slice(-8);
 }
 function aksUrl(tok){var b=location.href.split('#')[0].split('?')[0];b=b.slice(0,b.lastIndexOf('/')+1);return b+'laporan.html?t='+encodeURIComponent(tok)}
-window.AKSX={norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS};
+window.AKSX={norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}

@@ -51,12 +51,11 @@ function abRbSiswa(u){
 }
 function abNamaRombel(u){var k=abRbSiswa(u),o=abPilihan().filter(function(x){return x.key===k})[0];return o?o.nama:''}
 /* nama rombel untuk kartu: rombel Administrasi Akademik, lalu rombel absen selfie (yang dibaca siswa saat login), lalu tingkat */
-var abErr='';
 function abRombelCari(u){
  var i,o,L;
- try{if(typeof AKS!=='undefined'&&AKS.rnSaya&&S.user&&u.id===S.user.id)return AKS.rnSaya}catch(e){abErr+=' E:'+e.message}
- try{L=abPilihan();for(i=0;i<L.length;i++){o=L[i];if(o.ids&&!o.tanpa&&o.ids.indexOf(u.id)>-1&&o.nama)return o.nama}}catch(e){abErr+=' E:'+e.message}
- try{if(typeof aksSets==='function'){L=aksSets();for(i=0;i<L.length;i++){if((L[i].ids||[]).some(function(m){return (m&&m.id!==undefined?m.id:m)===u.id})&&L[i].rn)return L[i].rn}}}catch(e){abErr+=' E:'+e.message}
+ try{if(window.AKSX&&AKSX.state.rnSaya&&S.user&&u.id===S.user.id)return AKSX.state.rnSaya}catch(e){}
+ try{L=abPilihan();for(i=0;i<L.length;i++){o=L[i];if(o.ids&&!o.tanpa&&o.ids.indexOf(u.id)>-1&&o.nama)return o.nama}}catch(e){}
+ try{if(window.AKSX&&AKSX.sets){L=AKSX.sets();for(i=0;i<L.length;i++){if((L[i].ids||[]).some(function(m){return (m&&m.id!==undefined?m.id:m)===u.id})&&L[i].rn)return L[i].rn}}}catch(e){}
  return '';
 }
 /* nama rombel yang sudah pernah ketemu disimpan di perangkat agar kartu langsung benar saat dibuka berikutnya */
@@ -153,7 +152,7 @@ function abTampil(u){
  if(!u)return;
  var old=document.getElementById('abkartu');if(old)old.remove();
  var ov=document.createElement('div');ov.id='abkartu';ov.className='ui-ov bp-ov';
- ov.innerHTML='<div class="bp-sheet abs-sheet" role="dialog" aria-modal="true" aria-label="Barcode absensi"><div class="bp-h"><span>Barcode absensi</span><button type="button" class="bp-x" data-ab2="x">Tutup</button></div><div class="abs-body"><div class="abs-img"></div><p class="note" id="abdiag" style="font-size:11px;word-break:break-all"></p><p class="note">Naikkan kecerahan layar lalu tunjukkan ke guru. Guru juga bisa memindai gambar kartu yang disimpan di galeri.</p><div class="row"><button type="button" class="btn primary grow" data-ab2="simpan">Simpan gambar</button></div></div></div>';
+ ov.innerHTML='<div class="bp-sheet abs-sheet" role="dialog" aria-modal="true" aria-label="Barcode absensi"><div class="bp-h"><span>Barcode absensi</span><button type="button" class="bp-x" data-ab2="x">Tutup</button></div><div class="abs-body"><div class="abs-img"></div><p class="note">Naikkan kecerahan layar lalu tunjukkan ke guru. Guru juga bisa memindai gambar kartu yang disimpan di galeri.</p><div class="row"><button type="button" class="btn primary grow" data-ab2="simpan">Simpan gambar</button></div></div></div>';
  document.body.appendChild(ov);
  var cv,CSS='width:auto;max-width:100%;max-height:52vh;height:auto;border-radius:14px;border:1px solid var(--line)';
  function gambarKartu(){
@@ -161,18 +160,12 @@ function abTampil(u){
   if(cv&&cv.parentNode)cv.parentNode.replaceChild(c,cv);else host.appendChild(c);
   cv=c;
  }
- function diag(){
-  var el=ov.querySelector('#abdiag');if(!el)return;
-  try{var ss=aksSets(),mine=aksSetSiswa();
-   el.textContent='DIAG v9 | set:'+ss.length+' | saya:'+(mine?mine.rn:'tidak')+' | rnSaya:'+(AKS.rnSaya||'-')+' | peran:'+actRole()+' | busy:'+AKS.busy+' | cloud:'+(Cloud.on?1:0)+' | uid:'+String(S.user.id).slice(0,6)+' | err:'+abErr}
-  catch(e){el.textContent='DIAG galat: '+e.message}
- }
- gambarKartu();diag();
+ gambarKartu();
  /* siswa membuka kartu dari menu tanpa melewati Beranda: muat dulu data rombel absen selfie, lalu gambar ulang kartu */
  try{
-  if(S.user&&u.id===S.user.id&&typeof aksMuatSiswa==='function'){
-   var ulang=function(){if(document.body.contains(ov)){gambarKartu();diag()}};
-   Promise.resolve(aksMuatSiswa(true)).then(ulang,ulang);
+  if(S.user&&u.id===S.user.id&&window.AKSX&&AKSX.muat){
+   var ulang=function(){if(document.body.contains(ov)){gambarKartu()}};
+   Promise.resolve(AKSX.muat(true)).then(ulang,ulang);
    setTimeout(ulang,2500);
   }
  }catch(e){}
