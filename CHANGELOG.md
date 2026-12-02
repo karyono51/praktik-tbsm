@@ -1,3 +1,7 @@
+## Absen selfie kelas: tombol Bagikan ke grup untuk link kelas
+- `js/absen-selfie.js`: baris link kelas (bukan Link ortu) mendapat tombol **Bagikan ke grup**. Memakai menu bagikan perangkat (pilih grup WhatsApp), atau wa.me bila tidak tersedia. Ada konfirmasi privasi karena link kelas menampilkan semua siswa; pesan memuat nama rombel dan tautan.
+- `tools/uji-absen-selfie.mjs`: 3 pemeriksaan baru.
+
 ## Absen selfie kelas: pilih titik sekolah di peta
 - `js/absen-selfie.js`: tombol **Pilih di peta** di Pengaturan, memakai pemuat Leaflet + OpenStreetMap yang sama dengan menu PKL (`pkLeaflet`, dimuat hanya saat diketuk). Di peta: ketuk atau geser pin, cari nama tempat/alamat (atau tempel koordinat), tombol Lokasi saya dengan akurasi GPS, dan **geser radius** dengan lingkaran zona yang langsung berubah. **Gunakan titik ini** mengisi Lintang, Bujur, dan Radius di form; pengaturan baru tersimpan setelah tombol Simpan/Aktifkan ditekan.
 - Tambahan: koordinat salinan Google Maps ditempel ke kolom Lintang dipecah otomatis ke Lintang dan Bujur; tombol **Hapus titik** untuk mematikan cek zona; pesan status di bawah tombol lokasi.

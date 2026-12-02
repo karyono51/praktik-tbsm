@@ -40,7 +40,7 @@ function aksToken(){
  return s+Date.now().toString(36).slice(-8);
 }
 function aksUrl(tok){var b=location.href.split('#')[0].split('?')[0];b=b.slice(0,b.lastIndexOf('/')+1);return b+'laporan.html?t='+encodeURIComponent(tok)}
-window.AKSX={norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,peta:aksPeta,state:AKS};
+window.AKSX={norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
@@ -253,7 +253,7 @@ function aksRenderStaf(){
   (AKS.msg?'<div class="note aks-err" role="alert">'+esc(AKS.msg)+'</div>':'')+
   (L.length?L.sort(function(a,b){return b.ts-a.ts}).map(function(x){var mati=x.exp&&x.exp<Date.now();
    return '<div class="aks-row"><div class="grow"><b>'+(x.sid?'Ortu · '+esc(aksNamaSiswa(x.sid)):'Kelas · '+esc(x.rn||''))+'</b><div class="note">Dibuat '+esc(ymd(x.ts))+' · '+(mati?'<span class="aks-err">kedaluwarsa</span>':'berlaku s.d. '+esc(ymd(x.exp)))+'</div></div>'+
-    '<div class="aks-act"><button type="button" class="btn small" data-act="aks-salin" data-v="'+esc(x.id)+'">Salin</button><button type="button" class="btn small" data-act="aks-wa" data-v="'+esc(x.id)+'">WhatsApp</button><button type="button" class="btn small" data-act="aks-cabut" data-v="'+esc(x.id)+'">Cabut</button></div></div>'}).join(''):
+    '<div class="aks-act"><button type="button" class="btn small" data-act="aks-salin" data-v="'+esc(x.id)+'">Salin</button><button type="button" class="btn small" data-act="aks-wa" data-v="'+esc(x.id)+'">WhatsApp</button>'+(x.sid?'':'<button type=\"button\" class=\"btn small\" data-act=\"aks-grup\" data-v=\"'+esc(x.id)+'\">Bagikan ke grup</button>')+'<button type="button" class="btn small" data-act="aks-cabut" data-v="'+esc(x.id)+'">Cabut</button></div></div>'}).join(''):
    '<p class="muted">'+(Cloud.on?(AKS.tautanMuat?'Belum ada link untuk rombel ini.':'Memuat…'):'Link report butuh koneksi Appwrite.')+'</p>')+'</div>';
  h+='</div>';
  o.innerHTML=h;o.scrollTop=sc;
@@ -363,6 +363,10 @@ async function aksBuatLink(sid){
   toast('Link dibuat. Ketuk Salin atau WhatsApp.');
  }catch(e){AKS.msg='Link gagal dibuat: '+((e&&e.message)||e);aksRenderStaf()}
 }
+function aksPesanGrup(t){
+ var x=AKS.tautan.filter(function(y){return y.id===t})[0]||{};
+ return 'Rekap kehadiran selfie kelas '+(x.rn||'')+' (SMK Medina). Buka tautan ini untuk melihat kehadiran dan foto absen seluruh siswa:\n'+aksUrl(t);
+}
 function aksPesan(t){
  var x=AKS.tautan.filter(function(y){return y.id===t})[0]||{};
  return 'Laporan kehadiran selfie '+(x.sid?aksNamaSiswa(x.sid)+' · ':'')+(x.rn||'')+' (SMK Medina). Buka tautan ini untuk melihat rekap dan foto absen:\n'+aksUrl(t);
@@ -412,6 +416,12 @@ document.addEventListener('click',function(e){
  }
  if(a==='aks-link'){aksBuatLink(v||'');return}
  if(a==='aks-salin'){aksSalin(v);return}
+ if(a==='aks-grup'){
+  var okg=typeof confirm==='function'?confirm('Link kelas menampilkan kehadiran dan foto SEMUA siswa rombel ini. Bagikan ke grup WhatsApp? Untuk privasi, link per siswa (Link ortu) lebih aman dikirim ke masing-masing orangtua.'):true;if(!okg)return;
+  var tg=aksPesanGrup(v);
+  if(navigator.share){navigator.share({text:tg}).catch(function(){})}else window.open('https://wa.me/?text='+encodeURIComponent(tg),'_blank','noopener');
+  return;
+ }
  if(a==='aks-wa'){window.open('https://wa.me/?text='+encodeURIComponent(aksPesan(v)),'_blank','noopener');return}
  if(a==='aks-cabut'){
   var ok=typeof confirm==='function'?confirm('Cabut link ini? Orang yang memegang link tidak bisa membuka laporan lagi.'):true;if(!ok)return;

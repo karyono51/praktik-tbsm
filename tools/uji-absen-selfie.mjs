@@ -173,4 +173,11 @@ T('peta tampil di atas lembar, lembar pilihan, dan toast',zPeta>zPick&&zPeta>zTo
  ctx.pkLeaflet=cb=>cb(false);X.peta();
  T('peta gagal dimuat (offline): pesan jelas, form tidak berubah',/Peta gagal dimuat/.test(ovEl.kids['[data-akp="info"]'].textContent)&&X.state.form.lat==='-6.9',ovEl.kids['[data-akp="info"]'].textContent);
 }
+
+console.log('Bagikan link kelas ke grup WhatsApp');
+X.state.tautan=[{id:t1,rb:'rb1',rn:'X TSM 1',sid:''}];
+const pg=X.pesanGrup(t1);
+T('pesan grup memuat nama rombel dan link laporan, menyebut seluruh siswa',pg.includes('kelas X TSM 1')&&pg.includes('laporan.html?t='+t1)&&/seluruh siswa/.test(pg),pg);
+T('tombol Bagikan ke grup hanya untuk link kelas (bukan Link ortu)',/\(x\.sid\?'':'<button[^\n]*aks-grup/.test(src),null);
+T('aksi grup: konfirmasi privasi dan dijaga peran guru',/if\(a==='aks-grup'\)\{\n  var okg=[^\n]*confirm/.test(src)&&src.indexOf("if(a==='aks-grup')")>src.indexOf("if(!aksStafBoleh())return;"),null);
 console.log(process.exitCode?'\nADA YANG GAGAL':'\nSemua lulus');
