@@ -11,7 +11,7 @@ PKC.absenkelas='pkl_catat';PKC.selfiekelas='pkl';
 if(!PK.D.absenkelas)PK.D.absenkelas=[];
 if(!PK.D.selfiekelas)PK.D.selfiekelas=[];
 var AKS_DEF='XTSM1',AKS_JEDA=10*60000,AKS_JEDA_PADAT=2*60000,AKS_PADAT=[['06:30','07:00'],['14:00','14:30']],AKS_TIPE={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
-var AKS={t:0,busy:0,local:0,sig:'',ov:null,rb:'',bulan:'',tgl:'',f:null,msg:'',gps:null,gpsMsg:'',tautan:[],tautanMuat:0,durasi:30,form:null,formSig:'',dirty:0,lokMsg:'',tm:0,tries:0,hari:'',buka:{}};
+var AKS={t:0,busy:0,local:0,sig:'',ov:null,rb:'',bulan:'',tgl:'',f:null,msg:'',gps:null,gpsMsg:'',tautan:[],tautanMuat:0,durasi:30,form:null,formSig:'',dirty:0,lokMsg:'',tm:0,tries:0,hari:'',buka:{},segarT:0,segarBusy:0,segarMsg:''};
 
 /* ---------- logika murni (diuji di tools/uji-absen-selfie.mjs) ---------- */
 function aksNorm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
@@ -40,7 +40,7 @@ function aksToken(){
  return s+Date.now().toString(36).slice(-8);
 }
 function aksUrl(tok){var b=location.href.split('#')[0].split('?')[0];b=b.slice(0,b.lastIndexOf('/')+1);return b+'laporan.html?t='+encodeURIComponent(tok)}
-window.AKSX={norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu};
+window.AKSX={norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,segar:aksSegar,catatSegar:aksCatatSegar};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
@@ -268,13 +268,13 @@ function aksArsipAksi(a){
 }
 function aksBukaStaf(){
  if(!aksStafBoleh())return;
- AKS.mode='staf';AKS.msg='';
+ AKS.mode='staf';AKS.msg='';AKS.segarT=0;AKS.segarMsg='';
  if(!AKS.bulan)AKS.bulan=pkToday().slice(0,7);
  if(!AKS.tgl)AKS.tgl=pkToday();
  AKS.form=null;AKS.dirty=0;AKS.formSig='';
  try{if(typeof akLoad==='function'&&typeof AKD!=='undefined'&&!AKD.loaded)akLoad().then(function(){if(AKS.mode==='staf')aksRenderStaf()})}catch(e){}
  aksRenderStaf();
- pkLoad().then(function(){if(AKS.mode==='staf')aksRenderStaf()});
+ pkLoad().then(function(){aksCatatSegar();if(AKS.mode==='staf')aksRenderStaf()});
  akaMuat();
  aksMuatTautan();
 }
@@ -316,6 +316,26 @@ function aksTandaWaktu(a){
  var m=function(x){var q=x.split(':');return (+q[0])*60+(+q[1])};
  return Math.abs(m(jm)-m(a.jam))>15?'<div class="note aks-err">Periksa jam: tercatat '+esc(a.jam)+', diterima server '+esc(jm)+' (offline atau jam HP tidak sesuai)</div>':'';
 }
+/* penyegaran lembar guru: pkLoad membaca bertahap (hanya dokumen yang berubah), jadi murah; waktu hanya dicatat bila semua koleksi berhasil dimuat */
+function aksCatatSegar(){
+ var err=(PK.err||[]).length;
+ if(err){AKS.segarMsg=(PK.err||[]).some(function(m){return /^Offline/.test(m)})?'Offline: menampilkan data terakhir di perangkat.':'Sebagian data gagal dimuat; yang tampil bisa belum terbaru.'}
+ else{AKS.segarMsg='';AKS.segarT=Date.now()}
+}
+function aksInfoSegar(){
+ if(AKS.segarBusy)return 'Memuat data terbaru…';
+ if(AKS.segarMsg)return AKS.segarMsg+(AKS.segarT?' Terakhir berhasil pukul '+pkJam(AKS.segarT)+'.':'');
+ return AKS.segarT?'Diperbarui pukul '+pkJam(AKS.segarT)+'. Ketuk Segarkan untuk data terbaru.':'Memuat data…';
+}
+async function aksSegar(){
+ if(AKS.segarBusy)return;
+ if(PK.loading){toast('Sedang memuat, tunggu sebentar.');return}
+ if(AKS.segarT&&Date.now()-AKS.segarT<10000){toast('Baru saja diperbarui.');return}
+ AKS.segarBusy=1;aksRenderStaf();
+ try{await pkLoad()}catch(e){PK.err=(PK.err||[]).concat([String((e&&e.message)||e)])}
+ AKS.segarBusy=0;aksCatatSegar();
+ if(AKS.mode==='staf'&&AKS.ov)aksRenderStaf();
+}
 /* bagian yang jarang dipakai dilipat supaya lembar guru tidak panjang; paksa=true membukanya (mis. ada pesan galat) */
 function aksLipat(key,judul,ringkas,isi,paksa){
  var b=!!(paksa||(AKS.buka&&AKS.buka[key]));
@@ -323,7 +343,7 @@ function aksLipat(key,judul,ringkas,isi,paksa){
 }
 function aksRenderStaf(){
  var o=aksOv(),sc=o.scrollTop,rb=aksRbAktif(),ops=aksOpsRombel(),op=ops.filter(function(x){return x.key===rb})[0],s=aksSetRb(rb),F=aksFormSinkron(rb,aksSetRb(rb));
- var h='<div class="aks-bar"><b>Absen selfie kelas</b><button type="button" class="btn small" data-act="aks-tutup">Tutup</button></div><div class="aks-body">';
+ var h='<div class="aks-bar"><b>Absen selfie kelas</b><span class="aks-bt"><button type="button" class="btn small" data-act="aks-segar"'+(AKS.segarBusy?' disabled':'')+'>'+(AKS.segarBusy?'Memuat…':'Segarkan')+'</button><button type="button" class="btn small" data-act="aks-tutup">Tutup</button></span></div><div class="aks-body"><div class="note" role="status">'+esc(aksInfoSegar())+'</div>';
  if(!ops.length){o.innerHTML=h+'<div class="card"><p class="muted">Belum ada rombel. Buat rombel dan anggotanya di Administrasi Akademik (menu Kelas) terlebih dahulu.</p></div></div>';return}
  /* pengaturan */
  var pgIsi='<label class="f">Rombel<select data-aksf="rb">'+ops.map(function(x){return '<option value="'+esc(x.key)+'"'+(x.key===rb?' selected':'')+'>'+esc(x.nama)+'</option>'}).join('')+'</select></label>'+
@@ -513,6 +533,7 @@ document.addEventListener('click',function(e){
  if(a==='aks-buka'){aksBukaSiswa();return}
  if(a==='aks-staf'){aksBukaStaf();return}
  if(a==='aks-tutup'){aksTutup();return}
+ if(a==='aks-segar'){aksSegar();return}
  if(a==='aks-lipat'){AKS.buka=AKS.buka||{};AKS.buka[v]=!AKS.buka[v];aksRenderStaf();return}
  if(a==='aks-tipe'){if(AKS.f){var hd=function(t){return t==='masuk'||t==='pulang'};if(hd(AKS.f.tipe)!==hd(v))AKS.f.foto='';AKS.f.tipe=v;AKS.msg='';aksRenderSiswa()}return}
  if(a==='aks-foto'){var inp=AKS.ov&&AKS.ov.querySelector('[data-aksfoto]');if(inp)inp.click();return}

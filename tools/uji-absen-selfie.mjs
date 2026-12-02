@@ -330,6 +330,19 @@ console.log('Lembar guru ringkas');
  ctx.PK.D.absenkelas=[{id:'r1',sid:'a',tanggal:hari,tipe:'masuk',jam:'06:30',dibuat:new Date(Date.parse(hari+'T00:00:00Z')-7*3600000+(6*60+55)*60000).toISOString()}];
  X.state.buka={};X.renderStaf();
  T('lembar guru: baris siswa yang jamnya tidak cocok ditandai dan dihitung "perlu dicek"',/Periksa jam: tercatat 06:30, diterima server 06:55/.test(ov.innerHTML)&&/1 perlu dicek/.test(ov.innerHTML),null);
+ /* tombol Segarkan dan keterangan waktu pembaruan */
+ X.state.mode='staf';X.state.segarT=0;X.state.segarMsg='';X.state.buka={};X.renderStaf();
+ T('lembar guru: ada tombol Segarkan dan keterangan "Memuat data…" sebelum ada pembaruan',/data-act="aks-segar"[^>]*>Segarkan/.test(ov.innerHTML)&&/Memuat data…/.test(ov.innerHTML),null);
+ let nLoad=0;ctx.PK.err=[];ctx.pkLoad=async()=>{nLoad++};ctx.toast=()=>{};
+ await X.segar();
+ T('Segarkan: memanggil pkLoad dan mencatat waktu "Diperbarui pukul 06:55"',nLoad===1&&/Diperbarui pukul 06:55/.test(ov.innerHTML),ov.innerHTML.slice(0,300));
+ await X.segar();
+ T('Segarkan dua kali berturut-turut: yang kedua ditahan (baru saja diperbarui)',nLoad===1,nLoad);
+ X.state.segarT=Date.now()-60000;ctx.pkLoad=async()=>{ctx.PK.err=['pkl_catat: gagal']};await X.segar();
+ T('Segarkan gagal sebagian: waktu tidak diperbarui, tampil peringatan',/Sebagian data gagal dimuat/.test(ov.innerHTML)&&X.state.segarT<Date.now()-50000,null);
+ X.state.segarT=Date.now()-60000;ctx.pkLoad=async()=>{ctx.PK.err=['Offline: memakai salinan terakhir di perangkat.']};await X.segar();
+ T('Segarkan saat offline: tampil "Offline" dan waktu terakhir berhasil',/Offline: menampilkan data terakhir/.test(ov.innerHTML)&&/Terakhir berhasil pukul/.test(ov.innerHTML),null);
+ ctx.PK.err=[];ctx.pkLoad=async()=>{};X.state.segarT=0;X.state.segarMsg='';X.state.mode='';
  X.state.msg='';sets.splice(0,sets.length,...setAsli);
 }
 console.log(process.exitCode?'\nADA YANG GAGAL':'\nSemua lulus');

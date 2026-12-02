@@ -1,3 +1,7 @@
+## Lembar guru: tombol Segarkan dan waktu pembaruan
+- `js/absen-selfie.js`: tombol **Segarkan** di bilah atas lembar guru dan keterangan "Diperbarui pukul HH:MM". Memakai `pkLoad` (pembacaan bertahap, hanya dokumen yang berubah), jadi ringan. Waktu hanya dicatat bila semua koleksi berhasil dimuat; bila sebagian gagal atau offline, tampil peringatan beserta waktu terakhir yang berhasil. Tombol menahan ketukan berulang (10 detik) dan nonaktif saat memuat.
+- `tools/uji-absen-selfie.mjs`: 5 pemeriksaan baru.
+
 ## Absen selfie: tanda jam HP tidak cocok dengan server
 - Tanggal, jam, dan status terlambat absen selfie berasal dari jam HP siswa. `js/absen-selfie.js` (`aksTandaWaktu`) kini membandingkannya dengan waktu terima server (`$createdAt`, WIB). Beda tanggal, atau beda jam lebih dari 15 menit, diberi tanda "Periksa tanggal/jam" pada baris siswa di Selfie harian lembar guru, dan dihitung "N perlu dicek" di ringkasan. Penyebab yang wajar: HP offline saat absen lalu tersinkron belakangan; yang lain: jam HP diubah.
 - Hanya penanda untuk guru. Status terlambat dan laporan ortu tetap memakai jam yang tercatat; belum ada koreksi otomatis.
