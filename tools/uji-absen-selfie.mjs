@@ -180,4 +180,22 @@ const pg=X.pesanGrup(t1);
 T('pesan grup memuat nama rombel dan link laporan, menyebut seluruh siswa',pg.includes('kelas X TSM 1')&&pg.includes('laporan.html?t='+t1)&&/seluruh siswa/.test(pg),pg);
 T('tombol Bagikan ke grup hanya untuk link kelas (bukan Link ortu)',/\(x\.sid\?'':'<button[^\n]*aks-grup/.test(src),null);
 T('aksi grup: konfirmasi privasi dan dijaga peran guru',/if\(a==='aks-grup'\)\{\n  var okg=[^\n]*confirm/.test(src)&&src.indexOf("if(a==='aks-grup')")>src.indexOf("if(!aksStafBoleh())return;"),null);
+
+console.log('Form pengaturan mengikuti data tersimpan (bug: kembali ke awal tiap dibuka)');
+{
+ const saved={id:'sk1',rb:'rb1',rn:'X TSM 1',ids:['s1'],aktif:true,ts:5,lat:-6.930709,lng:107.61876,radius:50,tolak:'tolak',jamMasuk:'07:00'};
+ const st=X.state;st.form=null;st.formSig='';st.dirty=0;sets=[];
+ let f=X.sinkron('rb1',null);
+ T('data belum dimuat: form bawaan (kosong, 150 m)',f.lat===''&&f.radius===150&&f.tolak==='tandai',f);
+ sets=[saved];f=X.sinkron('rb1',saved);
+ T('data tersimpan tiba setelah lembar dibuka: form diisi dari data (bukan menempel di bawaan)',f.lat===-6.930709&&f.lng===107.61876&&f.radius===50&&f.tolak==='tolak',f);
+ st.dirty=1;f.radius=80;const saved2=Object.assign({},saved,{ts:9,radius:60});sets=[saved2];
+ T('form yang sedang diedit pengguna tidak ditimpa data baru',X.sinkron('rb1',saved2).radius===80,null);
+ st.dirty=0;st.form=null;
+ T('sesudah disimpan (form direset, dirty 0), data baru dipakai',X.sinkron('rb1',saved2).radius===60,null);
+ T('ganti rombel membangun form baru',X.sinkron('rb2',null).lat==='',null);
+ T('semua ubahan form menandai dirty',(src.match(/aksFormUbah\(\)/g)||[]).length>=6,null);
+ T('Simpan memakai form yang disinkronkan (bukan salinan bawaan yang basi)',/var F=aksFormSinkron\(rb,aksSetRb\(rb\)\),s=aksSetRb\(rb\),lat=/.test(src),null);
+ T('tempel koordinat Google Maps di kolom Lintang ditangani',/k==='lat'&&AKS\.mode==='staf'&&aksStafBoleh\(\)\)\{var tp=aksTempel/.test(src),null);
+}
 console.log(process.exitCode?'\nADA YANG GAGAL':'\nSemua lulus');

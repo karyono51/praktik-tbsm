@@ -1,3 +1,8 @@
+## Absen selfie kelas: pengaturan tidak lagi kembali ke awal saat dibuka
+- `js/absen-selfie.js`: lembar guru dirender sebelum data pengaturan selesai dimuat, lalu formnya menempel di nilai bawaan (lintang/bujur kosong, radius 150, \"Terima, tandai\") walau status sudah **Aktif**. Menekan Simpan dalam keadaan itu bahkan menimpa pengaturan tersimpan. Kini form dibangun ulang dari data tersimpan begitu tiba, selama belum diubah pengguna (`aksFormSinkron`).
+- Koordinat salinan Google Maps yang ditempel ke kolom Lintang kini benar-benar dipecah ke Lintang dan Bujur (sebelumnya tertulis di catatan rilis peta tetapi belum terpasang).
+- `tools/uji-absen-selfie.mjs`: 8 pemeriksaan baru.
+
 ## Absen selfie kelas: tombol Bagikan ke grup untuk link kelas
 - `js/absen-selfie.js`: baris link kelas (bukan Link ortu) mendapat tombol **Bagikan ke grup**. Memakai menu bagikan perangkat (pilih grup WhatsApp), atau wa.me bila tidak tersedia. Ada konfirmasi privasi karena link kelas menampilkan semua siswa; pesan memuat nama rombel dan tautan.
 - `tools/uji-absen-selfie.mjs`: 3 pemeriksaan baru.

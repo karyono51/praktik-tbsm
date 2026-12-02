@@ -11,7 +11,7 @@ PKC.absenkelas='pkl_catat';PKC.selfiekelas='pkl';
 if(!PK.D.absenkelas)PK.D.absenkelas=[];
 if(!PK.D.selfiekelas)PK.D.selfiekelas=[];
 var AKS_DEF='XTSM1',AKS_TIPE={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
-var AKS={t:0,busy:0,local:0,sig:'',ov:null,rb:'',bulan:'',tgl:'',f:null,msg:'',gps:null,gpsMsg:'',tautan:[],tautanMuat:0,durasi:30,form:null,tm:0,tries:0};
+var AKS={t:0,busy:0,local:0,sig:'',ov:null,rb:'',bulan:'',tgl:'',f:null,msg:'',gps:null,gpsMsg:'',tautan:[],tautanMuat:0,durasi:30,form:null,formSig:'',dirty:0,lokMsg:'',tm:0,tries:0};
 
 /* ---------- logika murni (diuji di tools/uji-absen-selfie.mjs) ---------- */
 function aksNorm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
@@ -40,7 +40,7 @@ function aksToken(){
  return s+Date.now().toString(36).slice(-8);
 }
 function aksUrl(tok){var b=location.href.split('#')[0].split('?')[0];b=b.slice(0,b.lastIndexOf('/')+1);return b+'laporan.html?t='+encodeURIComponent(tok)}
-window.AKSX={norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS};
+window.AKSX={norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
@@ -103,7 +103,7 @@ function aksOv(){
  var o=document.createElement('div');o.className='aks-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
  document.body.appendChild(o);AKS.ov=o;return o;
 }
-function aksTutup(){if(AKS.ov){AKS.ov.remove();AKS.ov=null}if(AKS.tm){clearTimeout(AKS.tm);AKS.tm=0}AKS.form=null;AKS.mode='';try{if(typeof render==='function')render()}catch(e){}}
+function aksTutup(){if(AKS.ov){AKS.ov.remove();AKS.ov=null}if(AKS.tm){clearTimeout(AKS.tm);AKS.tm=0}AKS.form=null;AKS.dirty=0;AKS.formSig='';AKS.mode='';try{if(typeof render==='function')render()}catch(e){}}
 function aksGps(){
  AKS.gps=null;
  if(!navigator.geolocation){AKS.gpsMsg='Perangkat tidak mendukung lokasi.';return}
@@ -190,7 +190,7 @@ function aksBukaStaf(){
  AKS.mode='staf';AKS.msg='';
  if(!AKS.bulan)AKS.bulan=pkToday().slice(0,7);
  if(!AKS.tgl)AKS.tgl=pkToday();
- AKS.form=null;
+ AKS.form=null;AKS.dirty=0;AKS.formSig='';
  try{if(typeof akLoad==='function'&&typeof AKD!=='undefined'&&!AKD.loaded)akLoad().then(function(){if(AKS.mode==='staf')aksRenderStaf()})}catch(e){}
  aksRenderStaf();
  pkLoad().then(function(){if(AKS.mode==='staf')aksRenderStaf()});
@@ -214,9 +214,18 @@ function aksFormBawaan(rb){
  var s=aksSetRb(rb)||{};
  return {jamMasuk:s.jamMasuk||'07:00',lat:s.lat==null?'':s.lat,lng:s.lng==null?'':s.lng,radius:s.radius||150,tolak:s.tolak||'tandai'};
 }
+/* Form pengaturan mengikuti data tersimpan. Saat lembar dibuka sebelum data selesai dimuat, form bawaan (kosong) jangan ikut "menempel":
+   bila pengaturan tersimpan baru tiba (atau berubah) dan form belum diubah pengguna, form dibangun ulang dari data itu. */
+function aksFormSinkron(rb,s){
+ var sg=rb+'|'+(s?[s.ts,s.lat,s.lng,s.radius,s.jamMasuk,s.tolak].join('|'):'');
+ if(!AKS.dirty&&AKS.formSig!==sg)AKS.form=null;
+ AKS.formSig=sg;
+ return AKS.form||(AKS.form=aksFormBawaan(rb));
+}
+function aksFormUbah(){AKS.dirty=1}
 function aksIdsRombel(rb){try{return abSiswa(rb).map(function(u){return u.id})}catch(e){return []}}
 function aksRenderStaf(){
- var o=aksOv(),sc=o.scrollTop,rb=aksRbAktif(),ops=aksOpsRombel(),op=ops.filter(function(x){return x.key===rb})[0],s=aksSetRb(rb),F=AKS.form||(AKS.form=aksFormBawaan(rb));
+ var o=aksOv(),sc=o.scrollTop,rb=aksRbAktif(),ops=aksOpsRombel(),op=ops.filter(function(x){return x.key===rb})[0],s=aksSetRb(rb),F=aksFormSinkron(rb,aksSetRb(rb));
  var h='<div class="aks-bar"><b>Absen selfie kelas</b><button type="button" class="btn small" data-act="aks-tutup">Tutup</button></div><div class="aks-body">';
  if(!ops.length){o.innerHTML=h+'<div class="card"><p class="muted">Belum ada rombel. Buat rombel dan anggotanya di Administrasi Akademik (menu Kelas) terlebih dahulu.</p></div></div>';return}
  /* pengaturan */
@@ -280,7 +289,7 @@ function aksTempel(v){
 }
 function aksPeta(){
  if(document.querySelector('.aks-peta'))return;
- var F=AKS.form||(AKS.form=aksFormBawaan(aksRbAktif())),
+ var F=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif())),
   la=parseFloat(String(F.lat==null?'':F.lat).replace(',','.')),ln=parseFloat(String(F.lng==null?'':F.lng).replace(',','.')),
   ada=isFinite(la)&&isFinite(ln)&&Math.abs(la)<=90&&Math.abs(ln)<=180,
   rad=Math.max(30,Math.min(1000,+F.radius||150)),pos=ada?[la,ln]:[-6.9175,107.6191],
@@ -327,8 +336,8 @@ function aksPeta(){
   });
   ov.querySelector('[data-akp="ok"]').addEventListener('click',function(){
    if(!cur){info.textContent='Ketuk peta dulu untuk menandai titik sekolah.';return}
-   var f=AKS.form||(AKS.form=aksFormBawaan(aksRbAktif()));
-   f.lat=+cur[0].toFixed(6);f.lng=+cur[1].toFixed(6);f.radius=rad;
+   var f=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif()));
+   f.lat=+cur[0].toFixed(6);f.lng=+cur[1].toFixed(6);f.radius=rad;aksFormUbah();
    AKS.lokMsg='Titik sekolah dipilih dari peta (radius '+rad+' m). Tekan tombol simpan di bawah untuk menerapkan.';
    tutup();if(AKS.mode==='staf'&&AKS.ov)aksRenderStaf();
   });
@@ -340,7 +349,7 @@ function aksLeaflet(cb){
 }
 async function aksSimpan(aktif){
  var rb=aksRbAktif(),op=aksOpsRombel().filter(function(x){return x.key===rb})[0];if(!op)return;
- var F=AKS.form||aksFormBawaan(rb),s=aksSetRb(rb),lat=String(F.lat).trim().replace(',','.'),lng=String(F.lng).trim().replace(',','.');
+ var F=aksFormSinkron(rb,aksSetRb(rb)),s=aksSetRb(rb),lat=String(F.lat).trim().replace(',','.'),lng=String(F.lng).trim().replace(',','.');
  if((lat||lng)&&(isNaN(+lat)||isNaN(+lng)||!lat||!lng||Math.abs(+lat)>90||Math.abs(+lng)>180)){AKS.msg='Lintang dan bujur harus berupa angka yang valid (mis. -6.9175 dan 107.6191), atau kosongkan keduanya.';return aksRenderStaf()}
  var o=s||{id:'sk'+abHash(rb),rb:rb};
  o.rn=op.nama;o.nama=op.nama;o.ids=aksIdsRombel(rb);o.aktif=aktif!==false;o.jamMasuk=/^\d{2}:\d{2}$/.test(F.jamMasuk||'')?F.jamMasuk:'';
@@ -348,7 +357,7 @@ async function aksSimpan(aktif){
  AKS.msg='';
  var ok=await pkPut('selfiekelas',o);
  toast(ok?(o.aktif?'Pengaturan tersimpan.':'Absen selfie dinonaktifkan.'):'Tersimpan di perangkat, akan dikirim saat online.');
- AKS.form=null;AKS.lokMsg='';aksRenderStaf();
+ AKS.form=null;AKS.dirty=0;AKS.lokMsg='';aksRenderStaf();
 }
 async function aksBuatLink(sid){
  if(!Cloud.on||!Cloud.db){toast('Link report butuh koneksi Appwrite.');return}
@@ -407,11 +416,11 @@ document.addEventListener('click',function(e){
  if(a==='aks-simpan'){aksSimpan(true);return}
  if(a==='aks-nonaktif'){var s=aksSetRb(aksRbAktif());aksSimpan(s&&s.aktif===false);return}
  if(a==='aks-peta'){aksPeta();return}
- if(a==='aks-lokhapus'){var Fh=AKS.form||(AKS.form=aksFormBawaan(aksRbAktif()));Fh.lat='';Fh.lng='';AKS.lokMsg='Titik sekolah dikosongkan. Zona tidak dicek setelah disimpan.';aksRenderStaf();return}
+ if(a==='aks-lokhapus'){var Fh=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif()));Fh.lat='';Fh.lng='';aksFormUbah();AKS.lokMsg='Titik sekolah dikosongkan. Zona tidak dicek setelah disimpan.';aksRenderStaf();return}
  if(a==='aks-lokasi'){
   if(!navigator.geolocation){toast('Perangkat tidak mendukung lokasi.');return}
   toast('Mengambil lokasi…');
-  navigator.geolocation.getCurrentPosition(function(p){var F=AKS.form||(AKS.form=aksFormBawaan(aksRbAktif()));F.lat=+p.coords.latitude.toFixed(6);F.lng=+p.coords.longitude.toFixed(6);AKS.lokMsg='Lokasi terisi (akurasi ±'+Math.round(p.coords.accuracy)+' m). Pastikan Anda sedang berada di sekolah.';aksRenderStaf()},function(){toast('Lokasi tidak tersedia. Aktifkan izin lokasi.')},{enableHighAccuracy:true,timeout:12000,maximumAge:0});
+  navigator.geolocation.getCurrentPosition(function(p){var F=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif()));F.lat=+p.coords.latitude.toFixed(6);F.lng=+p.coords.longitude.toFixed(6);aksFormUbah();AKS.lokMsg='Lokasi terisi (akurasi ±'+Math.round(p.coords.accuracy)+' m). Pastikan Anda sedang berada di sekolah.';aksRenderStaf()},function(){toast('Lokasi tidak tersedia. Aktifkan izin lokasi.')},{enableHighAccuracy:true,timeout:12000,maximumAge:0});
   return;
  }
  if(a==='aks-link'){aksBuatLink(v||'');return}
@@ -434,15 +443,16 @@ document.addEventListener('change',function(e){
  var t=e.target;if(!t||!t.matches)return;
  if(t.matches('[data-aksfoto]')){aksFotoDipilih(t);return}
  var k=t.getAttribute&&t.getAttribute('data-aksf');if(!k||AKS.mode!=='staf'||!aksStafBoleh())return;
- if(k==='rb'){AKS.rb=t.value;AKS.form=null;AKS.lokMsg='';aksRenderStaf();return}
+ if(k==='rb'){AKS.rb=t.value;AKS.form=null;AKS.dirty=0;AKS.lokMsg='';aksRenderStaf();return}
  if(k==='bulan'){if(/^\d{4}-\d{2}$/.test(t.value))AKS.bulan=t.value;aksRenderStaf();return}
  if(k==='tgl'){if(/^\d{4}-\d{2}-\d{2}$/.test(t.value))AKS.tgl=t.value;aksRenderStaf();return}
  if(k==='durasi'){AKS.durasi=+t.value||30;return}
- var F=AKS.form||(AKS.form=aksFormBawaan(aksRbAktif()));F[k]=t.value;
+ var F=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif()));aksFormUbah();F[k]=t.value;
 });
 document.addEventListener('input',function(e){
  var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-aksf');
  if(k==='cat'&&AKS.mode==='siswa'&&AKS.f)AKS.f.cat=t.value;
+ if(k==='lat'&&AKS.mode==='staf'&&aksStafBoleh()){var tp=aksTempel(t.value);if(tp){var Fl=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif()));Fl.lat=tp[0];Fl.lng=tp[1];aksFormUbah();AKS.lokMsg='Koordinat dari Google Maps dipecah ke Lintang dan Bujur.';aksRenderStaf()}}
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&AKS.ov&&!document.querySelector('.pk-zoom,.aks-peta'))aksTutup()});
 })();
