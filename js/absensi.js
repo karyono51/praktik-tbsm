@@ -51,12 +51,18 @@ function abRbSiswa(u){
 }
 function abNamaRombel(u){var k=abRbSiswa(u),o=abPilihan().filter(function(x){return x.key===k})[0];return o?o.nama:''}
 /* nama rombel untuk kartu: rombel Administrasi Akademik, lalu rombel absen selfie (yang dibaca siswa saat login), lalu tingkat */
-function abRombelNama(u){
+function abRombelCari(u){
  var i,o,L;
  try{if(typeof AKS!=='undefined'&&AKS.rnSaya&&S.user&&u.id===S.user.id)return AKS.rnSaya}catch(e){}
  try{L=abPilihan();for(i=0;i<L.length;i++){o=L[i];if(o.ids&&!o.tanpa&&o.ids.indexOf(u.id)>-1&&o.nama)return o.nama}}catch(e){}
  try{if(typeof aksSets==='function'){L=aksSets();for(i=0;i<L.length;i++){if((L[i].ids||[]).some(function(m){return (m&&m.id!==undefined?m.id:m)===u.id})&&L[i].rn)return L[i].rn}}}catch(e){}
- return u.kelas||'-';
+ return '';
+}
+/* nama rombel yang sudah pernah ketemu disimpan di perangkat agar kartu langsung benar saat dibuka berikutnya */
+function abRombelNama(u){
+ var n=abRombelCari(u),k='tbsm_rn_'+u.id;
+ try{if(n){localStorage.setItem(k,n);return n}n=localStorage.getItem(k)||''}catch(e){}
+ return n||u.kelas||'-';
 }
 function abInit(){
  if(typeof akLoad==='function'&&typeof AKD!=='undefined'&&!AKD.loaded&&!AB._ak){AB._ak=1;try{akLoad().then(function(){if(S.tab==='absensi'||S.tab==='akun')render()})}catch(e){}}
