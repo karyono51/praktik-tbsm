@@ -111,10 +111,27 @@ function abKartu(u){
  while(g.measureText(nama).width>W-60&&nama.length>3)nama=nama.slice(0,-2);
  g.fillText(nama,W/2,y);
  g.font='28px sans-serif';g.fillStyle='#444';
- g.fillText('Kelas '+(u.kelas||'-')+'  ·  '+unAngka(u.username),W/2,y+46);
+ var rmb=String(abNamaRombel(u)||u.kelas||'-'),sub;
+ while(rmb.length>3&&g.measureText('Rombel '+rmb+'  ·  '+unAngka(u.username)).width>W-60)rmb=rmb.slice(0,-2);
+ sub='Rombel '+rmb+'  ·  '+unAngka(u.username);
+ g.fillText(sub,W/2,y+46);
  g.font='20px sans-serif';g.fillStyle='#777';
  g.fillText('Tunjukkan ke guru saat absensi. Jangan dibagikan.',W/2,H-30);
  g.strokeStyle='#cfd8d2';g.lineWidth=3;g.strokeRect(6,6,W-12,H-12);
+ /* logo sekolah di tengah QR: ~20% lebar (sekitar 4% luas), di bawah batas koreksi galat M; dibuat setelah gambar logo termuat */
+ try{
+  var lg=new Image(),cx=W/2,cy=y0+24+qs/2,r=Math.round(qs*0.105),pad=Math.max(4,Math.round(r*0.16));
+  lg.onload=function(){
+   g.save();
+   g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,r+pad,0,Math.PI*2);g.fill();
+   g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.clip();
+   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+   var iw=lg.naturalWidth||1,ih=lg.naturalHeight||1,sk=Math.max(2*r/iw,2*r/ih);
+   g.drawImage(lg,cx-iw*sk/2,cy-ih*sk/2,iw*sk,ih*sk);
+   g.restore();
+  };
+  lg.src=LOGO;
+ }catch(e){}
  return c;
 }
 function abTampil(u){
@@ -285,7 +302,7 @@ function abLembar(){
  var R=abBaris(s.rb,s.tgl,s.j),cur=s.pilih!==undefined?s.pilih:(R[u.id]?R[u.id].s:null),cat=s.cat!==undefined?s.cat:(R[u.id]&&R[u.id].c)||'';
  var chips=Object.keys(AB_ST).map(function(k){return '<button type="button" class="abst-b'+(cur===k?' on '+AB_ST[k][1]:'')+'" data-act="absp" data-v="'+k+'" aria-pressed="'+(cur===k)+'">'+AB_ST[k][0]+'</button>'}).join('');
  return '<div class="ui-ov bp-ov"><div class="bp-sheet abs-sheet" role="dialog" aria-modal="true" aria-label="Keterangan siswa"><div class="bp-h"><span>Keterangan · '+esc(u.nama)+'</span><button type="button" class="bp-x" data-act="absx">Tutup</button></div><div class="abs-body">'+
-  '<div class="abs-qr">'+QR.svg(abIsi(u),{px:116,label:'Barcode '+u.nama})+'<div><b>'+esc(u.nama)+'</b><div class="note">'+esc(abNamaRombel(u)||('Kelas '+(u.kelas||'-')))+' · '+esc(unAngka(u.username))+'</div><button type="button" class="btn small" data-act="abkartu" data-v="'+esc(u.id)+'">Lihat dan simpan kartu</button></div></div>'+
+  '<div class="abs-qr">'+QR.svg(abIsi(u),{px:116,label:'Barcode '+u.nama})+'<div><b>'+esc(u.nama)+'</b><div class="note">'+esc('Rombel '+(abNamaRombel(u)||u.kelas||'-'))+' · '+esc(unAngka(u.username))+'</div><button type="button" class="btn small" data-act="abkartu" data-v="'+esc(u.id)+'">Lihat dan simpan kartu</button></div></div>'+
   '<div class="abs-two"><label class="f">Tanggal<input type="date" data-ab="stgl" value="'+esc(s.tgl)+'"></label><label class="f">Jenis<select data-ab="sj"><option value="h"'+(s.j==='h'?' selected':'')+'>Kehadiran</option><option value="p"'+(s.j==='p'?' selected':'')+'>Praktik</option></select></label></div>'+
   '<div class="abst" role="group" aria-label="Status">'+chips+'</div>'+
   '<label class="f">Keterangan (opsional)<textarea data-ab="cat" rows="2" maxlength="200" placeholder="Contoh: demam, surat dokter menyusul">'+esc(cat)+'</textarea></label>'+
