@@ -258,4 +258,42 @@ console.log('Arsip mingguan di lembar guru (hemat bacaan Appwrite)');
  ctx.Cloud.on=false;peran='siswa';
  T('tombol arsip dijaga peran dan tidak ada di lembar siswa',/if\(!aksStafBoleh\(\)\)return;[\s\S]*aks-arsip'\|\|a==='aks-arhapus'/.test(src),null);
 }
+
+/* ---------- hemat kuota baca: siswa hanya membaca absen hari ini ---------- */
+console.log('Hemat kuota baca (siswa)');
+{
+ peran='siswa';S.user={id:'s1',nama:'Ahmad',kelas:'X'};const calls=[];
+ const Q={equal:(a,v)=>({m:'equal',a,v})};
+ ctx.Appwrite={Query:Q};ctx.navigator.onLine=true;
+ ctx.Cloud={on:true,db:{},list:async(col,q)=>{calls.push({col,q});return col==='pkl_catat'?[{id:'h1',sid:'s1',tanggal:'2026-12-02',jenis:'absenkelas',tipe:'masuk'}]:[]}};
+ ctx.PK.D.absenkelas=[{id:'lama',sid:'s1',tanggal:'2026-11-20',jenis:'absenkelas',r:1,d:0}];ctx.PK.D.selfiekelas=[];
+ X.state.t=0;X.state.hari='';X.state.busy=0;
+ await X.muat();
+ const c=calls.find(x=>x.col==='pkl_catat');
+ const qs=c?c.q.map(o=>o.a+'='+o.v.join()).sort().join('|'):'';
+ T('muat siswa: pkl_catat disaring sid, jenis absenkelas, dan tanggal hari ini',qs==='jenis=absenkelas|sid=s1|tanggal=2026-12-02',qs);
+ T('muat siswa: riwayat lama yang sudah tersinkron tidak dipertahankan, absen hari ini masuk',ctx.PK.D.absenkelas.map(x=>x.id).join()==='h1',ctx.PK.D.absenkelas);
+ calls.length=0;await X.muat();
+ T('muat ulang dalam jeda 10 menit: tidak membaca database',calls.length===0,calls.length);
+ X.state.t=Date.now()-11*60000;await X.muat();
+ T('lewat 10 menit: membaca lagi',calls.some(x=>x.col==='pkl_catat'),calls.length);
+ /* jam padat (pkJam tiruan = 06:55): jeda 2 menit */
+ calls.length=0;X.state.t=Date.now()-3*60000;await X.muat();
+ T('jam padat 06.55: lewat 2 menit sudah membaca lagi',calls.some(x=>x.col==='pkl_catat'),calls.length);
+ calls.length=0;X.state.t=Date.now()-60000;await X.muat();
+ T('jam padat: baru 1 menit, belum membaca',calls.length===0,calls.length);
+ ctx.pkJam=()=>'10:00';calls.length=0;X.state.t=Date.now()-3*60000;await X.muat();
+ T('di luar jam padat: 3 menit belum cukup (jeda 10 menit)',calls.length===0,calls.length);
+ ctx.pkJam=()=>'14:15';calls.length=0;X.state.t=Date.now()-3*60000;await X.muat();
+ T('jam padat pulang 14.15: lewat 2 menit membaca lagi',calls.some(x=>x.col==='pkl_catat'),calls.length);
+ ctx.pkJam=()=>'06:55';
+ calls.length=0;X.state.hari='2026-12-01';X.state.t=Date.now();await X.muat();
+ T('tanggal berganti: segera membaca lagi walau jeda belum habis',calls.some(x=>x.col==='pkl_catat'),calls.length);
+ calls.length=0;await X.muat(true);
+ T('muat paksa (force) tetap membaca',calls.some(x=>x.col==='pkl_catat'),calls.length);
+ const sp=fs.readFileSync(new URL('../js/pkl.js',import.meta.url),'utf8');
+ T('menu PKL siswa: pkl_catat hanya jenis absen dan jurnal (absen kelas tidak ikut terbaca)',/\['pkl_catat',\[Q\.equal\('sid',\[me\]\),Q\.equal\('jenis',\['absen','jurnal'\]\)\]\]/.test(sp),null);
+ T('pkLoad siswa tidak mengosongkan absen kelas dan setelan kelas yang dimuat absen-selfie.js',/if\(!staf&&\(k==='absenkelas'\|\|k==='selfiekelas'\)\)return;/.test(sp),null);
+ ctx.Cloud={on:false};
+}
 console.log(process.exitCode?'\nADA YANG GAGAL':'\nSemua lulus');

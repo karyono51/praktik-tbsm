@@ -10,8 +10,8 @@ if(typeof PK==='undefined'||typeof PKC==='undefined'||typeof pkPut!=='function')
 PKC.absenkelas='pkl_catat';PKC.selfiekelas='pkl';
 if(!PK.D.absenkelas)PK.D.absenkelas=[];
 if(!PK.D.selfiekelas)PK.D.selfiekelas=[];
-var AKS_DEF='XTSM1',AKS_TIPE={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
-var AKS={t:0,busy:0,local:0,sig:'',ov:null,rb:'',bulan:'',tgl:'',f:null,msg:'',gps:null,gpsMsg:'',tautan:[],tautanMuat:0,durasi:30,form:null,formSig:'',dirty:0,lokMsg:'',tm:0,tries:0};
+var AKS_DEF='XTSM1',AKS_JEDA=10*60000,AKS_JEDA_PADAT=2*60000,AKS_PADAT=[['06:30','07:00'],['14:00','14:30']],AKS_TIPE={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
+var AKS={t:0,busy:0,local:0,sig:'',ov:null,rb:'',bulan:'',tgl:'',f:null,msg:'',gps:null,gpsMsg:'',tautan:[],tautanMuat:0,durasi:30,form:null,formSig:'',dirty:0,lokMsg:'',tm:0,tries:0,hari:''};
 
 /* ---------- logika murni (diuji di tools/uji-absen-selfie.mjs) ---------- */
 function aksNorm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
@@ -51,7 +51,8 @@ function aksGabung(k,docs){
 }
 async function aksMuatSiswa(force){
  if(AKS.busy||!S.user||actRole()!=='siswa')return;
- if(!force&&Date.now()-AKS.t<60000)return;
+ /* hemat kuota baca: muat ulang paling cepat tiap aksJeda() (2 menit di jam padat, 10 menit di luar), atau segera bila tanggal berganti */
+ if(!force&&AKS.hari===pkToday()&&Date.now()-AKS.t<aksJeda())return;
  AKS.busy=1;
  try{
   if(!AKS.local){AKS.local=1;pkLoadLocal()}
@@ -59,17 +60,20 @@ async function aksMuatSiswa(force){
    await pkFlush();
    var Q=Appwrite.Query,me=S.user.id;
    var a=await Cloud.list('pkl',[Q.equal('jenis',['selfiekelas'])]);
-   var b=await Cloud.list('pkl_catat',[Q.equal('sid',[me])]);
+   /* kartu Beranda hanya memakai absen hari ini: baca 1-3 dokumen, bukan seluruh riwayat */
+   var b=await Cloud.list('pkl_catat',[Q.equal('sid',[me]),Q.equal('jenis',['absenkelas']),Q.equal('tanggal',[pkToday()])]);
    aksGabung('selfiekelas',a);aksGabung('absenkelas',b.filter(function(d){return d.jenis==='absenkelas'}));
    pkSaveLocal();
   }
  }catch(e){}
  finally{
-  AKS.busy=0;AKS.t=Date.now();
+  AKS.busy=0;AKS.t=Date.now();AKS.hari=pkToday();
   var sig=JSON.stringify([!!aksSetSiswa(),pkList('absenkelas').filter(function(x){return x.sid===S.user.id}).length]);
   if(sig!==AKS.sig){AKS.sig=sig;if(!AKS.ov&&typeof render==='function')try{render()}catch(e){}}
  }
 }
+/* jam padat selfie (masuk 06.30-07.00, pulang 14.00-14.30): muat ulang tiap 2 menit; di luar itu tiap 10 menit */
+function aksJeda(){var j=pkJam();return AKS_PADAT.some(function(w){return j>=w[0]&&j<=w[1]})?AKS_JEDA_PADAT:AKS_JEDA}
 function aksHariIni(){var me=S.user.id,t=pkToday();return pkList('absenkelas').filter(function(x){return x.sid===me&&x.tanggal===t})}
 
 /* ---------- kartu Beranda siswa (di bawah ringkasan nilai) ---------- */

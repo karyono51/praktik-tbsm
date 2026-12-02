@@ -104,7 +104,7 @@ async function pkLoad(){
    /* staf: setelah pembacaan penuh, tiap muat hanya dokumen yang berubah ($updatedAt) yang dibaca; penuh lagi tiap PK_PENUH (dokumen yang dihapus di perangkat lain ikut hilang) */
    var inc=staf?pkIncBaca():null,incOn=!!(inc&&inc.u===me&&inc.db===CFG.DB&&Date.now()-inc.full<PK_PENUH&&PK.D.tugas&&PK.D.tugas.length+PK.D.tempat.length>0);
    if(staf){['pkl','pkl_catat','pkl_nilai'].forEach(function(c){jobs.push([c,incOn&&inc.s[c]?[Q.greaterThan('$updatedAt',new Date(Date.parse(inc.s[c])-15000).toISOString())]:[]])})}
-   else{jobs.push(['pkl',[Q.equal('jenis',['tempat','setelan'])]],['pkl',[Q.equal('sid',[me])]],['pkl_catat',[Q.equal('sid',[me])]])}
+   else{jobs.push(['pkl',[Q.equal('jenis',['tempat','setelan'])]],['pkl',[Q.equal('sid',[me])]],['pkl_catat',[Q.equal('sid',[me]),Q.equal('jenis',['absen','jurnal'])]])}
    var rows={},okCol={},mx={};
    await Promise.all(jobs.map(async function(j){
     try{(await Cloud.list(j[0],j[1])).forEach(function(d){var o=pkParse(d);if(d.$updatedAt&&(!mx[j[0]]||d.$updatedAt>mx[j[0]]))mx[j[0]]=d.$updatedAt;if(PK.D[o.jenis])(rows[o.jenis]=rows[o.jenis]||[]).push(o)});okCol[j[0]]=(okCol[j[0]]===false)?false:true}
@@ -112,6 +112,8 @@ async function pkLoad(){
    }));
    Object.keys(PK.D).forEach(function(k){
     if(okCol[PKC[k]]!==true)return;
+    /* siswa: absen kelas dimuat oleh absen-selfie.js (hanya hari ini); jangan dikosongkan di sini */
+    if(!staf&&(k==='absenkelas'||k==='selfiekelas'))return;
     var neu;
     if(incOn&&staf){
      /* gabung ke salinan di perangkat; dokumen lokal yang belum terkirim tidak ditimpa */

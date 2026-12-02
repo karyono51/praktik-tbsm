@@ -1,3 +1,9 @@
+## Hemat kuota baca Appwrite: absen selfie siswa
+- `js/absen-selfie.js` (`aksMuatSiswa`): kartu Kehadiran di Beranda hanya memakai absen hari ini, jadi pembacaan `pkl_catat` kini disaring `sid` + `jenis=absenkelas` + `tanggal=hari ini` (1-3 dokumen, bukan seluruh riwayat yang bertambah tiap hari). Jeda muat ulang dinaikkan dari 60 detik ke 10 menit, tetapi 2 menit di jam padat selfie (masuk 06.30-07.00, pulang 14.00-14.30); ganti hari tetap memuat segera. Memakai indeks yang sudah ada (`idx_pkc_sid`, `idx_pkc_jenis`, `idx_pkc_tgl`), tidak perlu mengubah Appwrite.
+- `js/pkl.js` (`pkLoad`): menu PKL siswa membaca `pkl_catat` hanya jenis `absen` dan `jurnal`, jadi absen kelas tidak terbaca ulang lewat jalur PKL. Untuk siswa, `pkLoad` tidak lagi mengosongkan `absenkelas` dan `selfiekelas` (dimuat oleh `absen-selfie.js`), supaya kartu Beranda tidak hilang sampai muat ulang berikutnya.
+- Tidak berubah untuk guru/admin: pembacaan bertahap dan penuh tiap 24 jam. Untuk memperkecil pembacaan penuh, jalankan Arsipkan ke Drive lalu Hapus dari Appwrite tiap minggu (fitur sudah ada).
+- `tools/uji-absen-selfie.mjs`: 8 pemeriksaan baru (saringan, jeda 10 menit, ganti hari, force, pkLoad siswa).
+
 ## Absen selfie kelas: laporan mingguan dan arsip Drive
 - `functions/foto-drive/src/laporan.js`: aksi `laporan` kini per **minggu** (`minggu` = Senin). Minggu yang sudah diarsipkan dibaca dari arsip Drive TANPA membaca absen dari Appwrite; hanya minggu tanpa arsip yang dibaca dari Appwrite, satu minggu saja. `laporan-foto` menerima `tgl` dan membuka foto dari arsip bila catatannya sudah dihapus dari Appwrite.
 - `functions/foto-drive/src/arsip.js`: jenis arsip baru `selfie` (pkl_catat `absenkelas`) untuk `arsip-absen` dan `hapus-arsip` (pola sama dengan PKL: per sekolah dan rombel, dibaca ulang dan dicocokkan, hapus hanya yang tidak berubah), serta aksi `baca-arsip-selfie` (guru/admin) di `main.js`. `foto-drive.tar.gz` dibuat ulang: **redeploy fungsi foto-drive**.
