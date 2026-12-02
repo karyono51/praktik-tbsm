@@ -140,4 +140,37 @@ T('selfie hadir wajib dari kamera (capture=user) dan berkas lama >10 menit ditol
 const css=fs.readFileSync(new URL('../css/absen-selfie.css',import.meta.url),'utf8');
 const zOv=+((css.match(/\.aks-ov\{[^}]*z-index:(\d+)/)||[])[1]||0),zPick=+((css.match(/\.aks-ov~\.ui-ov\{z-index:(\d+)/)||[])[1]||0),zToast=+((css.match(/\.aks-ov~\.toast\{z-index:(\d+)/)||[])[1]||0);
 T('lembar pilihan (dropdown) dan toast tampil di atas lembar absen selfie',zOv>0&&zPick>zOv&&zToast>zOv,{zOv,zPick,zToast});
+
+/* ---------- titik sekolah: pilih di peta ---------- */
+console.log('Pemilih titik sekolah di peta');
+T('tempel koordinat Google Maps dipecah: "-6.9175, 107.6191", koma desimal, spasi',JSON.stringify(X.tempel('-6.9175, 107.6191'))==='[-6.9175,107.6191]'&&JSON.stringify(X.tempel('-6,9175 107,6191'))==='[-6.9175,107.6191]',[X.tempel('-6.9175, 107.6191'),X.tempel('-6,9175 107,6191')]);
+T('tempel menolak angka tunggal, teks, dan di luar jangkauan',X.tempel('-6.9175')===null&&X.tempel('abc, def')===null&&X.tempel('95, 107')===null&&X.tempel('-6.9, 200')===null&&X.tempel('')===null,null);
+T('tombol Pilih di peta, Hapus titik, dan aksi peta ada; aksi guru dijaga peran',/data-act="aks-peta"/.test(src)&&/data-act="aks-lokhapus"/.test(src)&&src.indexOf("if(a==='aks-peta')")>src.indexOf("if(!aksStafBoleh())return;"),null);
+T('peta memakai pemuat Leaflet PKL (pkLeaflet), bukan salinan skrip lain',/typeof pkLeaflet==='function'\)return pkLeaflet\(cb\)/.test(src),null);
+T('Escape saat peta terbuka tidak menutup lembar absen selfie di belakangnya',/\.pk-zoom,\.aks-peta/.test(src),null);
+const zPeta=+((css.match(/\.aks-peta\{[^}]*z-index:(\d+)/)||[])[1]||0);
+T('peta tampil di atas lembar, lembar pilihan, dan toast',zPeta>zPick&&zPeta>zToast&&zPeta>zOv,{zPeta,zPick,zToast,zOv});
+{
+ const mkEl=()=>{const el={ls:{},kids:{},value:'',textContent:'',className:'',innerHTML:'',removed:false,setAttribute(){},addEventListener(t,f){(el.ls[t]=el.ls[t]||[]).push(f)},remove(){el.removed=true},querySelector(q){return el.kids[q]||(el.kids[q]=mkEl())}};return el};
+ let ovEl=null;const peta={};
+ const mk={addTo(){return mk},on(ev,f){peta['mk'+ev]=f},setLatLng(c){peta.mkpos=c},getLatLng:()=>({lat:0,lng:0})};
+ const ring={addTo(){return ring},setLatLng(){},setRadius(r){peta.ringR=r}};
+ ctx.L={map:()=>({setView(c,z){peta.view=[c,z];return this},on(ev,f){peta[ev]=f},remove(){peta.removed=true},getZoom:()=>17,invalidateSize(){}}),tileLayer:()=>({addTo(){}}),marker:()=>mk,circle:(c,o)=>{peta.ringR=o.radius;return ring},divIcon:()=>({})};
+ ctx.pkLeaflet=cb=>cb(true);
+ ctx.document.createElement=()=>(ovEl=mkEl());ctx.document.body={contains:()=>true,appendChild:noop};ctx.document.removeEventListener=noop;
+ X.state.mode='siswa';X.state.form={jamMasuk:'07:00',lat:'',lng:'',radius:50,tolak:'tandai'};
+ X.peta();
+ T('peta dibuka dengan radius form (50 m) dan titik awal bawaan bila kosong',peta.ringR===50&&Array.isArray(peta.view)&&peta.view[1]===14,peta);
+ peta.click({latlng:{lat:-6.930709,lng:107.61876}});
+ const rg=ovEl.kids['[data-akp="rad"]'];rg.value='120';rg.ls.input.forEach(f=>f());
+ T('geser radius memperbarui lingkaran di peta',peta.ringR===120,peta.ringR);
+ ovEl.kids['[data-akp="ok"]'].ls.click.forEach(f=>f());
+ T('Gunakan titik ini mengisi lintang, bujur, radius di form dan menutup peta',X.state.form.lat===-6.930709&&X.state.form.lng===107.61876&&X.state.form.radius===120&&ovEl.removed&&peta.removed&&/Tekan tombol simpan/.test(X.state.lokMsg),{f:X.state.form,m:X.state.lokMsg});
+ X.state.form={jamMasuk:'07:00',lat:'-6.9',lng:'107.6',radius:80,tolak:'tandai'};peta.removed=false;X.peta();
+ T('peta dibuka di titik yang sudah tersimpan di form (zoom 17)',peta.view[0][0]===-6.9&&peta.view[0][1]===107.6&&peta.view[1]===17,peta.view);
+ ovEl.kids['[data-akp="x"]'].ls.click.forEach(f=>f());
+ T('Batal menutup peta tanpa mengubah form',ovEl.removed&&X.state.form.lat==='-6.9'&&X.state.form.radius===80,X.state.form);
+ ctx.pkLeaflet=cb=>cb(false);X.peta();
+ T('peta gagal dimuat (offline): pesan jelas, form tidak berubah',/Peta gagal dimuat/.test(ovEl.kids['[data-akp="info"]'].textContent)&&X.state.form.lat==='-6.9',ovEl.kids['[data-akp="info"]'].textContent);
+}
 console.log(process.exitCode?'\nADA YANG GAGAL':'\nSemua lulus');

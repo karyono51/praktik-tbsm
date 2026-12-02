@@ -7,7 +7,7 @@ Beranda siswa: kartu **Kehadiran saya** di bawah ringkasan nilai, berisi status 
 
 ## Alur guru/admin
 Menu **Absensi**, kartu **Absen selfie kelas**:
-1. **Pengaturan**: pilih rombel, isi batas jam masuk (setelahnya "terlambat"), titik sekolah (tombol *Pakai lokasi saya* saat di sekolah) dan radius, lalu **Aktifkan**. Menyimpan juga memperbarui daftar siswa dari anggota rombel (ulangi bila ada siswa pindah). Aturan luar zona: tandai atau tolak; zona hanya dicek bila titik sekolah diisi.
+1. **Pengaturan**: pilih rombel, isi batas jam masuk (setelahnya "terlambat"), titik sekolah (tombol *Pilih di peta* untuk menandai sekolah dan menggeser radius dengan lingkaran zona yang terlihat, atau *Pakai lokasi saya* saat di sekolah, atau tempel koordinat Google Maps ke kolom Lintang) dan radius, lalu **Aktifkan**. Menyimpan juga memperbarui daftar siswa dari anggota rombel (ulangi bila ada siswa pindah). Aturan luar zona: tandai atau tolak; zona hanya dicek bila titik sekolah diisi.
 2. **Rekap bulanan**: H hadir, T terlambat, I izin, S sakit, A tanpa keterangan. Hari kelas = tanggal yang ada siswa masuk.
 3. **Selfie harian**: daftar per siswa dengan miniatur selfie (ketuk untuk memperbesar).
 4. **Link report**: *Buat link kelas* (semua siswa) atau *Link ortu* per siswa di tabel rekap. Tombol Salin dan WhatsApp, Cabut untuk mematikan link. Masa berlaku 30/90/180 hari.

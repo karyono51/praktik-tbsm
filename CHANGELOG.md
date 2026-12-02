@@ -1,3 +1,9 @@
+## Absen selfie kelas: pilih titik sekolah di peta
+- `js/absen-selfie.js`: tombol **Pilih di peta** di Pengaturan, memakai pemuat Leaflet + OpenStreetMap yang sama dengan menu PKL (`pkLeaflet`, dimuat hanya saat diketuk). Di peta: ketuk atau geser pin, cari nama tempat/alamat (atau tempel koordinat), tombol Lokasi saya dengan akurasi GPS, dan **geser radius** dengan lingkaran zona yang langsung berubah. **Gunakan titik ini** mengisi Lintang, Bujur, dan Radius di form; pengaturan baru tersimpan setelah tombol Simpan/Aktifkan ditekan.
+- Tambahan: koordinat salinan Google Maps ditempel ke kolom Lintang dipecah otomatis ke Lintang dan Bujur; tombol **Hapus titik** untuk mematikan cek zona; pesan status di bawah tombol lokasi.
+- `css/absen-selfie.css`: lapisan peta 3300, di atas lembar absen selfie, lembar pilihan, dan toast.
+- `tools/uji-absen-selfie.mjs`: 12 pemeriksaan baru (tempel koordinat, pengisian form dari peta, radius, batal, peta gagal dimuat, urutan lapisan).
+
 ## Absen selfie kelas: dropdown Rombel dan Absen di luar zona bisa dipilih
 - `css/absen-selfie.css`: lembar pilihan dropdown (`.ui-ov`, z-index 1100) dan toast (40) tampil di belakang lembar absen selfie (3000), sehingga Rombel dan \"Absen di luar zona\" tidak bisa dipilih. Kini `.aks-ov~.ui-ov` 3200 dan `.aks-ov~.toast` 3100 (cara yang sama dengan pemindai PDF).
 - `tools/uji-absen-selfie.mjs`: pemeriksaan urutan lapisan.
