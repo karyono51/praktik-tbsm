@@ -1,3 +1,8 @@
+## Laporan ortu: harian, mingguan, dan bulanan
+- `laporan.html`: tiga tab di atas laporan. **Harian** (bawaan) hanya menampilkan siswa yang masuk pada tanggal itu, urut jam masuk, dengan ringkasan "N dari M siswa masuk" dan jumlah terlambat; chip Masuk/Terlambat dan Pulang, ketuk nama untuk foto. Link per siswa menampilkan jam masuk dan jam pulang anak itu. **Mingguan** seperti sebelumnya. **Bulanan** memuat minggu-minggu bulan itu (maks 6, minggu yang belum tiba tidak dibaca), lalu menghitung H/T/I/S/A dengan aturan yang sama seperti server dan lembar guru (satu status per hari, alpa = hari kelas tanpa status), hanya tanggal dalam bulan itu.
+- Hanya `laporan.html` yang berubah. Fungsi `foto-drive` tidak perlu dideploy ulang. Minggu lama disimpan selama halaman terbuka; minggu berjalan dipakai ulang maksimal 1 menit.
+- `tools/uji-laporan.mjs` (baru): 20 pemeriksaan untuk ketiga mode dan link per siswa.
+
 ## Lembar guru Absen selfie kelas dibuat ringkas
 - `js/absen-selfie.js` (`aksRenderStaf`): Pengaturan, Arsip mingguan, dan Link report kini terlipat secara bawaan dengan satu baris ringkasan (ketuk untuk membuka). Terbuka otomatis bila ada perubahan belum disimpan atau pesan galat.
 - Selfie harian hanya menampilkan siswa yang sudah absen ("N dari M siswa sudah absen"); yang belum cukup satu baris nama lewat tombol "Belum absen (n)", tidak lagi 31 baris "Belum ada catatan".

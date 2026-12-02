@@ -33,6 +33,8 @@ button:disabled{opacity:.4;cursor:default}
 .th.kosong{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mu);cursor:default}
 .msg{text-align:center;color:var(--mu);padding:28px 8px}.err{color:var(--bd)}
 .zm{position:fixed;inset:0;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}.zm img{max-width:100%;max-height:100%;border-radius:12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.seg button{min-height:38px;padding:0 6px;font-weight:600}.seg button.on{background:var(--ac);color:var(--sf);border-color:var(--ac)}
+.fw{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mu)}
 footer{color:var(--mu);font-size:12px;text-align:center}
 </style>
 </head>
@@ -42,15 +44,23 @@ footer{color:var(--mu);font-size:12px;text-align:center}
 <script>
 (function(){
 var CFG=window.APP_CONFIG||{},T=(new URLSearchParams(location.search).get('t')||'').trim(),app=document.getElementById('app');
-var ST={minggu:'',data:null,open:{},foto:{},run:0,q:[]};
+var ST={mode:'hari',tgl:'',minggu:'',bln:'',data:null,recs:[],bulan:null,cache:{},open:{},foto:{},run:0,q:[],rn:'',ortu:false,exp:0,tok:0};
 var TIPE={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
 var BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]})}
 function ymd(d){return d.toISOString().slice(0,10)}
-/* laporan per minggu (Senin-Minggu): minggu yang sudah diarsipkan dibaca server dari arsip Drive, hanya minggu berjalan yang dibaca dari database */
-function seninSkrg(){var d=new Date(Date.now()+7*36e5);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return ymd(d)}
-function geser(m,n){var p=m.split('-');return ymd(new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+7*n)))}
-function namaMinggu(m){var a=m.split('-'),f=geser(m,0).split('-'),e=ymd(new Date(Date.UTC(+a[0],+a[1]-1,+a[2]+6))).split('-');return (+a[2])+' '+BLN[+a[1]-1].slice(0,3)+(a[0]!==e[0]?' '+a[0]:'')+' – '+(+e[2])+' '+BLN[+e[1]-1].slice(0,3)+' '+e[0]}
+/* laporan harian, mingguan (Senin-Minggu), dan bulanan. Semuanya dihitung dari data per minggu: minggu yang sudah diarsipkan dibaca server dari arsip Drive, hanya minggu berjalan yang dibaca dari database */
+function tglSkrg(){return ymd(new Date(Date.now()+7*36e5))}
+function seninSkrg(){return senin(tglSkrg())}
+function senin(t){var p=t.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return ymd(d)}
+function addHari(t,n){var p=t.split('-');return ymd(new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n)))}
+function geser(m,n){return addHari(m,7*n)}
+function geserBln(b,n){var p=b.split('-');return ymd(new Date(Date.UTC(+p[0],+p[1]-1+n,1))).slice(0,7)}
+function namaBln(b){var p=b.split('-');return BLN[+p[1]-1]+' '+p[0]}
+function tglPanjang(t){var p=t.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));return HARI[d.getUTCDay()]+', '+(+p[2])+' '+BLN[+p[1]-1]+' '+p[0]}
+function mingguDiBulan(b){var p=b.split('-'),akhir=ymd(new Date(Date.UTC(+p[0],+p[1],0))),s=senin(b+'-01'),L=[];while(s<=akhir){L.push(s);s=addHari(s,7)}return L}
+function namaMinggu(m){var a=m.split('-'),e=addHari(m,6).split('-');return (+a[2])+' '+BLN[+a[1]-1].slice(0,3)+(a[0]!==e[0]?' '+a[0]:'')+' – '+(+e[2])+' '+BLN[+e[1]-1].slice(0,3)+' '+e[0]}
 function tglPendek(t){var p=String(t).split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));return ['Min','Sen','Sel','Rab','Kam','Jum','Sab'][d.getUTCDay()]+', '+(+p[2])+' '+BLN[+p[1]-1].slice(0,3)}
 /* panggil fungsi laporan-ortu (tamu, tanpa login) lewat REST Appwrite */
 async function panggil(p){
@@ -62,34 +72,110 @@ async function panggil(p){
  if(!out.ok)throw new Error(out.error||'Laporan tidak bisa dimuat.');
  return out;
 }
+/* satu minggu dari server; minggu lama disimpan selama halaman terbuka, minggu berjalan dipakai ulang maksimal 1 menit */
+async function ambilMinggu(m){
+ var c=ST.cache[m];
+ if(c&&(m<seninSkrg()||Date.now()-c.ts<60000))return c.d;
+ var d=await panggil({action:'laporan',t:T,minggu:m});
+ ST.cache[m]={d:d,ts:Date.now()};ST.rn=d.rn;ST.ortu=d.ortu;ST.exp=d.exp;
+ return d;
+}
+/* rekap bulan: aturan sama dengan server (satu status per siswa per hari, masuk > izin > sakit; alpa = hari kelas tanpa status), hanya tanggal dalam bulan itu */
+function hitungBulan(ds,b){
+ var rank={masuk:3,izin:2,sakit:1},st={},hari={},nama=ds[0].siswa.map(function(x){return x.n}),rec=[];
+ ds.forEach(function(d){d.rec.forEach(function(r){if(String(r.tgl).slice(0,7)===b)rec.push(r)})});
+ rec.forEach(function(r){
+  if(!rank[r.tipe])return;
+  var k=r.s+'|'+r.tgl,c=st[k];
+  if(!c||rank[r.tipe]>rank[c.tipe]||(r.tipe==='masuk'&&c.tipe==='masuk'&&r.tl&&!c.tl))st[k]={tipe:r.tipe,tl:r.tl};
+  if(r.tipe==='masuk')hari[r.tgl]=1;
+ });
+ var hk=Object.keys(hari),siswa=nama.map(function(n){return {n:n,H:0,T:0,I:0,S:0,A:0}});
+ Object.keys(st).forEach(function(k){var i=+k.split('|')[0],c=st[k],p=siswa[i];if(!p)return;if(c.tipe==='masuk'){p.H++;if(c.tl)p.T++}else if(c.tipe==='izin')p.I++;else p.S++});
+ siswa.forEach(function(p,i){var n=0;hk.forEach(function(t){if(st[i+'|'+t])n++});p.A=hk.length-n});
+ return {hari:hk.length,siswa:siswa,rec:rec};
+}
+function reset(){ST.open=ST.ortu?{0:1}:{}}
 async function muat(){
  if(!T){app.innerHTML='<p class="msg err">Link tidak lengkap. Mintalah link laporan kepada wali kelas.</p>';return}
+ var tok=++ST.tok;
  app.innerHTML='<p class="msg">Memuat laporan…</p>';
- try{ST.data=await panggil({action:'laporan',t:T,minggu:ST.minggu||''});ST.minggu=ST.data.minggu;if(ST.data.ortu)ST.open[0]=1;gambar()}
- catch(e){app.innerHTML='<p class="msg err">'+esc(e.message)+'</p>'}
+ try{
+  if(ST.mode==='hari'){
+   var d=await ambilMinggu(senin(ST.tgl));if(tok!==ST.tok)return;
+   ST.data=d;ST.recs=d.rec.filter(function(r){return r.tgl===ST.tgl});
+  }else if(ST.mode==='minggu'){
+   var w=await ambilMinggu(ST.minggu);if(tok!==ST.tok)return;
+   ST.data=w;
+  }else{
+   var L=mingguDiBulan(ST.bln).filter(function(m){return m<=tglSkrg()}),ds=[];
+   for(var i=0;i<L.length;i++){
+    app.innerHTML='<p class="msg">Memuat laporan… minggu '+(i+1)+' dari '+L.length+'</p>';
+    ds.push(await ambilMinggu(L[i]));if(tok!==ST.tok)return;
+   }
+   ST.bulan=hitungBulan(ds,ST.bln);
+  }
+  if(!ST.open||ST.fresh!==ST.mode){ST.fresh=ST.mode;reset()}
+  gambar();
+ }catch(e){if(tok===ST.tok)app.innerHTML='<p class="msg err">'+esc(e.message)+'</p>'}
 }
+function ganti(mode){ST.mode=mode;ST.fresh='';muat()}
 function gambar(){
- var D=ST.data,ds='';
- var tot=D.siswa.reduce(function(a,s){return a+s.H},0);
- var h='<div><h1>'+(D.ortu?esc(D.siswa[0].n):'Laporan kehadiran')+'</h1><p class="sub">'+esc(D.rn)+' · absen selfie · berlaku s.d. '+esc(D.exp?new Date(D.exp).toISOString().slice(0,10):'')+'</p></div>';
- h+='<div class="card"><div class="bulan"><button id="pv" aria-label="Minggu sebelumnya">‹</button><b>'+esc(namaMinggu(ST.minggu))+'</b><button id="nx" aria-label="Minggu berikutnya"'+(ST.minggu>=seninSkrg()?' disabled':'')+'>›</button></div>'+
-  '<div class="stat"><div><b>'+D.hari+'</b><span>hari kelas minggu ini (ada siswa masuk)</span></div><div><b>'+(D.ortu?D.siswa[0].H:tot)+'</b><span>'+(D.ortu?'hari hadir':'total kehadiran')+'</span></div></div></div>';
- h+='<div class="card">'+D.siswa.map(function(s,i){
-  var pct=D.hari?Math.round(100*s.H/D.hari):0;
-  return '<div class="sw"><button class="nm" data-i="'+i+'" aria-expanded="'+(!!ST.open[i])+'"><span class="n">'+esc(s.n)+'</span><span class="p">'+(D.hari?pct+'% hadir':'–')+' '+(ST.open[i]?'▴':'▾')+'</span></button>'+
-   '<div class="chips"><span class="c h">Hadir '+s.H+'</span>'+(s.T?'<span class="c t">Terlambat '+s.T+'</span>':'')+(s.I?'<span class="c i">Izin '+s.I+'</span>':'')+(s.S?'<span class="c s">Sakit '+s.S+'</span>':'')+(s.A?'<span class="c a">Tanpa keterangan '+s.A+'</span>':'')+'</div>'+
-   (ST.open[i]?rinci(i):'')+'</div>'}).join('')+'</div>';
- h+='<footer>Laporan ini diperbarui otomatis dari absen selfie siswa (per minggu; minggu lama dibaca dari arsip). Keterangan lebih lanjut hubungi wali kelas.</footer>';
+ var h='<div><h1>'+(ST.ortu&&ST.data.siswa[0]?esc(ST.data.siswa[0].n):'Laporan kehadiran')+'</h1><p class="sub">'+esc(ST.rn)+' · absen selfie · berlaku s.d. '+esc(ST.exp?new Date(ST.exp).toISOString().slice(0,10):'')+'</p></div>';
+ var M=ST.mode,label,dis,ar;
+ if(M==='hari'){label=tglPanjang(ST.tgl);dis=ST.tgl>=tglSkrg();ar='Hari'}
+ else if(M==='minggu'){label=namaMinggu(ST.minggu);dis=ST.minggu>=seninSkrg();ar='Minggu'}
+ else{label=namaBln(ST.bln);dis=ST.bln>=tglSkrg().slice(0,7);ar='Bulan'}
+ h+='<div class="card"><div class="seg" role="tablist">'+[['hari','Harian'],['minggu','Mingguan'],['bulan','Bulanan']].map(function(x){return '<button data-mode="'+x[0]+'" class="'+(M===x[0]?'on':'')+'" aria-pressed="'+(M===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'+
+  '<div class="bulan"><button id="pv" aria-label="'+ar+' sebelumnya">‹</button><b>'+esc(label)+'</b><button id="nx" aria-label="'+ar+' berikutnya"'+(dis?' disabled':'')+'>›</button></div>';
+ if(M==='hari')h+=kartuHari();else h+=kartuDaftar(M==='minggu'?{hari:ST.data.hari,siswa:ST.data.siswa,rec:ST.data.rec,sat:'minggu'}:{hari:ST.bulan.hari,siswa:ST.bulan.siswa,rec:ST.bulan.rec,sat:'bulan'});
+ h+='<footer>Laporan ini diperbarui otomatis dari absen selfie siswa (minggu lama dibaca dari arsip). Keterangan lebih lanjut hubungi wali kelas.</footer>';
  app.innerHTML=h;
- document.getElementById('pv').onclick=function(){ST.minggu=geser(ST.minggu,-1);ST.open=D.ortu?{0:1}:{};muat()};
- document.getElementById('nx').onclick=function(){ST.minggu=geser(ST.minggu,1);ST.open=D.ortu?{0:1}:{};muat()};
+ app.querySelectorAll('[data-mode]').forEach(function(b){b.onclick=function(){ganti(b.dataset.mode)}});
+ var arah=function(n){if(M==='hari')ST.tgl=addHari(ST.tgl,n);else if(M==='minggu')ST.minggu=geser(ST.minggu,n);else ST.bln=geserBln(ST.bln,n);ST.fresh='';muat()};
+ document.getElementById('pv').onclick=function(){arah(-1)};
+ document.getElementById('nx').onclick=function(){arah(1)};
  app.querySelectorAll('.nm').forEach(function(b){b.onclick=function(){var i=+b.dataset.i;ST.open[i]=!ST.open[i];gambar()}});
  app.querySelectorAll('.th[data-i]').forEach(function(im){im.onclick=function(){zoom(im.dataset.i)}});
  antre();
 }
-function rinci(i){
- var R=ST.data.rec.filter(function(r){return r.s===i});
- if(!R.length)return '<p class="sub" style="margin-top:8px">Belum ada catatan minggu ini.</p>';
+/* harian: hanya siswa yang masuk hari itu, urut jam masuk */
+function kartuHari(){
+ var D=ST.data,per={};
+ ST.recs.forEach(function(r){(per[r.s]=per[r.s]||[]).push(r)});
+ var ada=Object.keys(per).map(Number).filter(function(i){return per[i].some(function(r){return r.tipe==='masuk'})});
+ var jm=function(i){var m=per[i].filter(function(r){return r.tipe==='masuk'}).sort(function(a,b){return String(a.jam).localeCompare(String(b.jam))})[0];return m};
+ ada.sort(function(a,b){return String(jm(a).jam).localeCompare(String(jm(b).jam))||D.siswa[a].n.localeCompare(D.siswa[b].n,'id')});
+ var tl=ada.filter(function(i){return jm(i).tl}).length;
+ var h;
+ if(ST.ortu){
+  var m=ada.length?jm(ada[0]):null,pl=ada.length?per[ada[0]].filter(function(r){return r.tipe==='pulang'}).sort(function(a,b){return String(b.jam).localeCompare(String(a.jam))})[0]:null;
+  h='<div class="stat"><div><b>'+(m?esc(m.jam):'–')+'</b><span>jam masuk'+(m&&m.tl?' (terlambat)':'')+'</span></div><div><b>'+(pl?esc(pl.jam):'–')+'</b><span>jam pulang</span></div></div></div>';
+ }else{
+  h='<div class="stat"><div><b>'+ada.length+' dari '+D.siswa.length+'</b><span>siswa masuk</span></div><div><b>'+tl+'</b><span>terlambat</span></div></div></div>';
+ }
+ h+='<div class="card">';
+ if(!ada.length)return h+'<p class="msg">'+(ST.ortu?'Belum ada catatan masuk pada tanggal ini.':'Belum ada siswa yang masuk pada tanggal ini.')+'</p></div>';
+ return h+ada.map(function(i){
+  var m=jm(i),pl=per[i].filter(function(r){return r.tipe==='pulang'}).sort(function(a,b){return String(b.jam).localeCompare(String(a.jam))})[0];
+  return '<div class="sw"><button class="nm" data-i="'+i+'" aria-expanded="'+(!!ST.open[i])+'"><span class="n">'+esc(D.siswa[i].n)+'</span><span class="p">'+(ST.open[i]?'▴':'▾')+'</span></button>'+
+   '<div class="chips"><span class="c '+(m.tl?'t':'h')+'">'+(m.tl?'Terlambat ':'Masuk ')+esc(m.jam)+'</span>'+(pl?'<span class="c">Pulang '+esc(pl.jam)+'</span>':'')+(m.lok==='tidak'?'<span class="c t">Di luar lokasi</span>':'')+'</div>'+
+   (ST.open[i]?rinci(i,ST.recs.filter(function(r){return r.tipe==='masuk'||r.tipe==='pulang'}),'Belum ada catatan.'):'')+'</div>'}).join('')+'</div>';
+}
+/* mingguan dan bulanan: semua siswa, ringkasan H/T/I/S/A */
+function kartuDaftar(V){
+ var tot=V.siswa.reduce(function(a,s){return a+s.H},0),sat=V.sat;
+ var h='<div class="stat"><div><b>'+V.hari+'</b><span>hari kelas '+sat+' ini (ada siswa masuk)</span></div><div><b>'+(ST.ortu?V.siswa[0].H:tot)+'</b><span>'+(ST.ortu?'hari hadir':'total kehadiran')+'</span></div></div></div>';
+ h+='<div class="card">'+V.siswa.map(function(s,i){
+  var pct=V.hari?Math.round(100*s.H/V.hari):0;
+  return '<div class="sw"><button class="nm" data-i="'+i+'" aria-expanded="'+(!!ST.open[i])+'"><span class="n">'+esc(s.n)+'</span><span class="p">'+(V.hari?pct+'% hadir':'–')+' '+(ST.open[i]?'▴':'▾')+'</span></button>'+
+   '<div class="chips"><span class="c h">Hadir '+s.H+'</span>'+(s.T?'<span class="c t">Terlambat '+s.T+'</span>':'')+(s.I?'<span class="c i">Izin '+s.I+'</span>':'')+(s.S?'<span class="c s">Sakit '+s.S+'</span>':'')+(s.A?'<span class="c a">Tanpa keterangan '+s.A+'</span>':'')+'</div>'+
+   (ST.open[i]?rinci(i,V.rec,'Belum ada catatan '+sat+' ini.'):'')+'</div>'}).join('')+'</div>';
+ return h;
+}
+function rinci(i,recs,kosong){
+ var R=recs.filter(function(r){return r.s===i});
+ if(!R.length)return '<p class="sub" style="margin-top:8px">'+esc(kosong)+'</p>';
  var per={},urut=[];R.forEach(function(r){if(!per[r.tgl]){per[r.tgl]=[];urut.push(r.tgl)}per[r.tgl].push(r)});
  return urut.map(function(t){
   var A=per[t];
@@ -97,7 +183,7 @@ function rinci(i){
    A.filter(function(a){return a.f}).map(function(a){var d=ST.foto[a.i];return d?'<img class="th" data-i="'+esc(a.i)+'" src="'+d+'" alt="Selfie">':(d===0?'<div class="th kosong">tidak ada</div>':'<div class="th kosong" data-muat="'+esc(a.i)+'">foto…</div>')}).join('')+'</div>'}).join('');
 }
 /* tanggal catatan dikirim agar server bisa membuka foto dari arsip bila catatannya sudah dihapus dari database */
-function tglFoto(id){var r=(ST.data&&ST.data.rec||[]).filter(function(x){return x.i===id})[0];return r?r.tgl:''}
+function tglFoto(id){var ks=Object.keys(ST.cache);for(var k=0;k<ks.length;k++){var r=ST.cache[ks[k]].d.rec.filter(function(x){return x.i===id})[0];if(r)return r.tgl}return ''}
 /* foto diambil bertahap (maks 3 sekaligus) hanya untuk siswa yang dibuka */
 function antre(){
  app.querySelectorAll('[data-muat]').forEach(function(el){var id=el.dataset.muat;if(!ST.foto[id]&&ST.foto[id]!==0&&ST.q.indexOf(id)<0)ST.q.push(id)});
@@ -111,7 +197,9 @@ function pompa(){
  }
 }
 function zoom(id){var d=ST.foto[id];if(!d)return;var z=document.createElement('div');z.className='zm';z.innerHTML='<img alt="Selfie">';z.firstChild.src=d;z.onclick=function(){z.remove()};document.body.appendChild(z)}
-muat();
+ST.tgl=tglSkrg();ST.minggu=seninSkrg();ST.bln=tglSkrg().slice(0,7);
+window.LAPX={ST:ST,muat:muat,ganti:ganti,hitungBulan:hitungBulan,mingguDiBulan:mingguDiBulan};
+window.LAPX.siap=muat();
 })();
 </script>
 </body>
