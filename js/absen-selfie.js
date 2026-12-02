@@ -11,7 +11,7 @@ PKC.absenkelas='pkl_catat';PKC.selfiekelas='pkl';
 if(!PK.D.absenkelas)PK.D.absenkelas=[];
 if(!PK.D.selfiekelas)PK.D.selfiekelas=[];
 var AKS_DEF='XTSM1',AKS_JEDA=10*60000,AKS_JEDA_PADAT=2*60000,AKS_PADAT=[['06:30','07:00'],['14:00','14:30']],AKS_TIPE={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
-var AKS={t:0,busy:0,local:0,sig:'',ov:null,rb:'',bulan:'',tgl:'',f:null,msg:'',gps:null,gpsMsg:'',tautan:[],tautanMuat:0,durasi:30,form:null,formSig:'',dirty:0,lokMsg:'',tm:0,tries:0,hari:''};
+var AKS={t:0,busy:0,local:0,sig:'',ov:null,rb:'',bulan:'',tgl:'',f:null,msg:'',gps:null,gpsMsg:'',tautan:[],tautanMuat:0,durasi:30,form:null,formSig:'',dirty:0,lokMsg:'',tm:0,tries:0,hari:'',buka:{}};
 
 /* ---------- logika murni (diuji di tools/uji-absen-selfie.mjs) ---------- */
 function aksNorm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
@@ -40,7 +40,7 @@ function aksToken(){
  return s+Date.now().toString(36).slice(-8);
 }
 function aksUrl(tok){var b=location.href.split('#')[0].split('?')[0];b=b.slice(0,b.lastIndexOf('/')+1);return b+'laporan.html?t='+encodeURIComponent(tok)}
-window.AKSX={norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa};
+window.AKSX={norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
@@ -221,12 +221,12 @@ function aksKartuArsip(){
  if(typeof actRole!=='function'||actRole()!=='admin'||!Cloud.on)return '';
  akaAkun();if(!AKA.mg)AKA.mg=aksSenin(null,true);
  var st=AKA.st===3?'Arsip gagal dimuat, rekap minggu lama bisa belum lengkap ('+AKA.pesan+'). ':AKA.st<2?'Memuat arsip dari Drive… ':'Arsip terbaca ('+AKA.L.length+' catatan). ';
- return '<div class="card"><b>Arsip mingguan (hemat bacaan Appwrite)</b>'+
+ return aksLipat('arsip','Arsip mingguan','hemat bacaan Appwrite',
   '<div class="note">Minggu yang sudah selesai disimpan ke Drive sebagai JSON. Laporan orangtua membaca minggu itu dari Drive, bukan dari Appwrite. Setelah terarsip dan terverifikasi, catatannya bisa dihapus dari Appwrite; foto selfie tetap di Drive.</div>'+
   '<label class="f">Pilih tanggal dalam minggu<input type="date" data-aksarm="1" value="'+esc(AKA.mg)+'"></label>'+
   '<div class="note">'+esc(AKA.mg)+' s.d. '+esc(aksAkhirMg(AKA.mg))+'</div>'+
   '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn small" data-act="aks-arsip">Arsipkan ke Drive</button><button type="button" class="btn small danger" data-act="aks-arhapus">Hapus dari Appwrite</button><button type="button" class="btn small" data-act="aks-arsegar">Segarkan arsip</button></div>'+
-  '<div class="note" role="status">'+esc(st)+esc(AKA.hasil||'')+'</div></div>';
+  '<div class="note" role="status">'+esc(st)+esc(AKA.hasil||'')+'</div>');
 }
 function akaPesan(t,sn){
  var p=[t.d+' catatan '+sn+' dihapus sekarang'];
@@ -306,13 +306,17 @@ function aksFormSinkron(rb,s){
 }
 function aksFormUbah(){AKS.dirty=1}
 function aksIdsRombel(rb){try{return abSiswa(rb).map(function(u){return u.id})}catch(e){return []}}
+/* bagian yang jarang dipakai dilipat supaya lembar guru tidak panjang; paksa=true membukanya (mis. ada pesan galat) */
+function aksLipat(key,judul,ringkas,isi,paksa){
+ var b=!!(paksa||(AKS.buka&&AKS.buka[key]));
+ return '<div class="card"><button type="button" class="aks-lh" data-act="aks-lipat" data-v="'+key+'" aria-expanded="'+(b?'true':'false')+'"><b>'+judul+'</b><span class="note">'+esc(ringkas||'')+'</span><span class="aks-ch" aria-hidden="true">'+(b?'▴':'▾')+'</span></button>'+(b?'<div class="aks-lb">'+isi+'</div>':'')+'</div>';
+}
 function aksRenderStaf(){
  var o=aksOv(),sc=o.scrollTop,rb=aksRbAktif(),ops=aksOpsRombel(),op=ops.filter(function(x){return x.key===rb})[0],s=aksSetRb(rb),F=aksFormSinkron(rb,aksSetRb(rb));
  var h='<div class="aks-bar"><b>Absen selfie kelas</b><button type="button" class="btn small" data-act="aks-tutup">Tutup</button></div><div class="aks-body">';
  if(!ops.length){o.innerHTML=h+'<div class="card"><p class="muted">Belum ada rombel. Buat rombel dan anggotanya di Administrasi Akademik (menu Kelas) terlebih dahulu.</p></div></div>';return}
  /* pengaturan */
- h+='<div class="card"><div class="row sb"><b>Pengaturan</b>'+(s&&s.aktif!==false?'<span class="pill ok">Aktif · '+(s.ids||[]).length+' siswa</span>':'<span class="pill plain">Belum aktif</span>')+'</div>'+
-  '<label class="f">Rombel<select data-aksf="rb">'+ops.map(function(x){return '<option value="'+esc(x.key)+'"'+(x.key===rb?' selected':'')+'>'+esc(x.nama)+'</option>'}).join('')+'</select></label>'+
+ var pgIsi='<label class="f">Rombel<select data-aksf="rb">'+ops.map(function(x){return '<option value="'+esc(x.key)+'"'+(x.key===rb?' selected':'')+'>'+esc(x.nama)+'</option>'}).join('')+'</select></label>'+
   '<div class="aks-two"><label class="f">Batas jam masuk<input type="time" data-aksf="jamMasuk" value="'+esc(F.jamMasuk)+'"></label>'+
   '<label class="f">Radius (m)<input type="number" min="30" max="1000" data-aksf="radius" value="'+esc(F.radius)+'"></label></div>'+
   '<div class="aks-two"><label class="f">Lintang sekolah<input data-aksf="lat" inputmode="decimal" value="'+esc(F.lat)+'" placeholder="-6.9175"></label>'+
@@ -321,32 +325,36 @@ function aksRenderStaf(){
   '<div class="note" data-aks-lokmsg>'+esc(AKS.lokMsg||'Ketuk Pilih di peta untuk menandai sekolah, atau tempel koordinat dari Google Maps (mis. -6.9175, 107.6191) ke kolom Lintang.')+'</div>'+
   '<label class="f">Absen di luar zona<select data-aksf="tolak"><option value="tandai"'+(F.tolak==='tandai'?' selected':'')+'>Terima, tandai "Di luar lokasi"</option><option value="tolak"'+(F.tolak==='tolak'?' selected':'')+'>Tolak (siswa tidak bisa mengirim)</option></select></label>'+
   '<div class="note">Zona hanya dicek bila titik sekolah diisi. Batas jam masuk menandai absen masuk setelahnya sebagai terlambat. Menyimpan juga memperbarui daftar siswa dari anggota rombel saat ini ('+(op?op.ids.length:0)+' siswa).</div>'+
-  '<div class="aks-two"><button type="button" class="btn primary" data-act="aks-simpan">'+(s?'Simpan pengaturan':'Aktifkan untuk rombel ini')+'</button>'+(s?'<button type="button" class="btn" data-act="aks-nonaktif">'+(s.aktif===false?'Aktifkan lagi':'Nonaktifkan')+'</button>':'')+'</div></div>';
- if(!s){h+='</div>';o.innerHTML=h;o.scrollTop=sc;return}
+  '<div class="aks-two"><button type="button" class="btn primary" data-act="aks-simpan">'+(s?'Simpan pengaturan':'Aktifkan untuk rombel ini')+'</button>'+(s?'<button type="button" class="btn" data-act="aks-nonaktif">'+(s.aktif===false?'Aktifkan lagi':'Nonaktifkan')+'</button>':'')+'</div>';
+ if(!s){h+='<div class="card"><div class="row sb"><b>Pengaturan</b><span class="pill plain">Belum aktif</span></div>'+pgIsi+'</div></div>';o.innerHTML=h;o.scrollTop=sc;return}
+ h+=aksLipat('set','Pengaturan',(s.aktif!==false?'Aktif':'Nonaktif')+' · '+(s.ids||[]).length+' siswa · batas masuk '+(F.jamMasuk||'-'),pgIsi,AKS.dirty);
  var ids=s.ids||[],recs=pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),R=aksRekap(ids,recs,AKS.bulan);
  var urut=ids.slice().sort(function(a,b){return aksNamaSiswa(a).localeCompare(aksNamaSiswa(b),'id')});
  /* rekap */
  h+='<div class="card"><div class="row sb"><b>Rekap bulanan</b><input type="month" data-aksf="bulan" value="'+esc(AKS.bulan)+'" aria-label="Bulan"></div><div class="note">'+R.hari+' hari kelas (ada siswa masuk). H hadir, T terlambat, I izin, S sakit, A tanpa keterangan.</div>'+
   '<div class="aks-tab"><table><thead><tr><th>Siswa</th><th>H</th><th>T</th><th>I</th><th>S</th><th>A</th><th></th></tr></thead><tbody>'+
-  urut.map(function(id){var p=R.per[id];return '<tr><td>'+esc(aksNamaSiswa(id))+'</td><td>'+p.H+'</td><td>'+p.T+'</td><td>'+p.I+'</td><td>'+p.S+'</td><td>'+p.A+'</td><td><button type="button" class="link" data-act="aks-link" data-v="'+esc(id)+'">Link ortu</button></td></tr>'}).join('')+'</tbody></table></div></div>';
- /* harian */
+  urut.map(function(id){var p=R.per[id];return '<tr><td>'+esc(aksNamaSiswa(id))+'</td><td>'+p.H+'</td><td>'+p.T+'</td><td>'+p.I+'</td><td>'+p.S+'</td><td>'+p.A+'</td><td><button type="button" class="link" data-act="aks-link" data-v="'+esc(id)+'" title="Link ortu">Link</button></td></tr>'}).join('')+'</tbody></table></div></div>';
+ /* harian: hanya siswa yang sudah absen; yang belum cukup satu baris nama */
  var hr=recs.filter(function(x){return x.tanggal===AKS.tgl});
- h+='<div class="card"><div class="row sb"><b>Selfie harian</b><input type="date" data-aksf="tgl" value="'+esc(AKS.tgl)+'" aria-label="Tanggal"></div>'+
-  (urut.map(function(id){
+ var baris=function(id){
    var A=hr.filter(function(x){return x.sid===id}).sort(function(a,b){return String(a.jam).localeCompare(String(b.jam))});
-   return '<div class="aks-row"><div class="grow"><b>'+esc(aksNamaSiswa(id))+'</b><div class="note">'+(A.length?A.map(function(a){return esc(AKS_TIPE[a.tipe]||a.tipe)+' '+esc(a.jam||'')+(a.telat?' (terlambat)':'')+(a.lokasi==='tidak'?' (di luar lokasi)':'')+(a.cat?' · '+esc(a.cat):'')}).join(' · '):'Belum ada catatan')+'</div></div>'+
-    A.filter(function(a){return a.foto||a.fotoAda}).map(function(a){var src=pkFotoSrc(a);return '<img class="aks-th" data-aksimg="'+esc(a.id)+'" data-act="aks-zoom" data-v="'+esc(a.id)+'" '+(src?'src="'+src+'" ':'')+'alt="Selfie '+esc(aksNamaSiswa(id))+'">'}).join('')+'</div>'}).join('')||'')+'</div>';
+   return '<div class="aks-row"><div class="grow"><b>'+esc(aksNamaSiswa(id))+'</b><div class="note">'+A.map(function(a){return esc(AKS_TIPE[a.tipe]||a.tipe)+' '+esc(a.jam||'')+(a.telat?' (terlambat)':'')+(a.lokasi==='tidak'?' (di luar lokasi)':'')+(a.cat?' · '+esc(a.cat):'')}).join(' · ')+'</div></div>'+
+    A.filter(function(a){return a.foto||a.fotoAda}).map(function(a){var src=pkFotoSrc(a);return '<img class="aks-th" data-aksimg="'+esc(a.id)+'" data-act="aks-zoom" data-v="'+esc(a.id)+'" '+(src?'src="'+src+'" ':'')+'alt="Selfie '+esc(aksNamaSiswa(id))+'">'}).join('')+'</div>'};
+ var sdh=urut.filter(function(id){return hr.some(function(x){return x.sid===id})}),blm=urut.filter(function(id){return sdh.indexOf(id)<0});
+ h+='<div class="card"><div class="row sb"><b>Selfie harian</b><input type="date" data-aksf="tgl" value="'+esc(AKS.tgl)+'" aria-label="Tanggal"></div><div class="note">'+sdh.length+' dari '+urut.length+' siswa sudah absen.</div>'+
+  sdh.map(baris).join('')+
+  (blm.length?'<button type="button" class="aks-lh aks-blm" data-act="aks-lipat" data-v="belum" aria-expanded="'+(AKS.buka.belum?'true':'false')+'"><span>Belum absen ('+blm.length+')</span><span class="aks-ch" aria-hidden="true">'+(AKS.buka.belum?'▴':'▾')+'</span></button>'+(AKS.buka.belum?'<div class="note aks-lb">'+blm.map(function(id){return esc(aksNamaSiswa(id))}).join(', ')+'</div>':''):'')+'</div>';
  /* link report */
  var L=AKS.tautan.filter(function(x){return x.rb===rb});
  h+=aksKartuArsip();
- h+='<div class="card"><b>Link report untuk orangtua/wali</b><div class="note">Halaman laporan (rekap kehadiran + foto selfie) bisa dibuka tanpa login oleh siapa pun yang memegang link. Link kelas menampilkan <b>semua siswa</b> rombel ini; untuk privasi, kirim <b>Link ortu</b> per siswa (di tabel rekap) ke orangtua yang bersangkutan. Link bisa dicabut kapan saja.</div>'+
+ h+=aksLipat('link','Link report orangtua/wali',L.length+' link','<div class="note">Halaman laporan (rekap kehadiran + foto selfie) bisa dibuka tanpa login oleh siapa pun yang memegang link. Link kelas menampilkan <b>semua siswa</b> rombel ini; untuk privasi, kirim <b>Link ortu</b> per siswa (di tabel rekap) ke orangtua yang bersangkutan. Link bisa dicabut kapan saja.</div>'+
   '<div class="aks-two"><label class="f">Berlaku<select data-aksf="durasi">'+[30,90,180].map(function(d){return '<option value="'+d+'"'+(AKS.durasi===d?' selected':'')+'>'+d+' hari</option>'}).join('')+'</select></label>'+
   '<div style="display:flex;align-items:flex-end"><button type="button" class="btn primary" data-act="aks-link" data-v="">Buat link kelas</button></div></div>'+
   (AKS.msg?'<div class="note aks-err" role="alert">'+esc(AKS.msg)+'</div>':'')+
   (L.length?L.sort(function(a,b){return b.ts-a.ts}).map(function(x){var mati=x.exp&&x.exp<Date.now();
    return '<div class="aks-row"><div class="grow"><b>'+(x.sid?'Ortu · '+esc(aksNamaSiswa(x.sid)):'Kelas · '+esc(x.rn||''))+'</b><div class="note">Dibuat '+esc(ymd(x.ts))+' · '+(mati?'<span class="aks-err">kedaluwarsa</span>':'berlaku s.d. '+esc(ymd(x.exp)))+'</div></div>'+
     '<div class="aks-act"><button type="button" class="btn small" data-act="aks-salin" data-v="'+esc(x.id)+'">Salin</button><button type="button" class="btn small" data-act="aks-wa" data-v="'+esc(x.id)+'">WhatsApp</button>'+(x.sid?'':'<button type=\"button\" class=\"btn small\" data-act=\"aks-grup\" data-v=\"'+esc(x.id)+'\">Bagikan ke grup</button>')+'<button type="button" class="btn small" data-act="aks-cabut" data-v="'+esc(x.id)+'">Cabut</button></div></div>'}).join(''):
-   '<p class="muted">'+(Cloud.on?(AKS.tautanMuat?'Belum ada link untuk rombel ini.':'Memuat…'):'Link report butuh koneksi Appwrite.')+'</p>')+'</div>';
+   '<p class="muted">'+(Cloud.on?(AKS.tautanMuat?'Belum ada link untuk rombel ini.':'Memuat…'):'Link report butuh koneksi Appwrite.')+'</p>'),!!AKS.msg);
  h+='</div>';
  o.innerHTML=h;o.scrollTop=sc;
  AKS.tries=0;aksIsiFoto();
@@ -491,6 +499,7 @@ document.addEventListener('click',function(e){
  if(a==='aks-buka'){aksBukaSiswa();return}
  if(a==='aks-staf'){aksBukaStaf();return}
  if(a==='aks-tutup'){aksTutup();return}
+ if(a==='aks-lipat'){AKS.buka=AKS.buka||{};AKS.buka[v]=!AKS.buka[v];aksRenderStaf();return}
  if(a==='aks-tipe'){if(AKS.f){var hd=function(t){return t==='masuk'||t==='pulang'};if(hd(AKS.f.tipe)!==hd(v))AKS.f.foto='';AKS.f.tipe=v;AKS.msg='';aksRenderSiswa()}return}
  if(a==='aks-foto'){var inp=AKS.ov&&AKS.ov.querySelector('[data-aksfoto]');if(inp)inp.click();return}
  if(a==='aks-gps'){aksGps();aksRenderSiswa();return}

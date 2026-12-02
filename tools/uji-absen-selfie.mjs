@@ -230,6 +230,7 @@ console.log('Arsip mingguan di lembar guru (hemat bacaan Appwrite)');
  ctx.PK.D.absenkelas=[{id:'e1',sid:'s1',tanggal:'2026-11-24'},{id:'e9',sid:'s1',tanggal:'2026-12-01'}];
  let resp={};ctx.ldCall=async(p)=>{panggil.push(p);const r=resp[p.action];if(r instanceof Error)throw r;return typeof r==='function'?r(p):r};
  st.mode='';ctx.Cloud.on=true;ctx.S.user={id:'adm',nama:'Admin'};
+ st.buka=st.buka||{};st.buka.arsip=true;/* kartu arsip terlipat secara bawaan */
  peran='admin';const kad=X.kartuArsip();peran='guru';const kadGuru=X.kartuArsip();peran='admin';
  T('kartu arsip: admin tersambung server melihat tombol arsip, hapus, segarkan; guru tidak',kad.includes('data-act="aks-arsip"')&&kad.includes('data-act="aks-arhapus"')&&kad.includes('data-act="aks-arsegar"')&&kadGuru==='',null);
  T('minggu bawaan = Senin minggu lalu (2 Des 2026 -> 23 Nov); tanggal mana pun -> Senin',X.seninMg(null,true)==='2026-11-23'&&X.seninMg('2026-11-29')==='2026-11-23'&&X.seninMg('2026-11-30')==='2026-11-30',null);
@@ -295,5 +296,26 @@ console.log('Hemat kuota baca (siswa)');
  T('menu PKL siswa: pkl_catat hanya jenis absen dan jurnal (absen kelas tidak ikut terbaca)',/\['pkl_catat',\[Q\.equal\('sid',\[me\]\),Q\.equal\('jenis',\['absen','jurnal'\]\)\]\]/.test(sp),null);
  T('pkLoad siswa tidak mengosongkan absen kelas dan setelan kelas yang dimuat absen-selfie.js',/if\(!staf&&\(k==='absenkelas'\|\|k==='selfiekelas'\)\)return;/.test(sp),null);
  ctx.Cloud={on:false};
+}
+
+/* ---------- lembar guru dibuat ringkas ---------- */
+console.log('Lembar guru ringkas');
+{
+ const ov={innerHTML:'',scrollTop:0,querySelectorAll:()=>[],querySelector:()=>null,setAttribute:()=>{},remove:()=>{}};
+ X.state.ov=null;X.state.rb='';ctx.document.createElement=()=>ov;ctx.document.body={contains:()=>true,appendChild:()=>{}};
+ ctx.abPilihan=()=>[{key:'XTSM1',nama:'X TSM-1',ids:['a','b','c']}];ctx.pkUser=id=>({nama:'Siswa '+id.toUpperCase()});ctx.Cloud={on:false};
+ const setAsli=sets.splice(0,sets.length,{id:'s1',rb:'XTSM1',ids:['a','b','c'],aktif:true,jamMasuk:'07:00',radius:50});
+ const hari=ctx.pkToday();ctx.PK.D.absenkelas=[{id:'r1',sid:'a',tanggal:hari,tipe:'masuk',jam:'06:50'}];
+ X.state.tgl=hari;X.state.bulan=hari.slice(0,7);X.state.tautan=[];X.state.buka={};X.state.dirty=0;X.state.msg='';
+ X.renderStaf();let h=ov.innerHTML;
+ T('pengaturan terlipat: tidak ada kolom lintang/radius, ada ringkasan',!/data-aksf="lat"/.test(h)&&/Aktif · 3 siswa/.test(h),null);
+ T('selfie harian: ringkasan "1 dari 3 siswa sudah absen"',/1 dari 3 siswa sudah absen/.test(h),null);
+ T('selfie harian: yang belum absen tidak dibuat baris "Belum ada catatan"',!/Belum ada catatan/.test(h)&&/Belum absen \(2\)/.test(h)&&!/Siswa B, Siswa C/.test(h),null);
+ T('arsip dan link terlipat, tombol Link ortu tetap di rekap',/data-v="link"/.test(h)&&!/Buat link kelas/.test(h)&&/data-act="aks-link"/.test(h),null);
+ X.state.buka={belum:true,set:true,link:true};X.renderStaf();h=ov.innerHTML;
+ T('dibuka: daftar belum absen satu baris, pengaturan dan link tampil',/Siswa B, Siswa C/.test(h)&&/data-aksf="lat"/.test(h)&&/Buat link kelas/.test(h),null);
+ X.state.buka={};X.state.msg='gagal';X.renderStaf();
+ T('ada pesan galat: bagian link terbuka otomatis',/Buat link kelas/.test(ov.innerHTML),null);
+ X.state.msg='';sets.splice(0,sets.length,...setAsli);
 }
 console.log(process.exitCode?'\nADA YANG GAGAL':'\nSemua lulus');
