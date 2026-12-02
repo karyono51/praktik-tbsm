@@ -1,6 +1,6 @@
 # Membuat database Appwrite dari HP (Termux)
 
-Aplikasi sudah terhubung ke project `6af2a76d00199ba40ab0` (lihat `js/config.js`). Yang belum ada hanya database dan koleksinya. Skrip `tools/setup-appwrite.mjs` membuat semuanya dari `appwrite.json`, tanpa Appwrite CLI.
+Aplikasi sudah terhubung ke project `6b08f9a2001e88fb5ac6` (lihat `js/config.js`). Yang belum ada hanya database dan koleksinya. Skrip `tools/setup-appwrite.mjs` membuat semuanya dari `appwrite.json`, tanpa Appwrite CLI.
 
 ## 1. Buat API key (sekali pakai)
 Appwrite Console (Chrome, aktifkan *Situs desktop*) > project **Pakar 1501** > **Overview** > **Integrations** > **API keys** > **Create API key**.
