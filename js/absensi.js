@@ -148,8 +148,21 @@ function abTampil(u){
  var ov=document.createElement('div');ov.id='abkartu';ov.className='ui-ov bp-ov';
  ov.innerHTML='<div class="bp-sheet abs-sheet" role="dialog" aria-modal="true" aria-label="Barcode absensi"><div class="bp-h"><span>Barcode absensi</span><button type="button" class="bp-x" data-ab2="x">Tutup</button></div><div class="abs-body"><div class="abs-img"></div><p class="note">Naikkan kecerahan layar lalu tunjukkan ke guru. Guru juga bisa memindai gambar kartu yang disimpan di galeri.</p><div class="row"><button type="button" class="btn primary grow" data-ab2="simpan">Simpan gambar</button></div></div></div>';
  document.body.appendChild(ov);
- var cv=abKartu(u);cv.style.cssText='width:auto;max-width:100%;max-height:52vh;height:auto;border-radius:14px;border:1px solid var(--line)';
- ov.querySelector('.abs-img').appendChild(cv);
+ var cv,CSS='width:auto;max-width:100%;max-height:52vh;height:auto;border-radius:14px;border:1px solid var(--line)';
+ function gambarKartu(){
+  var c=abKartu(u),host=ov.querySelector('.abs-img');c.style.cssText=CSS;
+  if(cv&&cv.parentNode)cv.parentNode.replaceChild(c,cv);else host.appendChild(c);
+  cv=c;
+ }
+ gambarKartu();
+ /* siswa membuka kartu dari menu tanpa melewati Beranda: muat dulu data rombel absen selfie, lalu gambar ulang kartu */
+ try{
+  if(S.user&&u.id===S.user.id&&typeof aksMuatSiswa==='function'){
+   var ulang=function(){if(document.body.contains(ov))gambarKartu()};
+   Promise.resolve(aksMuatSiswa(true)).then(ulang,ulang);
+   setTimeout(ulang,2500);
+  }
+ }catch(e){}
  ov.addEventListener('click',function(e){
   var b=e.target.closest('[data-ab2]');if(!b&&e.target!==ov)return;
   var a=b&&b.dataset.ab2;
