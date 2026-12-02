@@ -1,3 +1,7 @@
+## Login: pesan galat jelas saat fungsi akun-admin bermasalah
+- `js/core.js`: bila fungsi `akun-admin` (aksi `profil`) tidak bisa dipakai lalu koleksi `akun` menolak (401), login kini berhenti dengan pesan yang menyebut penyebabnya (fungsi belum terpasang, Execute access bukan Users, atau profil tidak bisa dimuat) dan sesi keluar, bukan lagi teks mentah Appwrite \"The current user is not authorized to perform the requested action.\". Alasan teknis tercatat di konsol (`Cloud.fnAlasan`). Galat selain 401 tidak diubah.
+- `tools/uji-profil-fungsi.mjs`: 8 menjadi 13 pemeriksaan.
+
 ## Absen selfie kelas X TSM 1 dan link report untuk orangtua/wali
 - `js/absen-selfie.js`, `css/absen-selfie.css`: kartu **Kehadiran saya** di Beranda siswa, tepat di bawah ringkasan nilai, menyatu dengan tombol **Barcode saya**. Hanya muncul untuk siswa di rombel yang diaktifkan guru (bawaan: X TSM 1). Absen Masuk/Pulang dengan selfie langsung dari kamera (berkas lama >10 menit ditolak), jam perangkat, dan GPS; Izin/Sakit boleh tanpa foto. Alur mengacu absen selfie PKL; zona sekolah dan batas jam masuk (terlambat) opsional.
 - Guru/admin: kartu **Absen selfie kelas** di menu Absensi (pengaturan rombel, rekap bulanan H/T/I/S/A, selfie harian, pembuatan link). Tanpa koleksi baru: `pkl_catat` jenis `absenkelas`, `pkl` jenis `selfiekelas`, `pkl_nilai` jenis `tautan`.

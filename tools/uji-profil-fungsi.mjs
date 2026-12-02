@@ -20,11 +20,12 @@ ctx.window = ctx; vm.createContext(ctx);
 vm.runInContext('var Cloud={acc:null,' + src.slice(i0, i1).replace(/,\s*$/, '') + '};', ctx);
 const C = ctx.Cloud;
 C.logout = async () => { loggedOut++; };
-C.list = async () => { listCalls++; return []; };
-C.db = { createDocument: async () => { createCalls++; } };
+let tolakAkun = null, tolakBuat = null;
+C.list = async () => { listCalls++; if (tolakAkun) throw tolakAkun; return []; };
+C.db = { createDocument: async () => { createCalls++; if (tolakBuat) throw tolakBuat; } };
 const R = (status, body) => ({ responseStatusCode: status, responseBody: JSON.stringify(body) });
 const me = (e) => ({ email: e, name: 'N' });
-const reset = () => { listCalls = createCalls = loggedOut = 0; fnThrow = null; };
+const reset = () => { listCalls = createCalls = loggedOut = 0; fnThrow = null; tolakAkun = null; tolakBuat = null; };
 
 console.log('Profil lewat fungsi akun-admin');
 reset(); resp = R(200, { ok: true, doc: { $id: 's1', nama: 'Siswa', peran: 'siswa' } });
@@ -52,5 +53,28 @@ ok('fungsi belum dipasang: admin pertama memakai cara lama', !err && listCalls =
 reset(); resp = R(500, { ok: false });
 err = null; try { await C.resolve(me('s@x.id')); } catch (e) { err = e; }
 ok('galat server 500: tidak jatuh ke cara lama, pesan coba lagi', err && /Coba lagi/.test(err.message) && listCalls === 0);
+
+console.log('Pesan galat jelas saat profil gagal (bukan galat mentah Appwrite)');
+const MENTAH = 'The current user is not authorized to perform the requested action.';
+const tolak401 = () => Object.assign(new Error(MENTAH), { code: 401 });
+reset(); fnThrow = Object.assign(new Error('Function not found'), { code: 404 }); tolakAkun = tolak401();
+err = null; try { await C.resolve(me('s@x.id')); } catch (e) { err = e; }
+ok('fungsi tidak ada + koleksi akun menolak: pesan "belum terpasang", keluar', err && /belum terpasang/.test(err.message) && !/not authorized/i.test(err.message) && loggedOut === 1, err && err.message);
+
+reset(); fnThrow = Object.assign(new Error('x'), { code: 401 }); tolakAkun = tolak401();
+err = null; try { await C.resolve(me('s@x.id')); } catch (e) { err = e; }
+ok('fungsi menolak akses (401): pesan Execute access harus Users', err && /Execute access/.test(err.message) && loggedOut === 1, err && err.message);
+
+reset(); resp = R(400, { ok: false, error: 'Aksi tidak dikenal.' }); tolakAkun = tolak401();
+err = null; try { await C.resolve(me('s@x.id')); } catch (e) { err = e; }
+ok('fungsi versi lama (400) + koleksi menolak: pesan profil tidak bisa dimuat', err && /tidak bisa dimuat/.test(err.message) && loggedOut === 1, err && err.message);
+
+reset(); fnThrow = Object.assign(new Error('Function not found'), { code: 404 }); tolakBuat = tolak401();
+err = null; try { await C.resolve(me('admin@x.id')); } catch (e) { err = e; }
+ok('admin pertama gagal membuat dokumen akun: pesan jelas, keluar', err && /belum terpasang/.test(err.message) && loggedOut === 1 && createCalls === 1, err && err.message);
+
+reset(); tolakAkun = Object.assign(new Error('Network down'), { code: 0 }); resp = R(400, { ok: false });
+err = null; try { await C.resolve(me('s@x.id')); } catch (e) { err = e; }
+ok('galat lain (bukan 401) tidak diubah dan tidak memaksa keluar', err && err.message === 'Network down' && loggedOut === 0, err && err.message);
 
 console.log('\n' + lulus + ' lulus, ' + gagal + ' gagal'); process.exit(gagal ? 1 : 0);

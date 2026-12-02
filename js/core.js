@@ -112,7 +112,7 @@ var Cloud={on:CLOUD_ON,busy:false,
   p.catch(function(){if(self._lc[k]===e)delete self._lc[k]});
   return p.then(function(a){return a.slice()})},
  _listRaw:async function(col,extra){var out=[],cur=null,LIM=500;for(;;){var q=[Appwrite.Query.limit(LIM)].concat(extra||[]);if(cur)q.push(Appwrite.Query.cursorAfter(cur));var r=await this.db.listDocuments(CFG.DB,col,q);out=out.concat(r.documents);if(r.documents.length<LIM)return out;cur=r.documents[r.documents.length-1].$id}},
- profilFn:async function(){try{
+ profilFn:async function(){this.fnAlasan='';try{
    var cl=(this.acc&&this.acc.client)||new Appwrite.Client().setEndpoint(CFG.APPWRITE_ENDPOINT).setProject(CFG.APPWRITE_PROJECT);
    var ex=await new Appwrite.Functions(cl).createExecution(CFG.FN_AKUN||'akun-admin',JSON.stringify({action:'profil'}),false,'/','POST',{'content-type':'application/json'});
    var j={};try{j=JSON.parse(ex.responseBody||'{}')}catch(e){}
@@ -121,7 +121,13 @@ var Cloud={on:CLOUD_ON,busy:false,
    if(st===404&&/belum terdaftar/i.test(j.error||''))return {belum:true};
    if(st===403&&/nonaktif/i.test(j.error||''))return {nonaktif:true};
    if(st>=500)throw new Error('Server sedang bermasalah. Coba lagi sebentar lagi.');
-   return null}catch(e){if(e&&e.code===404)return null;if(e&&/Server sedang/.test(e.message||''))throw e;return null}},
+   this.fnAlasan=(st===401||st===403)?'izin':'respon';
+   return null}catch(e){if(e&&e.code===404){this.fnAlasan='tidak-ada';return null}if(e&&/Server sedang/.test(e.message||''))throw e;this.fnAlasan=(e&&(e.code===401||e.code===403))?'izin':'respon';return null}},
+ /* Pesan jelas bila profil tidak bisa dimuat (fungsi akun-admin bermasalah lalu koleksi akun menolak), bukan galat mentah Appwrite. */
+ profilGalat:function(){var a=this.fnAlasan;
+  return a==='tidak-ada'?'Fungsi akun-admin belum terpasang di project Appwrite ini. Hubungi admin.'
+   :a==='izin'?'Fungsi akun-admin menolak akses (Execute access harus Users). Hubungi admin.'
+   :'Profil akun tidak bisa dimuat. Pastikan fungsi akun-admin berjalan dan akun Anda sudah didaftarkan admin (admin pertama: beri label admin di Console).'},
  resolve:async function(me){
   var em=me.email.toLowerCase(),adm=em===String(CFG.ADMIN_EMAIL||'').toLowerCase();
   /* Profil diambil lewat fungsi server akun-admin (aksi profil): izin baca/buat koleksi akun tidak lagi terbuka untuk siswa.
@@ -130,11 +136,13 @@ var Cloud={on:CLOUD_ON,busy:false,
   if(fn&&fn.doc)return fromDoc(fn.doc);
   if(fn&&fn.belum&&!adm){await this.logout();throw new Error('Email ini belum terdaftar. Minta guru atau admin menambahkan akun Anda terlebih dahulu.')}
   if(fn&&fn.nonaktif){await this.logout();throw new Error('Akun dinonaktifkan. Hubungi admin.')}
-  var f=await this.list('akun',[Appwrite.Query.equal('email',[em])]);
+  var self=this,tolak=async function(e){if(e&&(e.code===401||/not authorized/i.test(String(e.message||'')))){console.warn('Profil gagal, alasan fungsi:',self.fnAlasan,e);try{await self.logout()}catch(x){}throw new Error(self.profilGalat())}throw e};
+  var f;try{f=await this.list('akun',[Appwrite.Query.equal('email',[em])])}catch(e){await tolak(e)}
   if(f[0])return fromDoc(f[0]);
   if(!adm&&CFG.PENDAFTARAN_TERBUKA===false){await this.logout();throw new Error('Email ini belum terdaftar. Minta guru atau admin menambahkan akun Anda terlebih dahulu.')}
   var p={id:uid(),nama:me.name||em,username:em.split('@')[0],email:em,peran:adm?'admin':'siswa',kelas:'X',aktif:true,sekolah:adm?'ALL':(schKode()||'')};
-  await this.db.createDocument(CFG.DB,'akun',p.id,pick(p,FA));p.r=1;return p},
+  try{await this.db.createDocument(CFG.DB,'akun',p.id,pick(p,FA))}catch(e){await tolak(e)}
+  p.r=1;return p},
  enter:async function(me){var p=await this.resolve(me);this.authId=me.$id;try{localStorage.setItem('tbsm-auth',JSON.stringify({sid:p.id,auth:me.$id}))}catch(e){}if(p.aktif===false){await this.logout();throw new Error('Akun dinonaktifkan. Hubungi admin.')}
   S.user=p;S.users=[p];
   var staf=roleList(p).some(function(r){return r!=='siswa'&&r!=='proktor'});
