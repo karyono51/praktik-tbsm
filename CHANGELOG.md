@@ -1,3 +1,12 @@
+## Absensi: daftar siswa lebih ringkas, ringkasan bisa menyaring, tombol pindai selalu terjangkau
+- `js/absensi.js`: baris siswa dipadatkan dalam satu kartu berdaftar (sekitar sepertiga lebih pendek), dengan garis penanda warna status di tepi kiri. Tombol status terpilih diberi tanda centang dan kontras yang benar; **Izin kini biru**, tidak lagi sama hijau dengan Hadir.
+- Ringkasan baru: bilah kemajuan berwarna dan enam penyaring (Semua, Belum, Hadir, Sakit, Izin, Alpa) yang menampilkan jumlah; ketuk untuk menyaring daftar. Nomor urut siswa tetap sesuai daftar penuh. Penyaring kembali ke Semua saat rombel, tanggal, atau jenis berganti.
+- Aksi massal **Sisanya Hadir (n)** (baru, dengan konfirmasi) dan **Sisanya Alpa (n)** pindah ke bawah ringkasan, tidak lagi di dasar daftar.
+- **Scan kamera** dan **Scan dari galeri** kini di bilah yang menempel di dasar layar dan memuat hitungan "tercatat". Tombol Hapus sesi dan teks bantuan (dilipat jadi "Cara pakai") tetap di bawah daftar.
+- Tanggal: kolom tanggal diberi ruang lebih lebar sehingga tidak terpotong, ditambah nama hari lengkap dan tombol ‹ › untuk pindah satu hari.
+- Tidak ada perubahan data, koleksi Appwrite, atau fungsi. Nama tindakan lama (`abst`, `abkode`, `abscan`, `abalpa`, `abhapus`) tetap.
+- `tools/uji-absensi.mjs`: 10 pemeriksaan baru (ringkasan, penyaring, hari, aksi massal).
+
 ## Beranda publik: UI/UX dirapikan, tombol login dikurangi
 - Tombol Masuk dikurangi dari 4 menjadi 1 yang terlihat sekaligus: tombol besar di kartu utama. Tombol "Masuk warga sekolah" di kartu sekolah dan tombol melayang di bawah (menutupi isi) dihapus. Setelah kartu utama tergulir, muncul bilah atas tipis berisi nama aplikasi dan satu tombol Masuk kecil (`.pb-top`); keduanya tidak pernah tampak bersamaan.
 - Kartu utama: tombol Masuk selebar kartu, "Coba alat bantu gratis" (gulir halus ke alat), tombol Pasang di HP pindah ke kaki halaman, chip dipadatkan agar muat satu baris, dekorasi tidak menimpa tombol.

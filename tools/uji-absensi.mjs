@@ -22,7 +22,7 @@ const ctx={console,JSON,Math,Date,Array,Object,String,Number,Error,Promise,parse
 ctx.window=ctx; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(new URL('../js/core.js',import.meta.url),'utf8').match(/function unAngka[^\n]*/)[0],ctx);
 vm.runInContext(fs.readFileSync(new URL('../js/qr.js',import.meta.url),'utf8'),ctx);
-vm.runInContext(fs.readFileSync(new URL('../js/absensi.js',import.meta.url),'utf8')+';this.__x={AB,abIsi,abUrai,abCek,abProses,abSet,abRec,abPay,abBaris,abDocId,abSiswa,abRekapData,abHitungSesi,viewAbsensi,abLembar,abViewRekap,abBuatDet,abMuat,abNative,abPilihan,abRbSiswa,abNamaRombel,abKunci,abInit}',ctx);
+vm.runInContext(fs.readFileSync(new URL('../js/absensi.js',import.meta.url),'utf8')+';this.__x={AB,abIsi,abUrai,abCek,abProses,abSet,abRec,abPay,abBaris,abDocId,abSiswa,abRekapData,abHitungSesi,viewAbsensi,abLembar,abViewRekap,abBuatDet,abMuat,abNative,abPilihan,abRbSiswa,abNamaRombel,abKunci,abInit,abGeser,abHariIndo}',ctx);
 const X=ctx.__x; X.abInit(); X.AB.tgl='2026-11-26'; X.AB.rk.bulan='2026-11';
 const ids=l=>l.map(u=>u.id).join();
 
@@ -135,3 +135,23 @@ T('cadangan jsQR: foto galeri besar diperkecil ke 1400',gambar.w===1400&&gambar.
 ctx.jsQR=()=>null;
 T('jsQR tidak menemukan kode: daftar kosong',(await det.detect({width:100,height:100})).length===0,0);
 T('abMuat langsung benar bila jsQR sudah ada',(await X.abMuat())===true,0);
+
+/* tampilan daftar: ringkasan, penyaring, hari, aksi massal */
+ROMBEL=[{id:'rb1',nama:'X TBSM 1',tingkat:'X',aktif:true,tahunId:'t1',anggota:['s1','s2','s5']}];
+ctx.S.users=[siswa('s1','Andi','X'),siswa('s2','Budi','X'),siswa('s5','Eko','X')];ctx.S.observasi=[];
+X.AB.rb='rb1';X.AB.tgl='2026-12-02';X.AB.j='h';X.AB.f='all';X.AB.tab='sesi';X.abInit();
+X.abSet('rb1','2026-12-02','h','s1','H',{m:'m'});X.abSet('rb1','2026-12-02','h','s2','I',{m:'m'});
+let v2=X.viewAbsensi();
+T('ringkasan: 2 / 3 dicatat, enam penyaring, bilah pindai menempel',/2 \/ 3<\/b> sudah dicatat/.test(v2)&&(v2.match(/data-act="abf"/g)||[]).length===6&&/class="abbar"/.test(v2)&&/data-act="abscan"/.test(v2)&&/id="abfile"/.test(v2),0);
+T('baris siswa diberi penanda status (Hadir, Izin, belum)',/st-ok/.test(v2)&&/st-info/.test(v2)&&/st-none/.test(v2),0);
+T('hari terbaca: Rabu, 2 Des 2026',/Rabu, 2 Des 2026/.test(v2),0);
+T('aksi massal Sisanya Hadir dan Sisanya Alpa muncul bila ada yang belum',/data-act="abhadir"/.test(v2)&&/data-act="abalpa"/.test(v2)&&/Sisanya Hadir \(1\)/.test(v2),0);
+T('geser hari: sebelum dan sesudah, lintas bulan',X.abGeser('2026-12-01',-1)==='2026-11-30'&&X.abGeser('2026-12-31',1)==='2027-01-01',[X.abGeser('2026-12-01',-1),X.abGeser('2026-12-31',1)]);
+X.AB.f='B';v2=X.viewAbsensi();
+T('saring Belum: hanya Eko, nomor asli 3 tetap',/3\. Eko/.test(v2)&&!/1\. Andi/.test(v2)&&(v2.match(/data-act="abst"/g)||[]).length===4,0);
+X.AB.f='S';v2=X.viewAbsensi();
+T('saring tanpa hasil: pesan kosong dan tombol Tampilkan semua',/Tidak ada siswa dengan status ini/.test(v2)&&/data-act="abf" data-v="all"/.test(v2),0);
+X.abSet('rb1','2026-12-02','h','s5','A',{m:'m'});X.AB.f='all';v2=X.viewAbsensi();
+T('semua tercatat: tanpa aksi massal, lencana Lengkap',!/data-act="abhadir"/.test(v2)&&!/data-act="abalpa"/.test(v2)&&/Lengkap/.test(v2),0);
+X.AB.f='zzz';X.viewAbsensi();
+T('penyaring tak dikenal kembali ke Semua',X.AB.f==='all',X.AB.f);

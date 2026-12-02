@@ -40,3 +40,11 @@ Tanpa koleksi atau atribut Appwrite baru. Sesi disimpan di koleksi `observasi` (
 - `js/absensi.js` seluruh fitur; dimuat setelah `observasi-ukk.js`. `js/menu-dasbor.js` (kelompok Absensi dan Barcode saya) dan `js/views.js` (ubin beranda) disesuaikan.
 - `tools/pasang-jsqr.sh` memasang pemindai cadangan iPhone.
 - Uji: `node tools/uji-absensi.mjs`.
+
+## Tampilan daftar sesi (guru/admin)
+- **Ringkasan**: bilah kemajuan dan enam penyaring (Semua, Belum, Hadir, Sakit, Izin, Alpa). Ketuk angka untuk menyaring; ketuk lagi untuk kembali ke Semua.
+- **Sisanya Hadir / Sisanya Alpa**: menandai hanya siswa yang belum punya status, dengan konfirmasi.
+- **Bilah pindai** di dasar layar: Scan kamera, Scan dari galeri, dan hitungan tercatat.
+- **Tanggal**: nama hari ditampilkan, tombol ‹ › memindah satu hari.
+- Warna status: Hadir hijau, Sakit oranye, Izin biru, Alpa merah; tombol terpilih bertanda centang.
+
