@@ -120,8 +120,8 @@ function abKartu(u){
  g.fillText(nama,W/2,y);
  g.font='28px sans-serif';g.fillStyle='#444';
  var rmb=String(abRombelNama(u)),sub;
- while(rmb.length>3&&g.measureText('Rombel '+rmb+'  ·  '+unAngka(u.username)).width>W-60)rmb=rmb.slice(0,-2);
- sub='Rombel '+rmb+'  ·  '+unAngka(u.username);
+ while(rmb.length>3&&g.measureText(rmb).width>W-60)rmb=rmb.slice(0,-2);
+ sub=rmb;
  g.fillText(sub,W/2,y+46);
  g.font='20px sans-serif';g.fillStyle='#777';
  g.fillText('Tunjukkan ke guru saat absensi. Jangan dibagikan.',W/2,H-30);
@@ -146,7 +146,7 @@ function abTampil(u){
  if(!u)return;
  var old=document.getElementById('abkartu');if(old)old.remove();
  var ov=document.createElement('div');ov.id='abkartu';ov.className='ui-ov bp-ov';
- ov.innerHTML='<div class="bp-sheet abs-sheet" role="dialog" aria-modal="true" aria-label="Barcode absensi"><div class="bp-h"><span>Barcode · '+esc(u.nama)+'</span><button type="button" class="bp-x" data-ab2="x">Tutup</button></div><div class="abs-body"><div class="abs-img"></div><p class="note">Naikkan kecerahan layar lalu tunjukkan ke guru. Guru juga bisa memindai gambar kartu yang disimpan di galeri.</p><div class="row"><button type="button" class="btn primary grow" data-ab2="simpan">Simpan gambar</button></div></div></div>';
+ ov.innerHTML='<div class="bp-sheet abs-sheet" role="dialog" aria-modal="true" aria-label="Barcode absensi"><div class="bp-h"><span>Barcode absensi</span><button type="button" class="bp-x" data-ab2="x">Tutup</button></div><div class="abs-body"><div class="abs-img"></div><p class="note">Naikkan kecerahan layar lalu tunjukkan ke guru. Guru juga bisa memindai gambar kartu yang disimpan di galeri.</p><div class="row"><button type="button" class="btn primary grow" data-ab2="simpan">Simpan gambar</button></div></div></div>';
  document.body.appendChild(ov);
  var cv=abKartu(u);cv.style.cssText='width:auto;max-width:100%;max-height:52vh;height:auto;border-radius:14px;border:1px solid var(--line)';
  ov.querySelector('.abs-img').appendChild(cv);
