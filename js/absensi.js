@@ -161,6 +161,8 @@ function abTampil(u){
    var ulang=function(){if(document.body.contains(ov))gambarKartu()};
    Promise.resolve(aksMuatSiswa(true)).then(ulang,ulang);
    setTimeout(ulang,2500);
+   /* SEMENTARA (diagnosa): tampilkan keadaan data rombel; hapus setelah masalah ketemu */
+   setTimeout(function(){try{var ss=aksSets(),mine=aksSetSiswa();toast('DIAG v7 | set:'+ss.length+' | saya:'+(mine?'ada rn='+mine.rn:'tidak')+' | rnSaya:'+(AKS.rnSaya||'-')+' | peran:'+actRole()+' | busy:'+AKS.busy+' | cloud:'+(Cloud.on?1:0))}catch(e){toast('DIAG galat: '+e.message)}},3200);
   }
  }catch(e){}
  ov.addEventListener('click',function(e){
