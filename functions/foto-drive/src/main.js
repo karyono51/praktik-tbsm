@@ -1,6 +1,7 @@
 import { arsipAbsen, bacaArsip, hapusArsip, absenSaya, bacaArsipPkl, dokPklArsip } from './arsip.js';
+import { laporanOrtu, laporanFoto } from './laporan.js';
 /* Appwrite Function "foto-drive": menyimpan foto bukti praktik ke Google Drive dan menampilkannya kembali.
-   Runtime Node.js 18+. Execute access: Users. Scopes: users.read, documents.read.
+   Runtime Node.js 18+. Execute access: Any (aksi 'laporan' dan 'laporan-foto' terbuka untuk tamu dengan token; semua aksi lain menolak bila tidak login). Scopes: users.read, documents.read.
    Variabel lingkungan (Settings > Environment variables), JANGAN ditaruh di repo atau js/config.js:
      GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN
      DB_ID            (opsional, bawaan: tbsm)
@@ -250,9 +251,12 @@ async function getPks(callerId, body, auth, key) {
 export default async ({ req, res, error }) => {
   try {
     const callerId = req.headers['x-appwrite-user-id'];
-    if (!callerId) return res.json({ ok: false, error: 'Harus login.' }, 401);
     let body = {};
     try { body = req.bodyJson || JSON.parse(req.bodyText || req.body || '{}'); } catch (e) { return res.json({ ok: false, error: 'Data tidak valid.' }, 400); }
+    // Satu-satunya jalur tanpa login: laporan orangtua/wali (laporan.js). Dijaga token rahasia di database, bukan sesi. Semua aksi lain tetap wajib login.
+    if (body.action === 'laporan') return res.json(await laporanOrtu(body, req.headers['x-appwrite-key'], { aw, accessToken, gfetch, Fail }));
+    if (body.action === 'laporan-foto') return res.json(await laporanFoto(body, req.headers['x-appwrite-key'], { aw, accessToken, gfetch, Fail }));
+    if (!callerId) return res.json({ ok: false, error: 'Harus login.' }, 401);
     if (body.action === 'upload') return res.json(await upload(callerId, body, req.headers['x-appwrite-key']));
     if (body.action === 'getsoal') return res.json(await getSoal(body));
     if (body.action === 'ping') return res.json(await ping());

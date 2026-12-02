@@ -1680,6 +1680,19 @@
           "orders": [
             "ASC"
           ]
+        },
+        {
+          "key": "idx_pkc_tgl",
+          "type": "key",
+          "status": "available",
+          "error": "",
+          "attributes": [
+            "tanggal"
+          ],
+          "lengths": [],
+          "orders": [
+            "ASC"
+          ]
         }
       ]
     },

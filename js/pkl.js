@@ -46,7 +46,7 @@ function pkSlug(x,n){return String(x||'').normalize('NFD').replace(/[\u0300-\u03
 /* Unggah selfie ke Drive lewat fungsi foto-drive (ldCall di lkpd-drive.js). Fungsi belum dipasang: selfie tetap di payload. Galat lain: dilempar, absen diulang nanti. */
 async function pkUploadFoto(o){
  if(!Cloud.on||PKD.off||typeof ldCall!=='function'||typeof o.foto!=='string'||o.foto.indexOf('data:')!==0)return;
- var u=pkUser(o.sid)||S.user||{},nama=['PKL',pkSlug(o.kelas||u.kelas,8),pkSlug(o.nama||u.nama,30),o.tipe||'jurnal',String(o.tanggal||'').replace(/-/g,'')+'-'+String(o.jam||pkJam(o.ts)).replace(':',''),pkSlug(String(o.id).slice(-4),4)].filter(Boolean).join('_');
+ var u=pkUser(o.sid)||S.user||{},nama=[o.rb?'ABSEN':'PKL',pkSlug(o.kelas||u.kelas,8),pkSlug(o.nama||u.nama,30),o.tipe||'jurnal',String(o.tanggal||'').replace(/-/g,'')+'-'+String(o.jam||pkJam(o.ts)).replace(':',''),pkSlug(String(o.id).slice(-4),4)].filter(Boolean).join('_');
  try{
   var r=await ldCall({action:'upload',data:o.foto,nama:nama});
   PKD.cache[r.fileId]=o.foto;o.foto='drive:'+r.fileId;
@@ -77,7 +77,7 @@ async function pkRemote(k,o){
  if(!Cloud.on||!Cloud.db)return true;
  var col=PKC[k];
  try{
-  if(k==='absen'||k==='jurnal')await pkUploadFoto(o);
+  if(k==='absen'||k==='jurnal'||k==='absenkelas')await pkUploadFoto(o);
   var data=pkPack(k,o);
   if(!o.r){
    try{await Cloud.db.createDocument(CFG.DB,col,o.id,data)}

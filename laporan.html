@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Laporan kehadiran siswa</title>
+<style>
+:root{--bg:#f6f7f6;--sf:#fff;--ink:#14201b;--mu:#5d6b64;--ln:#dfe5e1;--ac:#0f7a5a;--ok:#0f7a5a;--okb:#e2f4ec;--wr:#9a5b00;--wrb:#fff1d6;--bd:#b3261e;--bdb:#fde7e5}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1311;--sf:#171d1a;--ink:#e9efec;--mu:#9aa8a1;--ln:#26302b;--ac:#4cc79e;--ok:#6fdcb4;--okb:#12352a;--wr:#f2b45a;--wrb:#3a2a0c;--bd:#ff8a80;--bdb:#3b1613}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:640px;margin:0 auto;padding:16px 14px 48px;display:grid;gap:12px}
+h1{font-size:20px;margin:6px 0 0;line-height:1.25}
+.sub{color:var(--mu);font-size:13px;margin:0}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px}
+.bulan{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bulan b{font-size:16px}
+button{font:inherit;color:inherit;background:var(--sf);border:1px solid var(--ln);border-radius:12px;min-height:40px;padding:0 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.stat div{background:var(--bg);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--mu)}
+.sw{border-top:1px solid var(--ln);padding:10px 0}.sw:first-child{border-top:0}
+.sw>button.nm{width:100%;text-align:left;border:0;background:none;padding:0;min-height:44px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.nm .n{font-weight:600}.nm .p{color:var(--mu);font-size:13px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.c{font-size:12px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--bg);color:var(--mu)}
+.c.h{background:var(--okb);color:var(--ok)}.c.t,.c.i,.c.s{background:var(--wrb);color:var(--wr)}.c.a{background:var(--bdb);color:var(--bd)}
+.hr{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--ln)}
+.hr .tg{min-width:62px;font-weight:600;font-size:13px}.hr .tx{flex:1;font-size:13px;color:var(--mu)}
+.th{width:54px;height:68px;border-radius:10px;border:1px solid var(--ln);object-fit:cover;background:var(--bg);cursor:zoom-in;flex:none}
+.th.kosong{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mu);cursor:default}
+.msg{text-align:center;color:var(--mu);padding:28px 8px}.err{color:var(--bd)}
+.zm{position:fixed;inset:0;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}.zm img{max-width:100%;max-height:100%;border-radius:12px}
+footer{color:var(--mu);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<main id="app"><p class="msg">Memuat laporan…</p></main>
+<script src="js/config.js"></script>
+<script>
+(function(){
+var CFG=window.APP_CONFIG||{},T=(new URLSearchParams(location.search).get('t')||'').trim(),app=document.getElementById('app');
+var ST={bulan:'',data:null,open:{},foto:{},run:0,q:[]};
+var TIPE={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
+var BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function bulanSkrg(){var d=new Date(Date.now()+7*36e5);return d.toISOString().slice(0,7)}
+function geser(b,n){var p=b.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1+n,1));return d.toISOString().slice(0,7)}
+function namaBulan(b){var p=b.split('-');return BLN[+p[1]-1]+' '+p[0]}
+function tglPendek(t){var p=String(t).split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));return ['Min','Sen','Sel','Rab','Kam','Jum','Sab'][d.getUTCDay()]+', '+(+p[2])+' '+BLN[+p[1]-1].slice(0,3)}
+/* panggil fungsi laporan-ortu (tamu, tanpa login) lewat REST Appwrite */
+async function panggil(p){
+ var r=await fetch(String(CFG.APPWRITE_ENDPOINT).replace(/\/$/,'')+'/functions/'+encodeURIComponent(CFG.FN_FOTO||'foto-drive')+'/executions',{method:'POST',
+  headers:{'Content-Type':'application/json','X-Appwrite-Project':CFG.APPWRITE_PROJECT},body:JSON.stringify({body:JSON.stringify(p),async:false,path:'/',method:'POST',headers:{'content-type':'application/json'}})});
+ var ex=await r.json().catch(function(){return {}}),out={};
+ try{out=JSON.parse(ex.responseBody||'{}')}catch(e){}
+ if(!r.ok&&!out.error)throw new Error(ex.message||'Layanan sedang tidak tersedia.');
+ if(!out.ok)throw new Error(out.error||'Laporan tidak bisa dimuat.');
+ return out;
+}
+async function muat(){
+ if(!T){app.innerHTML='<p class="msg err">Link tidak lengkap. Mintalah link laporan kepada wali kelas.</p>';return}
+ app.innerHTML='<p class="msg">Memuat laporan…</p>';
+ try{ST.data=await panggil({action:'laporan',t:T,bulan:ST.bulan||''});ST.bulan=ST.data.bulan;if(ST.data.ortu)ST.open[0]=1;gambar()}
+ catch(e){app.innerHTML='<p class="msg err">'+esc(e.message)+'</p>'}
+}
+function gambar(){
+ var D=ST.data,ds='';
+ var tot=D.siswa.reduce(function(a,s){return a+s.H},0);
+ var h='<div><h1>'+(D.ortu?esc(D.siswa[0].n):'Laporan kehadiran')+'</h1><p class="sub">'+esc(D.rn)+' · absen selfie · berlaku s.d. '+esc(D.exp?new Date(D.exp).toISOString().slice(0,10):'')+'</p></div>';
+ h+='<div class="card"><div class="bulan"><button id="pv" aria-label="Bulan sebelumnya">‹</button><b>'+esc(namaBulan(ST.bulan))+'</b><button id="nx" aria-label="Bulan berikutnya"'+(ST.bulan>=bulanSkrg()?' disabled':'')+'>›</button></div>'+
+  '<div class="stat"><div><b>'+D.hari+'</b><span>hari kelas (ada siswa masuk)</span></div><div><b>'+(D.ortu?D.siswa[0].H:tot)+'</b><span>'+(D.ortu?'hari hadir':'total kehadiran')+'</span></div></div></div>';
+ h+='<div class="card">'+D.siswa.map(function(s,i){
+  var pct=D.hari?Math.round(100*s.H/D.hari):0;
+  return '<div class="sw"><button class="nm" data-i="'+i+'" aria-expanded="'+(!!ST.open[i])+'"><span class="n">'+esc(s.n)+'</span><span class="p">'+(D.hari?pct+'% hadir':'–')+' '+(ST.open[i]?'▴':'▾')+'</span></button>'+
+   '<div class="chips"><span class="c h">Hadir '+s.H+'</span>'+(s.T?'<span class="c t">Terlambat '+s.T+'</span>':'')+(s.I?'<span class="c i">Izin '+s.I+'</span>':'')+(s.S?'<span class="c s">Sakit '+s.S+'</span>':'')+(s.A?'<span class="c a">Tanpa keterangan '+s.A+'</span>':'')+'</div>'+
+   (ST.open[i]?rinci(i):'')+'</div>'}).join('')+'</div>';
+ h+='<footer>Laporan ini diperbarui otomatis dari absen selfie siswa. Keterangan lebih lanjut hubungi wali kelas.</footer>';
+ app.innerHTML=h;
+ document.getElementById('pv').onclick=function(){ST.bulan=geser(ST.bulan,-1);ST.open=D.ortu?{0:1}:{};muat()};
+ document.getElementById('nx').onclick=function(){ST.bulan=geser(ST.bulan,1);ST.open=D.ortu?{0:1}:{};muat()};
+ app.querySelectorAll('.nm').forEach(function(b){b.onclick=function(){var i=+b.dataset.i;ST.open[i]=!ST.open[i];gambar()}});
+ app.querySelectorAll('.th[data-i]').forEach(function(im){im.onclick=function(){zoom(im.dataset.i)}});
+ antre();
+}
+function rinci(i){
+ var R=ST.data.rec.filter(function(r){return r.s===i});
+ if(!R.length)return '<p class="sub" style="margin-top:8px">Belum ada catatan bulan ini.</p>';
+ var per={},urut=[];R.forEach(function(r){if(!per[r.tgl]){per[r.tgl]=[];urut.push(r.tgl)}per[r.tgl].push(r)});
+ return urut.map(function(t){
+  var A=per[t];
+  return '<div class="hr"><span class="tg">'+esc(tglPendek(t))+'</span><span class="tx">'+A.map(function(a){return esc(TIPE[a.tipe])+' '+esc(a.jam)+(a.tl?' (terlambat)':'')+(a.lok==='tidak'?' (di luar lokasi)':'')+(a.cat?' · '+esc(a.cat):'')}).join('<br>')+'</span>'+
+   A.filter(function(a){return a.f}).map(function(a){var d=ST.foto[a.i];return d?'<img class="th" data-i="'+esc(a.i)+'" src="'+d+'" alt="Selfie">':(d===0?'<div class="th kosong">tidak ada</div>':'<div class="th kosong" data-muat="'+esc(a.i)+'">foto…</div>')}).join('')+'</div>'}).join('');
+}
+/* foto diambil bertahap (maks 3 sekaligus) hanya untuk siswa yang dibuka */
+function antre(){
+ app.querySelectorAll('[data-muat]').forEach(function(el){var id=el.dataset.muat;if(!ST.foto[id]&&ST.foto[id]!==0&&ST.q.indexOf(id)<0)ST.q.push(id)});
+ pompa();
+}
+function pompa(){
+ while(ST.run<3&&ST.q.length){
+  var id=ST.q.shift();ST.run++;
+  (function(id){panggil({action:'laporan-foto',t:T,docId:id}).then(function(r){ST.foto[id]=r.data}).catch(function(){ST.foto[id]=0})
+   .then(function(){ST.run--;var el=app.querySelector('[data-muat="'+id+'"]');if(el){if(ST.foto[id]){var im=document.createElement('img');im.className='th';im.dataset.i=id;im.alt='Selfie';im.src=ST.foto[id];im.onclick=function(){zoom(id)};el.replaceWith(im)}else{el.textContent='tidak ada';el.removeAttribute('data-muat')}}pompa()})})(id);
+ }
+}
+function zoom(id){var d=ST.foto[id];if(!d)return;var z=document.createElement('div');z.className='zm';z.innerHTML='<img alt="Selfie">';z.firstChild.src=d;z.onclick=function(){z.remove()};document.body.appendChild(z)}
+muat();
+})();
+</script>
+</body>
+</html>

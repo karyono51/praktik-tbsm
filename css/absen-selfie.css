@@ -1,0 +1,20 @@
+/* absen-selfie.css: lembar absen selfie kelas (siswa dan guru) dan kartu Beranda. Lihat js/absen-selfie.js */
+.aks-kartu{display:block}
+.aks-st{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.aks-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aks-two .btn{width:100%;justify-content:center}
+.aks-ov{position:fixed;inset:0;z-index:3000;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+.aks-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+.aks-body{display:grid;gap:14px;padding:14px 16px 40px;max-width:720px;margin:0 auto}
+.aks-foto{display:grid;gap:10px;justify-items:center}
+.aks-pv{width:min(100%,260px);aspect-ratio:3/4;object-fit:cover;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.aks-kosong{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;text-align:center;padding:12px}
+.aks-foto .aks-two{width:100%}
+.aks-err{color:var(--bad)}
+.aks-tab{overflow-x:auto}
+.aks-tab table{width:100%;border-collapse:collapse;font-size:13px}
+.aks-tab th,.aks-tab td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.aks-tab th:first-child,.aks-tab td:first-child{text-align:left;white-space:normal;min-width:120px}
+.aks-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.aks-th{width:52px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:zoom-in}
+.aks-act{display:flex;gap:6px;flex-wrap:wrap}

@@ -1,0 +1,140 @@
+/* Uji absen selfie kelas dan link report orangtua: node tools/uji-absen-selfie.mjs
+   Bagian 1: aksi laporan di fungsi foto-drive dengan Appwrite dan Drive tiruan (cakupan token, rekap, privasi, foto, paginasi).
+   Bagian 2: js/absen-selfie.js di sandbox (rekap sama dengan server, gerbang rombel, kartu Beranda, token). Kamera dan GPS asli tidak bisa diuji di sini. */
+import fs from 'node:fs'; import vm from 'node:vm';
+const T=(n,c,i)=>{console.log((c?'  ok   ':'  GAGAL ')+n+(c?'':' '+JSON.stringify(i)));if(!c)process.exitCode=1};
+
+/* ---------- Appwrite dan Drive tiruan ---------- */
+const DOCS={pkl_nilai:{},pkl_catat:{}};let tanpaIndeksTgl=false,panggilan=[];
+const jawab=(st,obj)=>({ok:st<400,status:st,json:async()=>obj,headers:{get:()=>'image/jpeg'},arrayBuffer:async()=>Buffer.from('FOTO-DRIVE')});
+globalThis.fetch=async(url,opt)=>{
+ url=String(url);panggilan.push(url);
+ if(url.startsWith('https://oauth2.googleapis.com/token'))return jawab(200,{access_token:'tok',expires_in:3000});
+ if(url.startsWith('https://www.googleapis.com/drive/v3/files/'))return url.includes('FILEHILANG')?jawab(404,{}):jawab(200,{});
+ const u=new URL(url);const m=/collections\/([a-z_]+)\/documents(?:\/([^/?]+))?$/.exec(u.pathname);if(!m)return jawab(404,{message:'?'});
+ const col=DOCS[m[1]];
+ if(m[2]){const d=col[decodeURIComponent(m[2])];return d?jawab(200,d):jawab(404,{message:'tidak ada'})}
+ let L=Object.values(col),lim=100,cur=null;
+ for(const q of u.searchParams.getAll('queries[]')){const o=JSON.parse(q);
+  if(o.method==='equal')L=L.filter(d=>o.values.includes(d[o.attribute]));
+  else if(o.method==='greaterThanEqual'){if(tanpaIndeksTgl)return jawab(400,{message:'Index not found'});L=L.filter(d=>d[o.attribute]>=o.values[0])}
+  else if(o.method==='lessThanEqual'){L=L.filter(d=>d[o.attribute]<=o.values[0])}
+  else if(o.method==='limit')lim=o.values[0];else if(o.method==='cursorAfter')cur=o.values[0]}
+ L.sort((a,b)=>a.$id.localeCompare(b.$id));if(cur){const i=L.findIndex(d=>d.$id===cur);L=L.slice(i+1)}
+ return jawab(200,{documents:L.slice(0,lim)});
+};
+process.env.APPWRITE_ENDPOINT='https://x.test/v1';process.env.APPWRITE_FUNCTION_PROJECT_ID='p';process.env.GOOGLE_CLIENT_ID='a';process.env.GOOGLE_CLIENT_SECRET='b';process.env.GOOGLE_REFRESH_TOKEN='c';
+const fn=await import('../functions/foto-drive/src/main.js');const lp=await import('../functions/foto-drive/src/laporan.js');
+const jalan=async(body,hdr)=>{let out;const res={json:(o,st)=>{out={st:st||200,o}}};await fn.default({req:{bodyJson:body,headers:hdr||{'x-appwrite-key':'K'}},res,error:()=>{}});return out};
+const TK='abcdefghij0123456789klmnopqrstuv',TK2='zzzzzzzzzz0123456789zzzzzzzzzzzz',TKX='kedaluwarsa0123456789abcdefghij',TKM='dicabut000123456789abcdefghijkl';
+const ids=[{id:'s1',nama:'Ahmad'},{id:'s2',nama:'Budi'},{id:'s3',nama:'Citra'}];
+const tautan=(id,p,jenis)=>{DOCS.pkl_nilai[id]={$id:id,jenis:jenis||'tautan',payload:JSON.stringify(p)}};
+tautan(TK,{rb:'rb1',rn:'X TSM 1',sid:'',exp:Date.now()+864e5,aktif:true,ids});
+tautan(TK2,{rb:'rb1',rn:'X TSM 1',sid:'s2',exp:Date.now()+864e5,aktif:true,ids:[ids[1]]});
+tautan(TKX,{rb:'rb1',rn:'X TSM 1',exp:Date.now()-1000,aktif:true,ids});
+tautan(TKM,{rb:'rb1',rn:'X TSM 1',exp:Date.now()+864e5,aktif:false,ids});
+tautan('salahjenis0123456789abcdefghij',{rn:'X',exp:Date.now()+864e5,ids},'cek');
+let n=0;const rec=(sid,tanggal,tipe,jam,x)=>{const id='r'+String(++n).padStart(4,'0');DOCS.pkl_catat[id]={$id:id,jenis:'absenkelas',sid,tanggal,payload:JSON.stringify(Object.assign({tipe,jam,foto:'drive:FILEDRIVE'+id,lokasi:'ya',lat:-6.9,lng:107.6,cat:''},x||{}))}};
+/* 3 hari kelas: 2 Des (s1 masuk, s2 masuk terlambat, s3 sakit), 3 Des (s1 masuk, s2 izin), 4 Des (s1 masuk+pulang) */
+rec('s1','2026-12-02','masuk','06:50');rec('s2','2026-12-02','masuk','07:20',{telat:true});rec('s3','2026-12-02','sakit','',{cat:'demam, surat dokter menyusul',foto:''});
+rec('s1','2026-12-03','masuk','06:55');rec('s2','2026-12-03','izin','',{cat:'acara keluarga',foto:''});
+rec('s1','2026-12-04','masuk','06:58');rec('s1','2026-12-04','pulang','15:10');
+rec('s1','2026-11-30','masuk','06:50');
+DOCS.pkl_catat.pkl1={$id:'pkl1',jenis:'absen',sid:'s1',tanggal:'2026-12-02',payload:JSON.stringify({tipe:'masuk',foto:'drive:FILEPKL'})};
+rec('s9','2026-12-02','masuk','06:00');
+
+console.log('Fungsi foto-drive: aksi laporan (tanpa login)');
+let r=await jalan({action:'laporan',t:TK,bulan:'2026-12'});
+T('link kelas: berhasil',r.st===200&&r.o.ok,r);
+T('hari kelas = 3',r.o.hari===3,r.o.hari);
+const A=r.o.siswa.find(s=>s.n==='Ahmad'),B=r.o.siswa.find(s=>s.n==='Budi'),C=r.o.siswa.find(s=>s.n==='Citra');
+T('Ahmad H3 T0 A0',A.H===3&&A.T===0&&A.A===0,A);
+T('Budi H1 T1 I1 A1',B.H===1&&B.T===1&&B.I===1&&B.A===1,B);
+T('Citra S1 A2',C.S===1&&C.A===2&&C.H===0,C);
+T('hanya bulan diminta (30 Nov tidak masuk)',r.o.rec.every(x=>x.tgl.startsWith('2026-12')),r.o.rec.length);
+T('absen PKL dan siswa luar cakupan tidak ikut',r.o.rec.length===7,r.o.rec.length);
+const js=JSON.stringify(r.o);
+T('link kelas tidak memuat keterangan izin/sakit',!js.includes('demam')&&!js.includes('acara keluarga'),null);
+T('koordinat GPS dan ID siswa tidak dikirim',!js.includes('107.6')&&!js.includes('"s1"')&&!js.includes('sid'),null);
+r=await jalan({action:'laporan',t:TK2,bulan:'2026-12'});
+T('link ortu: hanya satu siswa',r.o.siswa.length===1&&r.o.siswa[0].n==='Budi'&&r.o.ortu===true,r.o);
+T('link ortu memuat keterangan izin anaknya saja',JSON.stringify(r.o).includes('acara keluarga')&&!JSON.stringify(r.o).includes('demam'),null);
+const sama=['kedaluwarsa','dicabut','tidak ada','salah jenis','format salah'];
+const gal=[await jalan({action:'laporan',t:TKX}),await jalan({action:'laporan',t:TKM}),await jalan({action:'laporan',t:'tidakada0123456789abcdefghij'}),await jalan({action:'laporan',t:'salahjenis0123456789abcdefghij'}),await jalan({action:'laporan',t:'../../x'})];
+T('token salah/cabut/kedaluwarsa/jenis lain: 404 dengan pesan seragam',gal.every(g=>g.st===404&&g.o.error===gal[0].o.error),gal.map(g=>g.st+g.o.error));
+T('tanpa token: ditolak',(await jalan({action:'laporan'})).st===404,null);
+T('aksi tak dikenal: tamu 401, pengguna login 400',(await jalan({action:'hapus',t:TK})).st===401&&(await jalan({action:'hapus'},{'x-appwrite-key':'K','x-appwrite-user-id':'u1'})).st===400,null);
+T('tanpa login pengguna tetap jalan (aksi laporan publik)',(await jalan({action:'laporan',t:TK},{'x-appwrite-key':'K'})).st===200,null);
+T('pengguna login juga bisa memakai aksi laporan',(await jalan({action:'laporan',t:TK},{'x-appwrite-key':'K','x-appwrite-user-id':'u1'})).st===200,null);
+for(const a of ['upload','getpkl','getpks','get','getsoal','ping','arsip-absen','absen-saya','baca-arsip','baca-arsip-pkl','hapus-arsip']){const g=await jalan({action:a,docId:'x',fileId:'y',data:'z'},{'x-appwrite-key':'K'});T('tamu ditolak 401 untuk aksi lama: '+a,g.st===401,g)}
+tanpaIndeksTgl=true;
+r=await jalan({action:'laporan',t:TK,bulan:'2026-12'});
+T('indeks tanggal belum ada: tetap jalan lewat saringan di fungsi',r.st===200&&r.o.hari===3&&r.o.rec.length===7,r.st);
+tanpaIndeksTgl=false;
+for(let i=0;i<230;i++)rec('s1','2025-01-'+String(1+i%28).padStart(2,'0'),'izin','');
+r=await jalan({action:'laporan',t:TK,bulan:'2025-01'});
+T('paginasi lebih dari 100 dokumen terbaca semua',r.o.rec.length===230,r.o.rec.length);
+r=await jalan({action:'laporan',t:TK,bulan:'bukan-bulan'});
+T('bulan tidak valid jatuh ke bulan berjalan',r.st===200&&/^\d{4}-\d{2}$/.test(r.o.bulan),r.o.bulan);
+
+console.log('Foto');
+const idDok=Object.keys(DOCS.pkl_catat).find(k=>DOCS.pkl_catat[k].sid==='s1'&&DOCS.pkl_catat[k].tanggal==='2026-12-02'&&DOCS.pkl_catat[k].jenis==='absenkelas');
+r=await jalan({action:'laporan-foto',t:TK,docId:idDok});
+T('foto siswa dalam cakupan: data URL',r.st===200&&/^data:image\/jpeg;base64,/.test(r.o.data),r);
+const idLuar=Object.keys(DOCS.pkl_catat).find(k=>DOCS.pkl_catat[k].sid==='s9');
+T('foto siswa luar cakupan: 404',(await jalan({action:'laporan-foto',t:TK,docId:idLuar})).st===404,null);
+T('foto milik siswa lain pada link per siswa: 404',(await jalan({action:'laporan-foto',t:TK2,docId:idDok})).st===404,null);
+T('selfie PKL (jenis absen) tidak bisa diminta',(await jalan({action:'laporan-foto',t:TK,docId:'pkl1'})).st===404,null);
+T('docId tidak valid: 400',(await jalan({action:'laporan-foto',t:TK,docId:'../x'})).st===400,null);
+T('foto dengan token dicabut: 404',(await jalan({action:'laporan-foto',t:TKM,docId:idDok})).st===404,null);
+DOCS.pkl_catat.inl={$id:'inl',jenis:'absenkelas',sid:'s1',tanggal:'2026-12-05',payload:JSON.stringify({tipe:'masuk',foto:'data:image/jpeg;base64,/9j/AAAA'})};
+r=await jalan({action:'laporan-foto',t:TK,docId:'inl'});
+T('foto tersimpan di database (tanpa Drive) ikut terbaca',r.st===200&&r.o.data==='data:image/jpeg;base64,/9j/AAAA',r);
+DOCS.pkl_catat.jahat={$id:'jahat',jenis:'absenkelas',sid:'s1',tanggal:'2026-12-05',payload:JSON.stringify({tipe:'masuk',foto:'drive:../../etc'})};
+T('penanda foto tidak sah ditolak',(await jalan({action:'laporan-foto',t:TK,docId:'jahat'})).st===404,null);
+
+/* ---------- klien di sandbox ---------- */
+console.log('Klien (js/absen-selfie.js)');
+const noop=()=>{};const listeners={};
+const S={user:{id:'s1',nama:'Ahmad',kelas:'X'},users:[]};let peran='siswa';
+const SET=(ids,aktif)=>({id:'sk1',rb:'rb1',rn:'X TSM 1',ids,aktif,jamMasuk:'07:00'});
+let sets=[SET(['s1','s2'],true)];
+const ctx={console,JSON,Math,Date,Array,Object,String,Number,Error,Promise,Uint8Array,setTimeout,clearTimeout,encodeURIComponent,isNaN,
+ S,PK:{D:{},loaded:false},PKC:{},pkPut:noop,pkList:k=>k==='selfiekelas'?sets:[],pkToday:()=>'2026-12-02',pkJam:()=>'06:55',pkParse:x=>x,pkLoadLocal:noop,pkFlush:async()=>{},pkSaveLocal:noop,pkUser:noop,pkById:noop,pkFotoSrc:()=>'',pkLoad:async()=>{},
+ Cloud:{on:false},actRole:()=>peran,esc:s=>String(s),secHead:(i,t)=>'<h2>'+t+'</h2>',svg:()=>'',ICO:{},toast:noop,uid:()=>'x1',render:noop,
+ viewBeranda:()=>'<section class="strip">NILAI</section><section class="tiles">PINTASAN</section>',viewAbsensi:()=>'<div>ABSEN</div>',
+ location:{href:'https://k.github.io/praktik-tbsm/index.html?s=medina#masuk'},window:{crypto:globalThis.crypto},crypto:globalThis.crypto,
+ navigator:{onLine:true},
+ document:{addEventListener:(t,f)=>{(listeners[t]=listeners[t]||[]).push(f)},body:{contains:()=>false,appendChild:noop},createElement:()=>({}),querySelector:()=>null}};
+ctx.window.AKSX=undefined;vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(new URL('../js/absen-selfie.js',import.meta.url),'utf8'),ctx);
+const X=ctx.window.AKSX;
+T('modul terpasang (AKSX)',!!X,null);
+T('PKC.absenkelas ke pkl_catat, selfiekelas ke pkl',ctx.PKC.absenkelas==='pkl_catat'&&ctx.PKC.selfiekelas==='pkl',ctx.PKC);
+T('norm: "X TSM 1", "x-tsm-1", "X TSM1" sama; "X TSM 2" beda',['X TSM 1','x-tsm-1','X TSM1'].every(s=>X.norm(s)==='XTSM1')&&X.norm('X TSM 2')!=='XTSM1',null);
+T('terlambat setelah batas, tidak bila tepat batas atau batas kosong',X.telat('07:01','07:00')&&!X.telat('07:00','07:00')&&!X.telat('08:00','')&&!X.telat('','07:00'),null);
+const cat=[['s1','2026-12-02','masuk',0],['s2','2026-12-02','masuk',1],['s3','2026-12-02','sakit',0],['s1','2026-12-03','masuk',0],['s2','2026-12-03','izin',0],['s1','2026-12-04','masuk',0],['s1','2026-12-04','pulang',0],['s1','2026-11-30','masuk',0]].map(([sid,tanggal,tipe,telat])=>({sid,tanggal,tipe,telat}));
+const Rk=X.rekap(['s1','s2','s3'],cat,'2026-12'),Rs=lp.rekap(['s1','s2','s3'],cat.map(c=>Object.assign({},c)));
+const dbulan=cat.filter(c=>c.tanggal.startsWith('2026-12'));const Rs2=lp.rekap(['s1','s2','s3'],dbulan);
+T('rekap klien = rekap server',JSON.stringify(Rk.per)===JSON.stringify(Rs2.per)&&Rk.hari===Rs2.hari,[Rk,Rs2]);
+T('rekap: masuk dan izin di hari yang sama dihitung hadir saja',X.rekap(['a'],[{sid:'a',tanggal:'2026-12-01',tipe:'izin'},{sid:'a',tanggal:'2026-12-01',tipe:'masuk'}],'2026-12').per.a.I===0,null);
+const t1=X.token(),t2=X.token();
+T('token acak 32 karakter huruf kecil/angka, unik',/^[a-z0-9]{32}$/.test(t1)&&t1!==t2,[t1,t2]);
+T('token memenuhi pola yang diterima fungsi',/^[a-z0-9]{20,48}$/.test(t1),t1);
+T('url laporan: folder aplikasi + laporan.html?t=',X.url(t1)==='https://k.github.io/praktik-tbsm/laporan.html?t='+t1,X.url(t1));
+const bd=ctx.viewBeranda();
+T('siswa anggota rombel aktif: kartu tepat di bawah ringkasan nilai, di atas pintasan',bd.indexOf('NILAI')<bd.indexOf('Kehadiran saya')&&bd.indexOf('Kehadiran saya')<bd.indexOf('PINTASAN'),bd);
+T('kartu memuat Absen selfie dan Barcode saya dalam satu kartu',/aks-buka/.test(bd)&&/data-act="abme"/.test(bd)&&(bd.match(/class="card"/g)||[]).length===1,bd);
+S.user={id:'s7',nama:'Lain',kelas:'X'};
+T('siswa di luar rombel: tanpa kartu',!ctx.viewBeranda().includes('Kehadiran saya'),null);
+S.user={id:'s1',nama:'Ahmad',kelas:'X'};sets=[SET(['s1'],false)];
+T('rombel dinonaktifkan: tanpa kartu',!ctx.viewBeranda().includes('Kehadiran saya'),null);
+sets=[SET(['s1'],true)];peran='guru';
+T('guru tidak mendapat kartu siswa di Beranda',!ctx.viewBeranda().includes('Kehadiran saya'),null);
+T('menu Absensi guru: kartu Absen selfie kelas di atas isi lama',ctx.viewAbsensi().startsWith('<div class="card">')&&ctx.viewAbsensi().includes('data-act="aks-staf"')&&ctx.viewAbsensi().endsWith('<div>ABSEN</div>'),null);
+peran='siswa';
+T('menu Absensi siswa: tidak ada kartu guru',!ctx.viewAbsensi().includes('aks-staf'),null);
+const src=fs.readFileSync(new URL('../js/absen-selfie.js',import.meta.url),'utf8');
+T('hanya aksi aks-* yang ditangani; aksi guru dijaga peran',/if\(!aksStafBoleh\(\)\)return;\n if\(a==='aks-simpan'\)/.test(src),null);
+T('selfie hadir wajib dari kamera (capture=user) dan berkas lama >10 menit ditolak',/capture="user"/.test(src)&&/>600000/.test(src),null);
+console.log(process.exitCode?'\nADA YANG GAGAL':'\nSemua lulus');
