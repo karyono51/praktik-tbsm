@@ -87,26 +87,11 @@ function viewBeranda(){
  var list=visibleResults().slice().sort(function(a,b){return b.ts-a.ts}),osx=(can('observasi')&&typeof obsVisible==='function')?obsVisible('siswa').map(function(r){var v=+r.skor||0;return {score:v,kompeten:v>=S.kkm}}):[],a=agg(list.concat(osx));
  var tried={};list.forEach(function(r){tried[r.jobId]=1});
  lkRefreshModules();var mine={};(S.lkpd||[]).forEach(function(x){if(isStaff()||x.sid===S.user.id)mine[x.moduleId]=1});
- var kc=kelasBoleh().map(function(c){
-  var ms=LKPD_MODULES.filter(function(m){return m.kelas===c&&(isStaff()||(m.status==='published'&&m.active!==false))}),dn=ms.filter(function(m){return mine[m.id]}).length,pct=ms.length?Math.round(100*dn/ms.length):0;
-  return '<button type="button" class="kcard" data-act="menu" data-v="lkpd:'+c+'"><span class="num" aria-hidden="true">'+c+'</span><span class="kt"><b>'+KELAS[c].judul+'</b><span>'+KELAS[c].sub+'</span><span class="meter" aria-hidden="true"><i style="width:'+pct+'%"></i></span><span class="mono kn">'+dn+' dari '+ms.length+' LKPD '+(isStaff()?'sudah ada pengumpulan':'sudah dikerjakan')+'</span></span></button>'}).join('');
  var tl=[['rekap','Rekap nilai','g1','menu']];if(can('observasi'))tl.push(['observasi','Observasi guru','g1','menu'],['observasi-siswa','Observasi LKPD Praktik','g3','menu'],['observasi-ukk','Observasi UKK','g2','menu']);if(can('observasi')&&(actRole()==='admin'||actRole()==='guru'))tl.push(['absensi','Absensi','g2','menu']);if(can('akun'))tl.push(['akun','Akun','g3','menu']);if(!isStaff())tl.push(['banksoal','Latihan soal','g1','menu']);else if(typeof actRole==='function'&&actRole()!=='siswa')tl.push(['riwayatlatihan','Riwayat latihan','g3','menu']);if(isStaff())tl.push(['akd-guru','Administrasi akademik','g1','menu']);if(actRole()==='admin')tl.push(['pkl','PKL','g2','menu'],['alumni','Alumni','g3','menu'],['pindai-pdf','Pindai PDF','g4','pkl-pindai']);if(actRole()==='siswa')tl.push(['absensi','Absensi','g2','menu']);if(actRole()==='guru'||(actRole()==='siswa'&&S.user.kelas==='XII'))tl.push(['pkl','PKL','g3','menu']);tl.push(['cbtonline','CBT Online','g2','menu'],['drawer','Menu','g4','drawer']);
  var tlMenu=tl.filter(function(t){return t[3]==='drawer'});tl=tl.filter(function(t){return t[3]!=='drawer'}).sort(function(a,b){return String(a[1]).localeCompare(String(b[1]),'id',{sensitivity:'base'})}).concat(tlMenu);
  var tiles=tl.map(function(t){return '<button type="button" class="tile" data-act="'+t[3]+'"'+(t[3]==='menu'?' data-v="'+t[0]+'"':'')+(t[0]==='banksoal'?' data-cepat="latihan"':'')+'><span class="ico '+t[2]+'">'+svg((ICO[t[0]==='drawer'?'menu':t[0]==='banksoal'?'latihan':t[0]==='akd-guru'?'akdTata':t[0]==='pindai-pdf'?'camera':t[0]]||ICO.menu),26)+'</span><span>'+t[1]+'</span></button>'}).join('');
- var rec=list.slice(0,3).map(function(r){var j=jobById(r.jobId);
-  return '<div class="rec"><span class="dot '+(r.kompeten?'ok':'bad')+'"></span><div class="grow"><b>'+esc(j?j.judul:r.jobId)+'</b><div class="note">'+(isStaff()?esc(r.siswa||'Tanpa nama')+' · ':'')+'Kelas '+r.kelas+' · '+tgl(r.ts)+'</div></div><span class="mono sc">'+r.score+'</span></div>'}).join('');
- var ob='';
- if(can('observasi')&&typeof obsVisible==='function'){
-  var os=obsVisible('siswa'),og=obsVisible('guru');
-  var oa=function(L){return L.length?Math.round(L.reduce(function(t,r){return t+(+r.skor||0)},0)/L.length):0};
-  var ot=os.map(function(r){return {r:r,t:'LKPD Praktik'}}).concat(og.map(function(r){return {r:r,t:'Guru'}})).sort(function(a,b){return String(b.r.tanggal).localeCompare(String(a.r.tanggal))||b.r.ts-a.r.ts}).slice(0,3);
-  var orc=ot.map(function(x){var r=x.r;return '<div class="rec"><span class="dot '+(obsKatCls(r.kategori)==='ok'?'ok':'bad')+'"></span><div class="grow"><b>'+esc(r.guru)+'</b><div class="note">'+x.t+' · '+esc(r.mapel)+' · Kelas '+esc(r.kelas)+' · '+esc(obsTgl(r.tanggal))+'</div></div><span class="mono sc">'+(+r.skor||0)+'</span></div>'}).join('');
-  ob='<section class="recent">'+secHead('observasi-siswa','Observasi','<button type="button" class="link" data-act="menu" data-v="observasi-siswa">Buka</button>')+'<p class="note">LKPD Praktik: <b class="mono">'+os.length+'</b> observasi, rata-rata <b class="mono">'+oa(os)+'</b> · Guru: <b class="mono">'+og.length+'</b> observasi, rata-rata <b class="mono">'+oa(og)+'</b></p>'+(orc||'<p class="muted">Belum ada observasi.</p>')+'</section>';
- }
  return '<section class="strip" aria-label="Ringkasan"><div><b class="mono">'+a[0]+'</b><span>'+(isStaff()?'data nilai':'latihan')+'</span></div><div><b class="mono">'+a[1]+'</b><span>rata-rata</span></div><div><b class="mono">'+Math.round(a[2]*100)+'<small>%</small></b><span>kompeten</span></div></section>'+
-  secHead('menu','Pintasan')+'<div class="tiles n'+tl.length+'">'+tiles+'</div>'+
-  secHead('kelas',kelasBoleh().length>1?'Pilih kelas':'Kelas saya')+'<div class="kcards">'+kc+'</div>'+
-  '<section class="recent">'+secHead('rekap','Terbaru',list.length?'<button type="button" class="link" data-act="menu" data-v="rekap">Lihat rekap</button>':'')+(rec||'<p class="muted">Belum ada nilai. Pilih kelas lalu mulai dari LKPD pertama.</p>')+'</section>'+ob;
+  secHead('menu','Pintasan')+'<div class="tiles n'+tl.length+'">'+tiles+'</div>';
 }
 
 /* ---- Form UKK: tampilan mengikuti tab Lembar Kerja LKPD (Identitas praktik + Hasil pemeriksaan: Komponen, Hasil aktual, Standar, Status, Catatan) ---- */
