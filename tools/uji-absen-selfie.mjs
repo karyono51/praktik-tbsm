@@ -137,4 +137,7 @@ T('menu Absensi siswa: tidak ada kartu guru',!ctx.viewAbsensi().includes('aks-st
 const src=fs.readFileSync(new URL('../js/absen-selfie.js',import.meta.url),'utf8');
 T('hanya aksi aks-* yang ditangani; aksi guru dijaga peran',/if\(!aksStafBoleh\(\)\)return;\n if\(a==='aks-simpan'\)/.test(src),null);
 T('selfie hadir wajib dari kamera (capture=user) dan berkas lama >10 menit ditolak',/capture="user"/.test(src)&&/>600000/.test(src),null);
+const css=fs.readFileSync(new URL('../css/absen-selfie.css',import.meta.url),'utf8');
+const zOv=+((css.match(/\.aks-ov\{[^}]*z-index:(\d+)/)||[])[1]||0),zPick=+((css.match(/\.aks-ov~\.ui-ov\{z-index:(\d+)/)||[])[1]||0),zToast=+((css.match(/\.aks-ov~\.toast\{z-index:(\d+)/)||[])[1]||0);
+T('lembar pilihan (dropdown) dan toast tampil di atas lembar absen selfie',zOv>0&&zPick>zOv&&zToast>zOv,{zOv,zPick,zToast});
 console.log(process.exitCode?'\nADA YANG GAGAL':'\nSemua lulus');

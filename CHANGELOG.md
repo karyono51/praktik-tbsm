@@ -1,6 +1,13 @@
+## Absen selfie kelas: dropdown Rombel dan Absen di luar zona bisa dipilih
+- `css/absen-selfie.css`: lembar pilihan dropdown (`.ui-ov`, z-index 1100) dan toast (40) tampil di belakang lembar absen selfie (3000), sehingga Rombel dan \"Absen di luar zona\" tidak bisa dipilih. Kini `.aks-ov~.ui-ov` 3200 dan `.aks-ov~.toast` 3100 (cara yang sama dengan pemindai PDF).
+- `tools/uji-absen-selfie.mjs`: pemeriksaan urutan lapisan.
+
+## Kembali ke project Appwrite lama (6af2a76d00199ba40ab0)
+- `js/config.js`, `appwrite.json`, `docs-SETUP-APPWRITE.md`: ID project dikembalikan lewat `tools/pindah-project.mjs 6af2a76d00199ba40ab0`. Project Pakar 1501 belum disiapkan (fungsi, akun, label admin), sehingga login gagal setelah push; project lama masih berisi akun, nilai, LKPD, dan PKL.
+- `js/core.js`: pesan galat login yang jelas bila fungsi `akun-admin` bermasalah (lihat entri sebelumnya di patch tbsm-login-galat). `tools/uji-profil-fungsi.mjs`: 13 pemeriksaan.
+
 ## Login: pesan galat jelas saat fungsi akun-admin bermasalah
-- `js/core.js`: bila fungsi `akun-admin` (aksi `profil`) tidak bisa dipakai lalu koleksi `akun` menolak (401), login kini berhenti dengan pesan yang menyebut penyebabnya (fungsi belum terpasang, Execute access bukan Users, atau profil tidak bisa dimuat) dan sesi keluar, bukan lagi teks mentah Appwrite \"The current user is not authorized to perform the requested action.\". Alasan teknis tercatat di konsol (`Cloud.fnAlasan`). Galat selain 401 tidak diubah.
-- `tools/uji-profil-fungsi.mjs`: 8 menjadi 13 pemeriksaan.
+- `js/core.js`: bila fungsi `akun-admin` (aksi `profil`) tidak bisa dipakai lalu koleksi `akun` menolak (401), login berhenti dengan pesan penyebabnya dan sesi keluar, bukan teks mentah Appwrite. Alasan teknis tercatat di konsol (`Cloud.fnAlasan`). Galat selain 401 tidak diubah.
 
 ## Absen selfie kelas X TSM 1 dan link report untuk orangtua/wali
 - `js/absen-selfie.js`, `css/absen-selfie.css`: kartu **Kehadiran saya** di Beranda siswa, tepat di bawah ringkasan nilai, menyatu dengan tombol **Barcode saya**. Hanya muncul untuk siswa di rombel yang diaktifkan guru (bawaan: X TSM 1). Absen Masuk/Pulang dengan selfie langsung dari kamera (berkas lama >10 menit ditolak), jam perangkat, dan GPS; Izin/Sakit boleh tanpa foto. Alur mengacu absen selfie PKL; zona sekolah dan batas jam masuk (terlambat) opsional.
