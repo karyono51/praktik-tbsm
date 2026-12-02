@@ -109,10 +109,13 @@ async function muat(){
    ST.data=w;
   }else{
    var L=mingguDiBulan(ST.bln).filter(function(m){return m<=tglSkrg()}),ds=[];
-   for(var i=0;i<L.length;i++){
-    app.innerHTML='<p class="msg">Memuat laporan… minggu '+(i+1)+' dari '+L.length+'</p>';
-    ds.push(await ambilMinggu(L[i]));if(tok!==ST.tok)return;
+   /* 3 minggu sekaligus: lebih cepat dari satu-satu, tetapi tidak membanjiri fungsi server */
+   for(var i=0;i<L.length;i+=3){
+    app.innerHTML='<p class="msg">Memuat laporan… minggu '+Math.min(i+3,L.length)+' dari '+L.length+'</p>';
+    var grup=await Promise.all(L.slice(i,i+3).map(ambilMinggu));if(tok!==ST.tok)return;
+    ds=ds.concat(grup);
    }
+   if(!ds.length)ds=[{siswa:ST.data.siswa,rec:[]}];
    ST.bulan=hitungBulan(ds,ST.bln);
   }
   if(!ST.open||ST.fresh!==ST.mode){ST.fresh=ST.mode;reset()}

@@ -1,3 +1,7 @@
+## Laporan bulanan lebih cepat
+- `laporan.html`: minggu-minggu dalam satu bulan dimuat 3 sekaligus (sebelumnya satu per satu), jumlah pemanggilan fungsi tetap sama. Progres tampil "minggu 3 dari 6".
+- `tools/uji-laporan.mjs`: pemeriksaan batas 3 pemanggilan serentak.
+
 ## Lembar guru: tombol Segarkan dan waktu pembaruan
 - `js/absen-selfie.js`: tombol **Segarkan** di bilah atas lembar guru dan keterangan "Diperbarui pukul HH:MM". Memakai `pkLoad` (pembacaan bertahap, hanya dokumen yang berubah), jadi ringan. Waktu hanya dicatat bila semua koleksi berhasil dimuat; bila sebagian gagal atau offline, tampil peringatan beserta waktu terakhir yang berhasil. Tombol menahan ketukan berulang (10 detik) dan nonaktif saat memuat.
 - `tools/uji-absen-selfie.mjs`: 5 pemeriksaan baru.

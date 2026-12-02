@@ -16,6 +16,7 @@ const MINGGU = {
   '2026-11-23': [rc(0, '2026-11-24', 'masuk', '06:40'), rc(1, '2026-11-25', 'izin', '07:00')]
 };
 const panggilan = [];
+const gel = { aktif: 0, maks: 0 };
 function boot(token) {
   const app = { innerHTML: '', querySelectorAll: () => [] };
   panggilan.length = 0;
@@ -25,6 +26,7 @@ function boot(token) {
     fetch: async (u, o) => {
       const p = JSON.parse(JSON.parse(o.body).body);
       panggilan.push(p);
+      gel.aktif++; gel.maks = Math.max(gel.maks, gel.aktif); await new Promise((r) => setTimeout(r, 5)); gel.aktif--;
       const ortu = token === 'ortu', rec = (MINGGU[p.minggu] || []).filter((r) => !ortu || r.s === 0);
       const out = { ok: true, rn: 'X TSM-1', minggu: p.minggu, ortu, hari: 0, exp: Date.parse('2027-01-01'), siswa: (ortu ? [nama[0]] : nama).map((n) => ({ n, H: 0, T: 0, I: 0, S: 0, A: 0 })), rec };
       return { ok: true, json: async () => ({ responseBody: JSON.stringify(out) }) };
@@ -75,7 +77,8 @@ console.log('Laporan: bulanan');
   X.ST.mode = 'bulan'; panggilan.length = 0; await X.muat();
   T('bulan berjalan: hanya minggu yang sudah berlalu dibaca (1 panggilan), minggu depan tidak', panggilan.length <= 1 && panggilan.every((p) => p.minggu <= '2026-11-30'), panggilan);
   T('bulanan: judul Desember 2026 dan kartu ringkasan', app.innerHTML.includes('Desember 2026') && app.innerHTML.includes('hari kelas bulan ini'), null);
-  X.ST.bln = '2026-11'; panggilan.length = 0; await X.muat();
+  X.ST.bln = '2026-11'; panggilan.length = 0; gel.maks = 0; await X.muat();
+  T('Nov: minggu dimuat paling banyak 3 sekaligus (tidak membanjiri server)', gel.maks >= 2 && gel.maks <= 3, gel.maks);
   T('Nov: 6 minggu (26 Okt s.d. 30 Nov); minggu 30 Nov sudah ada di cache, jadi 5 panggilan baru', panggilan.length === 5 && !panggilan.some((p) => p.minggu === '2026-11-30'), panggilan.map((p) => p.minggu));
 }
 console.log('Laporan: link per siswa (ortu)');
