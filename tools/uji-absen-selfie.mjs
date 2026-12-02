@@ -5,11 +5,15 @@ import fs from 'node:fs'; import vm from 'node:vm';
 const T=(n,c,i)=>{console.log((c?'  ok   ':'  GAGAL ')+n+(c?'':' '+JSON.stringify(i)));if(!c)process.exitCode=1};
 
 /* ---------- Appwrite dan Drive tiruan ---------- */
-const DOCS={pkl_nilai:{},pkl_catat:{}};let tanpaIndeksTgl=false,panggilan=[];
+const DOCS={pkl_nilai:{},pkl_catat:{}};let tanpaIndeksTgl=false,panggilan=[];const ARSIP=[];
 const jawab=(st,obj)=>({ok:st<400,status:st,json:async()=>obj,headers:{get:()=>'image/jpeg'},arrayBuffer:async()=>Buffer.from('FOTO-DRIVE')});
 globalThis.fetch=async(url,opt)=>{
  url=String(url);panggilan.push(url);
  if(url.startsWith('https://oauth2.googleapis.com/token'))return jawab(200,{access_token:'tok',expires_in:3000});
+ if(url.startsWith('https://www.googleapis.com/drive/v3/files?')){const q=decodeURIComponent(new URL(url).searchParams.get('q')||'');
+  if(/mimeType='application\/vnd\.google-apps\.folder'/.test(q))return jawab(200,{files:[{id:'FOLDER1'}]});
+  return jawab(200,{files:ARSIP.map(f=>({id:f.id,name:f.name}))})}
+ if(url.includes('/drive/v3/files/ARS')&&url.includes('alt=media')){const f=ARSIP.find(f=>url.includes('/files/'+f.id+'?'));return f?{ok:true,status:200,text:async()=>JSON.stringify({dokumen:f.dokumen})}:jawab(404,{})}
  if(url.startsWith('https://www.googleapis.com/drive/v3/files/'))return url.includes('FILEHILANG')?jawab(404,{}):jawab(200,{});
  const u=new URL(url);const m=/collections\/([a-z_]+)\/documents(?:\/([^/?]+))?$/.exec(u.pathname);if(!m)return jawab(404,{message:'?'});
  const col=DOCS[m[1]];
@@ -44,19 +48,20 @@ DOCS.pkl_catat.pkl1={$id:'pkl1',jenis:'absen',sid:'s1',tanggal:'2026-12-02',payl
 rec('s9','2026-12-02','masuk','06:00');
 
 console.log('Fungsi foto-drive: aksi laporan (tanpa login)');
-let r=await jalan({action:'laporan',t:TK,bulan:'2026-12'});
+let r=await jalan({action:'laporan',t:TK,minggu:'2026-11-30'});
 T('link kelas: berhasil',r.st===200&&r.o.ok,r);
-T('hari kelas = 3',r.o.hari===3,r.o.hari);
+T('minggu belum diarsipkan: dibaca dari Appwrite',r.o.sumber==='appwrite'&&r.o.minggu==='2026-11-30'&&r.o.sampai==='2026-12-06',r.o);
+T('hari kelas minggu itu = 4 (30 Nov, 2, 3, 4 Des)',r.o.hari===4,r.o.hari);
 const A=r.o.siswa.find(s=>s.n==='Ahmad'),B=r.o.siswa.find(s=>s.n==='Budi'),C=r.o.siswa.find(s=>s.n==='Citra');
-T('Ahmad H3 T0 A0',A.H===3&&A.T===0&&A.A===0,A);
-T('Budi H1 T1 I1 A1',B.H===1&&B.T===1&&B.I===1&&B.A===1,B);
-T('Citra S1 A2',C.S===1&&C.A===2&&C.H===0,C);
-T('hanya bulan diminta (30 Nov tidak masuk)',r.o.rec.every(x=>x.tgl.startsWith('2026-12')),r.o.rec.length);
-T('absen PKL dan siswa luar cakupan tidak ikut',r.o.rec.length===7,r.o.rec.length);
+T('Ahmad H4 T0 A0',A.H===4&&A.T===0&&A.A===0,A);
+T('Budi H1 T1 I1 A2',B.H===1&&B.T===1&&B.I===1&&B.A===2,B);
+T('Citra S1 A3',C.S===1&&C.A===3&&C.H===0,C);
+T('hanya minggu diminta (tidak ada catatan di luar 30 Nov - 6 Des)',r.o.rec.every(x=>x.tgl>='2026-11-30'&&x.tgl<='2026-12-06'),r.o.rec.length);
+T('absen PKL dan siswa luar cakupan tidak ikut',r.o.rec.length===8,r.o.rec.length);
 const js=JSON.stringify(r.o);
 T('link kelas tidak memuat keterangan izin/sakit',!js.includes('demam')&&!js.includes('acara keluarga'),null);
 T('koordinat GPS dan ID siswa tidak dikirim',!js.includes('107.6')&&!js.includes('"s1"')&&!js.includes('sid'),null);
-r=await jalan({action:'laporan',t:TK2,bulan:'2026-12'});
+r=await jalan({action:'laporan',t:TK2,minggu:'2026-11-30'});
 T('link ortu: hanya satu siswa',r.o.siswa.length===1&&r.o.siswa[0].n==='Budi'&&r.o.ortu===true,r.o);
 T('link ortu memuat keterangan izin anaknya saja',JSON.stringify(r.o).includes('acara keluarga')&&!JSON.stringify(r.o).includes('demam'),null);
 const sama=['kedaluwarsa','dicabut','tidak ada','salah jenis','format salah'];
@@ -66,16 +71,35 @@ T('tanpa token: ditolak',(await jalan({action:'laporan'})).st===404,null);
 T('aksi tak dikenal: tamu 401, pengguna login 400',(await jalan({action:'hapus',t:TK})).st===401&&(await jalan({action:'hapus'},{'x-appwrite-key':'K','x-appwrite-user-id':'u1'})).st===400,null);
 T('tanpa login pengguna tetap jalan (aksi laporan publik)',(await jalan({action:'laporan',t:TK},{'x-appwrite-key':'K'})).st===200,null);
 T('pengguna login juga bisa memakai aksi laporan',(await jalan({action:'laporan',t:TK},{'x-appwrite-key':'K','x-appwrite-user-id':'u1'})).st===200,null);
-for(const a of ['upload','getpkl','getpks','get','getsoal','ping','arsip-absen','absen-saya','baca-arsip','baca-arsip-pkl','hapus-arsip']){const g=await jalan({action:a,docId:'x',fileId:'y',data:'z'},{'x-appwrite-key':'K'});T('tamu ditolak 401 untuk aksi lama: '+a,g.st===401,g)}
+for(const a of ['upload','getpkl','getpks','get','getsoal','ping','arsip-absen','absen-saya','baca-arsip','baca-arsip-pkl','baca-arsip-selfie','hapus-arsip']){const g=await jalan({action:a,docId:'x',fileId:'y',data:'z'},{'x-appwrite-key':'K'});T('tamu ditolak 401 untuk aksi lama: '+a,g.st===401,g)}
 tanpaIndeksTgl=true;
-r=await jalan({action:'laporan',t:TK,bulan:'2026-12'});
-T('indeks tanggal belum ada: tetap jalan lewat saringan di fungsi',r.st===200&&r.o.hari===3&&r.o.rec.length===7,r.st);
+r=await jalan({action:'laporan',t:TK,minggu:'2026-11-30'});
+T('indeks tanggal belum ada: tetap jalan lewat saringan di fungsi',r.st===200&&r.o.hari===4&&r.o.rec.length===8,r.st);
 tanpaIndeksTgl=false;
-for(let i=0;i<230;i++)rec('s1','2025-01-'+String(1+i%28).padStart(2,'0'),'izin','');
-r=await jalan({action:'laporan',t:TK,bulan:'2025-01'});
+for(let i=0;i<230;i++)rec('s1','2025-01-06','izin','');
+r=await jalan({action:'laporan',t:TK,minggu:'2025-01-06'});
 T('paginasi lebih dari 100 dokumen terbaca semua',r.o.rec.length===230,r.o.rec.length);
-r=await jalan({action:'laporan',t:TK,bulan:'bukan-bulan'});
-T('bulan tidak valid jatuh ke bulan berjalan',r.st===200&&/^\d{4}-\d{2}$/.test(r.o.bulan),r.o.bulan);
+r=await jalan({action:'laporan',t:TK,minggu:'2026-12-01'});
+T('tanggal bukan Senin jatuh ke minggu berjalan (Senin, sumber Appwrite)',r.st===200&&/^\d{4}-\d{2}-\d{2}$/.test(r.o.minggu)&&new Date(r.o.minggu+'T00:00:00Z').getUTCDay()===1&&r.o.sumber==='appwrite',r.o.minggu);
+r=await jalan({action:'laporan',t:TK});
+T('tanpa minggu: minggu berjalan',r.st===200&&new Date(r.o.minggu+'T00:00:00Z').getUTCDay()===1,r.o.minggu);
+
+console.log('Laporan mingguan: minggu terarsip dibaca dari Drive');
+const arsDok=(id,sid,tgl,tipe,jam,x)=>({$id:id,jenis:'absenkelas',sid,tanggal:tgl,$updatedAt:'1',$createdAt:'0',payload:JSON.stringify(Object.assign({tipe,jam,foto:'drive:FILEDRIVEARS'+id,lokasi:'ya',cat:''},x||{}))});
+ARSIP.push({id:'ARS1',name:'arsip-absen_selfie_2026-11-23_DF_X-TSM-1.json',dokumen:[arsDok('a1','s1','2026-11-24','masuk','06:50'),arsDok('a2','s2','2026-11-24','masuk','07:30',{telat:true}),arsDok('a3','s1','2026-11-25','masuk','06:55'),arsDok('a9','s9','2026-11-24','masuk','06:00')]});
+panggilan=[];
+r=await jalan({action:'laporan',t:TK,minggu:'2026-11-23'});
+T('minggu terarsip: sumber Drive dan absen TIDAK dibaca dari Appwrite',r.st===200&&r.o.sumber==='drive'&&!panggilan.some(x=>/collections\/pkl_catat\/documents/.test(x)),{st:r.st,sumber:r.o&&r.o.sumber,p:panggilan.filter(x=>/pkl_catat/.test(x))});
+{const a=r.o.siswa.find(s=>s.n==='Ahmad'),b=r.o.siswa.find(s=>s.n==='Budi'),c=r.o.siswa.find(s=>s.n==='Citra');
+ T('rekap dari arsip: hari 2, Ahmad H2, Budi H1 T1 A1, Citra A2',r.o.hari===2&&a.H===2&&b.H===1&&b.T===1&&b.A===1&&c.A===2,r.o.siswa);}
+T('arsip: siswa luar cakupan tidak ikut (3 catatan)',r.o.rec.length===3&&!JSON.stringify(r.o).includes('a9'),r.o.rec.length);
+T('minggu lain tetap dari Appwrite walau ada arsip minggu lalu',(await jalan({action:'laporan',t:TK,minggu:'2026-11-30'})).o.sumber==='appwrite',null);
+r=await jalan({action:'laporan-foto',t:TK,docId:'a1',tgl:'2026-11-24'});
+T('foto minggu terarsip dibuka lewat penanda Drive di arsip',r.st===200&&/^data:image/.test(r.o.data),r);
+T('foto terarsip tanpa tanggal: 404',(await jalan({action:'laporan-foto',t:TK,docId:'a1'})).st===404,null);
+T('foto terarsip siswa luar cakupan: 404',(await jalan({action:'laporan-foto',t:TK,docId:'a9',tgl:'2026-11-24'})).st===404,null);
+T('foto terarsip milik siswa lain pada link per siswa: 404',(await jalan({action:'laporan-foto',t:TK2,docId:'a1',tgl:'2026-11-24'})).st===404,null);
+ARSIP.length=0;
 
 console.log('Foto');
 const idDok=Object.keys(DOCS.pkl_catat).find(k=>DOCS.pkl_catat[k].sid==='s1'&&DOCS.pkl_catat[k].tanggal==='2026-12-02'&&DOCS.pkl_catat[k].jenis==='absenkelas');
@@ -100,7 +124,7 @@ const S={user:{id:'s1',nama:'Ahmad',kelas:'X'},users:[]};let peran='siswa';
 const SET=(ids,aktif)=>({id:'sk1',rb:'rb1',rn:'X TSM 1',ids,aktif,jamMasuk:'07:00'});
 let sets=[SET(['s1','s2'],true)];
 const ctx={console,JSON,Math,Date,Array,Object,String,Number,Error,Promise,Uint8Array,setTimeout,clearTimeout,encodeURIComponent,isNaN,
- S,PK:{D:{},loaded:false},PKC:{},pkPut:noop,pkList:k=>k==='selfiekelas'?sets:[],pkToday:()=>'2026-12-02',pkJam:()=>'06:55',pkParse:x=>x,pkLoadLocal:noop,pkFlush:async()=>{},pkSaveLocal:noop,pkUser:noop,pkById:noop,pkFotoSrc:()=>'',pkLoad:async()=>{},
+ S,PK:{D:{},loaded:false},PKC:{},pkPut:noop,pkList:k=>k==='selfiekelas'?sets:k==='absenkelas'?((ctx.PK.D||{}).absenkelas||[]):[],pkToday:()=>'2026-12-02',pkJam:()=>'06:55',pkParse:x=>x,pkLoadLocal:noop,pkFlush:async()=>{},pkSaveLocal:noop,pkUser:noop,pkById:noop,pkFotoSrc:()=>'',pkLoad:async()=>{},
  Cloud:{on:false},actRole:()=>peran,esc:s=>String(s),secHead:(i,t)=>'<h2>'+t+'</h2>',svg:()=>'',ICO:{},toast:noop,uid:()=>'x1',render:noop,
  viewBeranda:()=>'<section class="strip">NILAI</section><section class="tiles">PINTASAN</section>',viewAbsensi:()=>'<div>ABSEN</div>',
  location:{href:'https://k.github.io/praktik-tbsm/index.html?s=medina#masuk'},window:{crypto:globalThis.crypto},crypto:globalThis.crypto,
@@ -197,5 +221,41 @@ console.log('Form pengaturan mengikuti data tersimpan (bug: kembali ke awal tiap
  T('semua ubahan form menandai dirty',(src.match(/aksFormUbah\(\)/g)||[]).length>=6,null);
  T('Simpan memakai form yang disinkronkan (bukan salinan bawaan yang basi)',/var F=aksFormSinkron\(rb,aksSetRb\(rb\)\),s=aksSetRb\(rb\),lat=/.test(src),null);
  T('tempel koordinat Google Maps di kolom Lintang ditangani',/k==='lat'&&AKS\.mode==='staf'&&aksStafBoleh\(\)\)\{var tp=aksTempel/.test(src),null);
+}
+
+console.log('Arsip mingguan di lembar guru (hemat bacaan Appwrite)');
+{
+ const st=X.state,A=X.arsip(),panggil=[];
+ ctx.isStaff=()=>peran!=='siswa';ctx.schKode=()=>'DF';ctx.schNama=()=>'SMK DF';ctx.uiOk=()=>true;
+ ctx.PK.D.absenkelas=[{id:'e1',sid:'s1',tanggal:'2026-11-24'},{id:'e9',sid:'s1',tanggal:'2026-12-01'}];
+ let resp={};ctx.ldCall=async(p)=>{panggil.push(p);const r=resp[p.action];if(r instanceof Error)throw r;return typeof r==='function'?r(p):r};
+ st.mode='';ctx.Cloud.on=true;ctx.S.user={id:'adm',nama:'Admin'};
+ peran='admin';const kad=X.kartuArsip();peran='guru';const kadGuru=X.kartuArsip();peran='admin';
+ T('kartu arsip: admin tersambung server melihat tombol arsip, hapus, segarkan; guru tidak',kad.includes('data-act="aks-arsip"')&&kad.includes('data-act="aks-arhapus"')&&kad.includes('data-act="aks-arsegar"')&&kadGuru==='',null);
+ T('minggu bawaan = Senin minggu lalu (2 Des 2026 -> 23 Nov); tanggal mana pun -> Senin',X.seninMg(null,true)==='2026-11-23'&&X.seninMg('2026-11-29')==='2026-11-23'&&X.seninMg('2026-11-30')==='2026-11-30',null);
+ peran='admin';X.kartuArsip();X.arsip().L=[{id:'z1',sid:'s1',tanggal:'2026-11-17',tipe:'masuk',arsip:true},{id:'e1',sid:'s1',tanggal:'2026-11-24',tipe:'masuk',arsip:true}];
+ peran='guru';const gabung=ctx.pkList('absenkelas').map(x=>x.id).sort().join();peran='siswa';const siswa=ctx.pkList('absenkelas').map(x=>x.id).sort().join();peran='admin';
+ T('rekap guru: arsip digabung, catatan yang masih ada di Appwrite tidak ganda',gabung==='e1,e9,z1',gabung);
+ T('siswa tidak ikut menerima arsip kelas',siswa==='e1,e9',siswa);
+ /* Arsipkan: server dipanggil dengan jenis selfie, minggu, sekolah; lalu arsip dibaca ulang */
+ resp['arsip-absen']={ok:true,jumlah:2,berkas:1,dibaca:2};resp['baca-arsip-selfie']={ok:true,dokumen:[{$id:'z1',sid:'s1',tanggal:'2026-11-17',payload:'{}'}],lanjut:null};
+ X.arsip().mg='2026-11-23';X.arsipAksi('aks-arsip');await new Promise(r=>setTimeout(r,20));
+ const ar=panggil.find(p=>p.action==='arsip-absen');
+ T('Arsipkan: jenis selfie, minggu terpilih, sekolah; lalu arsip dibaca ulang',ar&&ar.jenis==='selfie'&&ar.minggu==='2026-11-23'&&ar.sekolah==='DF'&&panggil.some(p=>p.action==='baca-arsip-selfie'),panggil);
+ T('hasil arsip dilaporkan (jumlah, berkas, dibaca dari Appwrite)',/2 catatan/.test(X.arsip().hasil)&&/Dibaca dari Appwrite: 2/.test(X.arsip().hasil),X.arsip().hasil);
+ /* Hapus: arsip HARUS terbaca dulu; yang dihapus server dibuang dari data lokal; arsip tetap menutup lubangnya di rekap */
+ panggil.length=0;resp['hapus-arsip']={ok:true,ids:['e1'],dihapus:1,sudah:0,berubah:0,gagal:0,lanjut:null};
+ ctx.PK.D.absenkelas=[{id:'e1',sid:'s1',tanggal:'2026-11-24'},{id:'e9',sid:'s1',tanggal:'2026-12-01'}];
+ X.arsipAksi('aks-arhapus');await new Promise(r=>setTimeout(r,30));
+ const urut=panggil.map(p=>p.action).join(',');const hp=panggil.find(p=>p.action==='hapus-arsip');
+ T('Hapus: arsip dibaca dulu, baru hapus (jenis selfie, sekolah)',urut.indexOf('baca-arsip-selfie')>-1&&urut.indexOf('baca-arsip-selfie')<urut.indexOf('hapus-arsip')&&hp.jenis==='selfie'&&hp.minggu==='2026-11-23'&&hp.sekolah==='DF',urut);
+ T('Hapus: catatan terhapus dibuang dari data lokal, minggu berjalan tetap',ctx.PK.D.absenkelas.map(x=>x.id).join()==='e9',ctx.PK.D.absenkelas);
+ T('Hapus: hasil dilaporkan',/1 catatan SMK DF dihapus sekarang/.test(X.arsip().hasil),X.arsip().hasil);
+ /* arsip gagal dibaca: penghapusan dibatalkan, tidak ada panggilan hapus */
+ panggil.length=0;resp['baca-arsip-selfie']=new Error('Drive down');
+ X.arsipAksi('aks-arhapus');await new Promise(r=>setTimeout(r,30));
+ T('arsip gagal dibaca: hapus dibatalkan, server tidak dipanggil untuk menghapus',!panggil.some(p=>p.action==='hapus-arsip')&&/Hapus gagal/.test(X.arsip().hasil),X.arsip().hasil);
+ ctx.Cloud.on=false;peran='siswa';
+ T('tombol arsip dijaga peran dan tidak ada di lembar siswa',/if\(!aksStafBoleh\(\)\)return;[\s\S]*aks-arsip'\|\|a==='aks-arhapus'/.test(src),null);
 }
 console.log(process.exitCode?'\nADA YANG GAGAL':'\nSemua lulus');

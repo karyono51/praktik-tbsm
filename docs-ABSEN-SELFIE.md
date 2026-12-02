@@ -23,6 +23,14 @@ Tidak perlu fungsi ketiga: aksi laporan sudah digabung ke fungsi **foto-drive** 
 4. Push situs seperti biasa (`sh up.sh "absen selfie kelas"`). Link berbentuk `<alamat situs>/laporan.html?t=<token>`.
 5. Di aplikasi (guru): Absensi, Absen selfie kelas, pilih X TSM 1, **Aktifkan**, lalu buat link.
 
+## Laporan mingguan dan arsip Drive (hemat bacaan Appwrite)
+- **Laporan orangtua per minggu** (Senin-Minggu, tombol minggu sebelumnya/berikutnya). Tiap pembukaan hanya memuat satu minggu.
+- **Minggu terarsip dibaca dari Drive**, bukan Appwrite: fungsi `foto-drive` membaca berkas `arsip-absen_selfie_<Senin>_<sekolah>_<rombel>.json` di folder Drive yang sama dengan arsip PKL. Hanya minggu yang belum diarsipkan (biasanya minggu berjalan) dibaca dari Appwrite. Foto selfie tetap di Drive; bila catatannya sudah dihapus dari Appwrite, fotonya dibuka lewat penanda `drive:<id>` di arsip.
+- **Mengarsipkan** (admin): Absensi, Absen selfie kelas, kartu **Arsip mingguan**. Pilih tanggal dalam minggu (bawaan: minggu lalu), **Arsipkan ke Drive** (ditulis, dibaca ulang, dicocokkan), lalu **Hapus dari Appwrite** bila ingin mengosongkan Appwrite. Hapus hanya menghapus catatan yang ada di arsip dan belum berubah sejak diarsipkan, dan dibatalkan bila arsip gagal dibaca. Minggu berjalan tidak bisa diarsipkan.
+- Rekap di lembar guru menggabungkan arsip yang dibaca ke memori (tidak ikut sinkron), jadi minggu yang sudah dihapus dari Appwrite tetap terhitung.
+- Arsipkan **setelah minggu berakhir**. Catatan yang masuk terlambat sesudah minggu diarsipkan tidak muncul di laporan (laporan memilih arsip); arsipkan ulang untuk memasukkannya, hasilnya digabung menurut ID dokumen.
+- Pasang: unggah ulang `functions/foto-drive.tar.gz` ke fungsi **foto-drive** (variabel dan Execute access **Any** tidak berubah), lalu push situs.
+
 ## Data
 `pkl_catat` jenis `absenkelas` (dibuat siswa; payload: rombel, tanggal, jam, tipe, foto `drive:<id>`, lokasi, telat). `pkl` jenis `selfiekelas` (satu per rombel, dibaca semua pengguna login: id siswa, bukan nama). `pkl_nilai` jenis `tautan` (id = token, hanya guru/admin). Arsip mingguan PKL hanya memproses jenis `absen`, jadi catatan kelas tidak ikut terarsip.
 

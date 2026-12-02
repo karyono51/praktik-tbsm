@@ -1,4 +1,4 @@
-import { arsipAbsen, bacaArsip, hapusArsip, absenSaya, bacaArsipPkl, dokPklArsip } from './arsip.js';
+import { arsipAbsen, bacaArsip, hapusArsip, absenSaya, bacaArsipPkl, bacaArsipSelfie, dokPklArsip } from './arsip.js';
 import { laporanOrtu, laporanFoto } from './laporan.js';
 /* Appwrite Function "foto-drive": menyimpan foto bukti praktik ke Google Drive dan menampilkannya kembali.
    Runtime Node.js 18+. Execute access: Any (aksi 'laporan' dan 'laporan-foto' terbuka untuk tamu dengan token; semua aksi lain menolak bila tidak login). Scopes: users.read, documents.read.
@@ -254,8 +254,8 @@ export default async ({ req, res, error }) => {
     let body = {};
     try { body = req.bodyJson || JSON.parse(req.bodyText || req.body || '{}'); } catch (e) { return res.json({ ok: false, error: 'Data tidak valid.' }, 400); }
     // Satu-satunya jalur tanpa login: laporan orangtua/wali (laporan.js). Dijaga token rahasia di database, bukan sesi. Semua aksi lain tetap wajib login.
-    if (body.action === 'laporan') return res.json(await laporanOrtu(body, req.headers['x-appwrite-key'], { aw, accessToken, gfetch, Fail }));
-    if (body.action === 'laporan-foto') return res.json(await laporanFoto(body, req.headers['x-appwrite-key'], { aw, accessToken, gfetch, Fail }));
+    if (body.action === 'laporan') return res.json(await laporanOrtu(body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
+    if (body.action === 'laporan-foto') return res.json(await laporanFoto(body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (!callerId) return res.json({ ok: false, error: 'Harus login.' }, 401);
     if (body.action === 'upload') return res.json(await upload(callerId, body, req.headers['x-appwrite-key']));
     if (body.action === 'getsoal') return res.json(await getSoal(body));
@@ -266,6 +266,7 @@ export default async ({ req, res, error }) => {
       return res.json(await arsipAbsen(callerId, body, auth, key, { aw, accessToken, folderId, gfetch, Fail }));
     }
     if (body.action === 'absen-saya') return res.json(await absenSaya(callerId, body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
+    if (body.action === 'baca-arsip-selfie') return res.json(await bacaArsipSelfie(callerId, body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (body.action === 'baca-arsip-pkl') return res.json(await bacaArsipPkl(callerId, body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (body.action === 'baca-arsip') return res.json(await bacaArsip(callerId, body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (body.action === 'hapus-arsip') {

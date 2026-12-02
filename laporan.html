@@ -42,13 +42,15 @@ footer{color:var(--mu);font-size:12px;text-align:center}
 <script>
 (function(){
 var CFG=window.APP_CONFIG||{},T=(new URLSearchParams(location.search).get('t')||'').trim(),app=document.getElementById('app');
-var ST={bulan:'',data:null,open:{},foto:{},run:0,q:[]};
+var ST={minggu:'',data:null,open:{},foto:{},run:0,q:[]};
 var TIPE={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
 var BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function bulanSkrg(){var d=new Date(Date.now()+7*36e5);return d.toISOString().slice(0,7)}
-function geser(b,n){var p=b.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1+n,1));return d.toISOString().slice(0,7)}
-function namaBulan(b){var p=b.split('-');return BLN[+p[1]-1]+' '+p[0]}
+function ymd(d){return d.toISOString().slice(0,10)}
+/* laporan per minggu (Senin-Minggu): minggu yang sudah diarsipkan dibaca server dari arsip Drive, hanya minggu berjalan yang dibaca dari database */
+function seninSkrg(){var d=new Date(Date.now()+7*36e5);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return ymd(d)}
+function geser(m,n){var p=m.split('-');return ymd(new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+7*n)))}
+function namaMinggu(m){var a=m.split('-'),f=geser(m,0).split('-'),e=ymd(new Date(Date.UTC(+a[0],+a[1]-1,+a[2]+6))).split('-');return (+a[2])+' '+BLN[+a[1]-1].slice(0,3)+(a[0]!==e[0]?' '+a[0]:'')+' – '+(+e[2])+' '+BLN[+e[1]-1].slice(0,3)+' '+e[0]}
 function tglPendek(t){var p=String(t).split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));return ['Min','Sen','Sel','Rab','Kam','Jum','Sab'][d.getUTCDay()]+', '+(+p[2])+' '+BLN[+p[1]-1].slice(0,3)}
 /* panggil fungsi laporan-ortu (tamu, tanpa login) lewat REST Appwrite */
 async function panggil(p){
@@ -63,37 +65,39 @@ async function panggil(p){
 async function muat(){
  if(!T){app.innerHTML='<p class="msg err">Link tidak lengkap. Mintalah link laporan kepada wali kelas.</p>';return}
  app.innerHTML='<p class="msg">Memuat laporan…</p>';
- try{ST.data=await panggil({action:'laporan',t:T,bulan:ST.bulan||''});ST.bulan=ST.data.bulan;if(ST.data.ortu)ST.open[0]=1;gambar()}
+ try{ST.data=await panggil({action:'laporan',t:T,minggu:ST.minggu||''});ST.minggu=ST.data.minggu;if(ST.data.ortu)ST.open[0]=1;gambar()}
  catch(e){app.innerHTML='<p class="msg err">'+esc(e.message)+'</p>'}
 }
 function gambar(){
  var D=ST.data,ds='';
  var tot=D.siswa.reduce(function(a,s){return a+s.H},0);
  var h='<div><h1>'+(D.ortu?esc(D.siswa[0].n):'Laporan kehadiran')+'</h1><p class="sub">'+esc(D.rn)+' · absen selfie · berlaku s.d. '+esc(D.exp?new Date(D.exp).toISOString().slice(0,10):'')+'</p></div>';
- h+='<div class="card"><div class="bulan"><button id="pv" aria-label="Bulan sebelumnya">‹</button><b>'+esc(namaBulan(ST.bulan))+'</b><button id="nx" aria-label="Bulan berikutnya"'+(ST.bulan>=bulanSkrg()?' disabled':'')+'>›</button></div>'+
-  '<div class="stat"><div><b>'+D.hari+'</b><span>hari kelas (ada siswa masuk)</span></div><div><b>'+(D.ortu?D.siswa[0].H:tot)+'</b><span>'+(D.ortu?'hari hadir':'total kehadiran')+'</span></div></div></div>';
+ h+='<div class="card"><div class="bulan"><button id="pv" aria-label="Minggu sebelumnya">‹</button><b>'+esc(namaMinggu(ST.minggu))+'</b><button id="nx" aria-label="Minggu berikutnya"'+(ST.minggu>=seninSkrg()?' disabled':'')+'>›</button></div>'+
+  '<div class="stat"><div><b>'+D.hari+'</b><span>hari kelas minggu ini (ada siswa masuk)</span></div><div><b>'+(D.ortu?D.siswa[0].H:tot)+'</b><span>'+(D.ortu?'hari hadir':'total kehadiran')+'</span></div></div></div>';
  h+='<div class="card">'+D.siswa.map(function(s,i){
   var pct=D.hari?Math.round(100*s.H/D.hari):0;
   return '<div class="sw"><button class="nm" data-i="'+i+'" aria-expanded="'+(!!ST.open[i])+'"><span class="n">'+esc(s.n)+'</span><span class="p">'+(D.hari?pct+'% hadir':'–')+' '+(ST.open[i]?'▴':'▾')+'</span></button>'+
    '<div class="chips"><span class="c h">Hadir '+s.H+'</span>'+(s.T?'<span class="c t">Terlambat '+s.T+'</span>':'')+(s.I?'<span class="c i">Izin '+s.I+'</span>':'')+(s.S?'<span class="c s">Sakit '+s.S+'</span>':'')+(s.A?'<span class="c a">Tanpa keterangan '+s.A+'</span>':'')+'</div>'+
    (ST.open[i]?rinci(i):'')+'</div>'}).join('')+'</div>';
- h+='<footer>Laporan ini diperbarui otomatis dari absen selfie siswa. Keterangan lebih lanjut hubungi wali kelas.</footer>';
+ h+='<footer>Laporan ini diperbarui otomatis dari absen selfie siswa (per minggu; minggu lama dibaca dari arsip). Keterangan lebih lanjut hubungi wali kelas.</footer>';
  app.innerHTML=h;
- document.getElementById('pv').onclick=function(){ST.bulan=geser(ST.bulan,-1);ST.open=D.ortu?{0:1}:{};muat()};
- document.getElementById('nx').onclick=function(){ST.bulan=geser(ST.bulan,1);ST.open=D.ortu?{0:1}:{};muat()};
+ document.getElementById('pv').onclick=function(){ST.minggu=geser(ST.minggu,-1);ST.open=D.ortu?{0:1}:{};muat()};
+ document.getElementById('nx').onclick=function(){ST.minggu=geser(ST.minggu,1);ST.open=D.ortu?{0:1}:{};muat()};
  app.querySelectorAll('.nm').forEach(function(b){b.onclick=function(){var i=+b.dataset.i;ST.open[i]=!ST.open[i];gambar()}});
  app.querySelectorAll('.th[data-i]').forEach(function(im){im.onclick=function(){zoom(im.dataset.i)}});
  antre();
 }
 function rinci(i){
  var R=ST.data.rec.filter(function(r){return r.s===i});
- if(!R.length)return '<p class="sub" style="margin-top:8px">Belum ada catatan bulan ini.</p>';
+ if(!R.length)return '<p class="sub" style="margin-top:8px">Belum ada catatan minggu ini.</p>';
  var per={},urut=[];R.forEach(function(r){if(!per[r.tgl]){per[r.tgl]=[];urut.push(r.tgl)}per[r.tgl].push(r)});
  return urut.map(function(t){
   var A=per[t];
   return '<div class="hr"><span class="tg">'+esc(tglPendek(t))+'</span><span class="tx">'+A.map(function(a){return esc(TIPE[a.tipe])+' '+esc(a.jam)+(a.tl?' (terlambat)':'')+(a.lok==='tidak'?' (di luar lokasi)':'')+(a.cat?' · '+esc(a.cat):'')}).join('<br>')+'</span>'+
    A.filter(function(a){return a.f}).map(function(a){var d=ST.foto[a.i];return d?'<img class="th" data-i="'+esc(a.i)+'" src="'+d+'" alt="Selfie">':(d===0?'<div class="th kosong">tidak ada</div>':'<div class="th kosong" data-muat="'+esc(a.i)+'">foto…</div>')}).join('')+'</div>'}).join('');
 }
+/* tanggal catatan dikirim agar server bisa membuka foto dari arsip bila catatannya sudah dihapus dari database */
+function tglFoto(id){var r=(ST.data&&ST.data.rec||[]).filter(function(x){return x.i===id})[0];return r?r.tgl:''}
 /* foto diambil bertahap (maks 3 sekaligus) hanya untuk siswa yang dibuka */
 function antre(){
  app.querySelectorAll('[data-muat]').forEach(function(el){var id=el.dataset.muat;if(!ST.foto[id]&&ST.foto[id]!==0&&ST.q.indexOf(id)<0)ST.q.push(id)});
@@ -102,7 +106,7 @@ function antre(){
 function pompa(){
  while(ST.run<3&&ST.q.length){
   var id=ST.q.shift();ST.run++;
-  (function(id){panggil({action:'laporan-foto',t:T,docId:id}).then(function(r){ST.foto[id]=r.data}).catch(function(){ST.foto[id]=0})
+  (function(id){panggil({action:'laporan-foto',t:T,docId:id,tgl:tglFoto(id)}).then(function(r){ST.foto[id]=r.data}).catch(function(){ST.foto[id]=0})
    .then(function(){ST.run--;var el=app.querySelector('[data-muat="'+id+'"]');if(el){if(ST.foto[id]){var im=document.createElement('img');im.className='th';im.dataset.i=id;im.alt='Selfie';im.src=ST.foto[id];im.onclick=function(){zoom(id)};el.replaceWith(im)}else{el.textContent='tidak ada';el.removeAttribute('data-muat')}}pompa()})})(id);
  }
 }

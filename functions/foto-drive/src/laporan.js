@@ -1,15 +1,18 @@
 /* Laporan absen selfie kelas untuk orangtua/wali (laporan.html), TANPA login. Dipanggil dari main.js SEBELUM pemeriksaan login, hanya untuk dua aksi:
-     laporan:      {action:'laporan', t:'<token>', bulan:'2026-12'} -> {ok, rn, bulan, ortu, hari, exp, siswa:[{n,H,T,I,S,A}], rec:[{i,s,tgl,jam,tipe,tl,lok,f,cat?}]}
+     laporan:      {action:'laporan', t:'<token>', minggu:'2026-11-30' (Senin)} -> {ok, rn, minggu, sampai, sumber:'drive'|'appwrite', ortu, hari, exp, siswa:[{n,H,T,I,S,A}], rec:[{i,s,tgl,jam,tipe,tl,lok,f,cat?}]}
+                   Mingguan: minggu yang sudah diarsipkan (arsip-absen_selfie_*.json di Drive) dibaca dari Drive TANPA membaca absen dari Appwrite;
+                   minggu lain (biasanya minggu berjalan) dibaca dari Appwrite, hanya untuk satu minggu itu.
                    cat (keterangan izin/sakit) hanya untuk link per siswa; link kelas tidak memuatnya. Koordinat GPS tidak pernah dikirim.
      laporan-foto: {action:'laporan-foto', t:'<token>', docId:'<id catatan>'} -> {ok, data:'data:image/jpeg;base64,...'} (hanya catatan siswa dalam cakupan token)
    Akses = token rahasia: ID dokumen pkl_nilai jenis 'tautan' (hanya terbaca guru/admin) yang dibuat guru di lembar "Absen selfie kelas".
    Dokumen itu menentukan cakupan siswa dan masa berlaku; menghapusnya mencabut link. Pengunjung tidak pernah mengirim ID siswa.
    Semua galat token (salah, dicabut, kedaluwarsa, jenis lain) memakai satu pesan agar token tidak bisa ditebak. */
 
+import { rentang, arsipSelfieMinggu } from './arsip.js';
+
 const ID_RE = /^[A-Za-z0-9_-]{10,100}$/;
 const TOKEN_RE = /^[a-z0-9]{20,48}$/;
 const DOC_RE = /^[A-Za-z0-9_-]{1,36}$/;
-const BULAN_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 const DB = () => '/databases/' + encodeURIComponent(process.env.DB_ID || 'tbsm') + '/collections/';
 const kode = (e) => { const m = /\((\d{3})\)/.exec(String((e && e.message) || '')); return m ? Number(m[1]) : 0; };
 
@@ -26,9 +29,9 @@ export async function bacaTautan(token, key, h) {
   return { rn: String(p.rn || ''), ortu: !!p.sid, ids: p.ids.map((x) => ({ id: String(x.id), nama: String(x.nama || '') })), exp: p.exp };
 }
 
-/* Catatan absenkelas siswa dalam cakupan, per bulan. Memakai indeks tanggal bila ada; bila belum dibuat, menyaring di sini. */
-async function daftarCatatan(ids, bulan, key, h) {
-  const awal = bulan + '-01', akhir = bulan + '-32', out = [];
+/* Catatan absenkelas siswa dalam cakupan untuk satu minggu (Appwrite). Memakai indeks tanggal bila ada; bila belum dibuat, menyaring di sini. */
+async function daftarCatatan(ids, awal, akhir, key, h) {
+  const out = [];
   for (let i = 0; i < ids.length; i += 50) {
     const chunk = ids.slice(i, i + 50);
     for (const pakaiTgl of [true, false]) {
@@ -51,7 +54,7 @@ async function daftarCatatan(ids, bulan, key, h) {
           if (docs.length < 100) break;
           cursor = docs[docs.length - 1].$id;
         }
-        out.push(...part.filter((d) => String(d.tanggal || '').slice(0, 7) === bulan));
+        out.push(...part.filter((d) => { const t = String(d.tanggal || '').slice(0, 10); return t >= awal && t <= akhir; }));
         break;
       } catch (e) {
         if (pakaiTgl && kode(e) === 400) continue; // indeks tanggal belum dibuat: ulang tanpa filter tanggal
@@ -61,6 +64,14 @@ async function daftarCatatan(ids, bulan, key, h) {
   }
   return out;
 }
+
+/* Senin (YYYY-MM-DD) dari tanggal mana pun, dan Senin minggu berjalan menurut WIB */
+export function seninDari(tgl) {
+  const t = Date.parse(String(tgl) + 'T00:00:00Z');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(tgl)) || isNaN(t)) return null;
+  return new Date(t - ((new Date(t).getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10);
+}
+export const seninIni = () => seninDari(new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10));
 
 /* Sama dengan aksRekap di js/absen-selfie.js: satu status per siswa per hari (masuk > izin > sakit), alpa = hari kelas tanpa status. */
 export function rekap(ids, recs) {
@@ -82,24 +93,27 @@ export function rekap(ids, recs) {
 
 export async function laporanOrtu(body, key, h) {
   const tl = await bacaTautan(body.t, key, h);
-  let bulan = String(body.bulan || '');
-  if (!BULAN_RE.test(bulan)) bulan = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 7);
-  const ids = tl.ids.map((x) => x.id), idx = {};
+  const sk = String(body.minggu || '');
+  const minggu = rentang(sk) ? sk : seninIni(), r = rentang(minggu);
+  const ids = tl.ids.map((x) => x.id), idx = {}, dalam = new Set(ids);
   ids.forEach((id, n) => { idx[id] = n; });
-  const docs = await daftarCatatan(ids, bulan, key, h);
+  /* minggu yang sudah diarsipkan dibaca dari Drive saja; Appwrite hanya dibaca untuk minggu yang belum punya arsip */
+  const arsip = await arsipSelfieMinggu(minggu, h);
+  const docs = arsip ? arsip.filter((d) => d.jenis === 'absenkelas' && dalam.has(d.sid) && String(d.tanggal || '').slice(0, 10) >= r[0] && String(d.tanggal || '').slice(0, 10) <= r[1])
+    : await daftarCatatan(ids, r[0], r[1], key, h);
   const recs = docs.map((d) => {
     let p = {}; try { p = JSON.parse(d.payload || '{}'); } catch (e) { /* payload rusak */ }
     return { i: d.$id, sid: d.sid, tanggal: d.tanggal, tipe: p.tipe, jam: p.jam || '', telat: !!p.telat, lokasi: p.lokasi, foto: !!(p.foto || p.fotoAda), cat: String(p.cat || '') };
   });
   const R = rekap(ids, recs);
   return {
-    ok: true, rn: tl.rn, bulan, ortu: tl.ortu, hari: R.hari, exp: tl.exp,
+    ok: true, rn: tl.rn, minggu, sampai: r[1], sumber: arsip ? 'drive' : 'appwrite', ortu: tl.ortu, hari: R.hari, exp: tl.exp,
     siswa: tl.ids.map((x) => ({ n: x.nama, ...R.per[x.id] })),
-    rec: recs.filter((r) => r.tipe in { masuk: 1, pulang: 1, izin: 1, sakit: 1 })
+    rec: recs.filter((x) => x.tipe in { masuk: 1, pulang: 1, izin: 1, sakit: 1 })
       .sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)) || String(a.jam).localeCompare(String(b.jam)))
-      .map((r) => {
-        const o = { i: r.i, s: idx[r.sid], tgl: r.tanggal, jam: r.jam, tipe: r.tipe, tl: r.telat ? 1 : 0, lok: r.lokasi === 'tidak' ? 'tidak' : '', f: r.foto ? 1 : 0 };
-        if (tl.ortu && r.cat) o.cat = r.cat.slice(0, 300); // keterangan izin/sakit hanya untuk link per siswa
+      .map((x) => {
+        const o = { i: x.i, s: idx[x.sid], tgl: x.tanggal, jam: x.jam, tipe: x.tipe, tl: x.telat ? 1 : 0, lok: x.lokasi === 'tidak' ? 'tidak' : '', f: x.foto ? 1 : 0 };
+        if (tl.ortu && x.cat) o.cat = x.cat.slice(0, 300); // keterangan izin/sakit hanya untuk link per siswa
         return o;
       })
   };
@@ -112,7 +126,13 @@ export async function laporanFoto(body, key, h) {
   if (!DOC_RE.test(docId)) throw new Fail('Permintaan tidak valid.', 400);
   let d;
   try { d = await aw(DB() + 'pkl_catat/documents/' + encodeURIComponent(docId), { 'X-Appwrite-Key': key || '' }); }
-  catch (e) { if (kode(e) === 404) throw new Fail('Foto tidak ditemukan.', 404); throw e; }
+  catch (e) {
+    if (kode(e) !== 404) throw e;
+    /* sudah dihapus dari Appwrite: cari di arsip minggunya (tgl dikirim halaman laporan; hanya dipakai untuk memilih berkas arsip) */
+    const senin = seninDari(String(body.tgl || '')), L = senin && rentang(senin) ? await arsipSelfieMinggu(senin, h) : null;
+    d = (L || []).find((x) => x.$id === docId);
+    if (!d) throw new Fail('Foto tidak ditemukan.', 404);
+  }
   if (d.jenis !== 'absenkelas' || !tl.ids.some((x) => x.id === d.sid)) throw new Fail('Foto tidak ditemukan.', 404);
   let f = '';
   try { f = String(JSON.parse(d.payload || '{}').foto || ''); } catch (e) { /* payload rusak */ }

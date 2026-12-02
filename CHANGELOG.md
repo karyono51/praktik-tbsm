@@ -1,3 +1,10 @@
+## Absen selfie kelas: laporan mingguan dan arsip Drive
+- `functions/foto-drive/src/laporan.js`: aksi `laporan` kini per **minggu** (`minggu` = Senin). Minggu yang sudah diarsipkan dibaca dari arsip Drive TANPA membaca absen dari Appwrite; hanya minggu tanpa arsip yang dibaca dari Appwrite, satu minggu saja. `laporan-foto` menerima `tgl` dan membuka foto dari arsip bila catatannya sudah dihapus dari Appwrite.
+- `functions/foto-drive/src/arsip.js`: jenis arsip baru `selfie` (pkl_catat `absenkelas`) untuk `arsip-absen` dan `hapus-arsip` (pola sama dengan PKL: per sekolah dan rombel, dibaca ulang dan dicocokkan, hapus hanya yang tidak berubah), serta aksi `baca-arsip-selfie` (guru/admin) di `main.js`. `foto-drive.tar.gz` dibuat ulang: **redeploy fungsi foto-drive**.
+- `laporan.html`: navigasi minggu (bukan bulan).
+- `js/absen-selfie.js`: kartu **Arsip mingguan** (admin): Arsipkan ke Drive, Hapus dari Appwrite, Segarkan arsip; arsip dibaca ke memori dan digabung di rekap guru.
+- `tools/uji-absen-selfie.mjs` dan `tools/uji-arsip-absen.mjs`: uji minggu terarsip (tanpa pembacaan Appwrite), foto dari arsip, arsip/hapus selfie, hak akses.
+
 ## Absen selfie kelas: pengaturan tidak lagi kembali ke awal saat dibuka
 - `js/absen-selfie.js`: lembar guru dirender sebelum data pengaturan selesai dimuat, lalu formnya menempel di nilai bawaan (lintang/bujur kosong, radius 150, \"Terima, tandai\") walau status sudah **Aktif**. Menekan Simpan dalam keadaan itu bahkan menimpa pengaturan tersimpan. Kini form dibangun ulang dari data tersimpan begitu tiba, selama belum diubah pengguna (`aksFormSinkron`).
 - Koordinat salinan Google Maps yang ditempel ke kolom Lintang kini benar-benar dipecah ke Lintang dan Bujur (sebelumnya tertulis di catatan rilis peta tetapi belum terpasang).

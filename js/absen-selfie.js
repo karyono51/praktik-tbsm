@@ -40,7 +40,7 @@ function aksToken(){
  return s+Date.now().toString(36).slice(-8);
 }
 function aksUrl(tok){var b=location.href.split('#')[0].split('?')[0];b=b.slice(0,b.lastIndexOf('/')+1);return b+'laporan.html?t='+encodeURIComponent(tok)}
-window.AKSX={norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa};
+window.AKSX={norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
@@ -186,6 +186,82 @@ function aksOpsRombel(){
 }
 function aksSetRb(rb){return pkList('selfiekelas').filter(function(x){return x.rb===rb})[0]||null}
 function aksNamaSiswa(id){var u=pkUser(id);return u?u.nama:'(akun dihapus)'}
+/* ---------- Arsip mingguan ke Drive (pola sama dengan arsip PKL, js/arsip-absen.js) ----------
+   Appwrite hanya perlu menyimpan minggu terbaru: minggu yang sudah selesai diarsipkan ke Drive sebagai JSON (dibaca ulang dan dicocokkan),
+   lalu boleh dihapus dari Appwrite. Laporan orangtua membaca minggu terarsip langsung dari Drive. Selfie tetap di Drive (hanya penandanya yang diarsipkan).
+   Arsip yang dibaca hanya ada di memori dan digabung saat rekap dibaca (tidak ikut sinkron). */
+var AKA={u:'',st:0,L:[],pesan:'',mg:'',sk:''};
+function aksYmd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function aksSenin(t,lalu){var d=new Date((t||pkToday())+'T00:00:00');if(lalu)d.setDate(d.getDate()-7);d.setDate(d.getDate()-(d.getDay()+6)%7);return aksYmd(d)}
+function aksAkhirMg(m){var d=new Date(m+'T00:00:00');d.setDate(d.getDate()+6);return aksYmd(d)}
+function akaAkun(){var u=(S.user&&S.user.id)+'|'+(typeof actRole==='function'?actRole():'');if(AKA.u!==u)AKA={u:u,st:0,L:[],pesan:'',mg:AKA.mg||'',sk:''}}
+function akaMuat(paksa){
+ akaAkun();if(!Cloud.on||!S.user)return Promise.resolve(false);
+ if(paksa)AKA.st=0;if(AKA.st===1||AKA.st===2)return AKA.p||Promise.resolve(true);
+ var X=AKA,hasil=[];X.st=1;X.pesan='';
+ X.p=(function ambil(mulai){return ldCall({action:'baca-arsip-selfie',mulai:mulai}).then(function(r){
+  r.dokumen.forEach(function(d){var o=pkParse(d);o.arsip=true;hasil.push(o)});
+  return r.lanjut!=null?ambil(r.lanjut):null;
+ })})(0).then(function(){if(AKA===X){X.L=hasil;X.st=2;X.pesan='';if(AKS.mode==='staf')aksRenderStaf()}return true})
+  .catch(function(e){if(AKA===X){X.st=3;X.pesan=e.message;if(AKS.mode==='staf')aksRenderStaf()}return false});
+ return X.p;
+}
+/* arsip yang dibaca ikut dihitung di rekap guru; catatan yang masih ada di Appwrite diutamakan */
+if(typeof pkList==='function'){var _akaPl=pkList;pkList=function(k){
+ var L=_akaPl.apply(this,arguments);
+ if(k!=='absenkelas'||!S.user||typeof isStaff!=='function'||!isStaff()||!AKA.L.length)return L;
+ var ada={};L.forEach(function(x){ada[x.id]=1});
+ return L.concat(AKA.L.filter(function(x){return !ada[x.id]}));
+}}
+function aksKartuArsip(){
+ if(typeof actRole!=='function'||actRole()!=='admin'||!Cloud.on)return '';
+ akaAkun();if(!AKA.mg)AKA.mg=aksSenin(null,true);
+ var st=AKA.st===3?'Arsip gagal dimuat, rekap minggu lama bisa belum lengkap ('+AKA.pesan+'). ':AKA.st<2?'Memuat arsip dari Drive… ':'Arsip terbaca ('+AKA.L.length+' catatan). ';
+ return '<div class="card"><b>Arsip mingguan (hemat bacaan Appwrite)</b>'+
+  '<div class="note">Minggu yang sudah selesai disimpan ke Drive sebagai JSON. Laporan orangtua membaca minggu itu dari Drive, bukan dari Appwrite. Setelah terarsip dan terverifikasi, catatannya bisa dihapus dari Appwrite; foto selfie tetap di Drive.</div>'+
+  '<label class="f">Pilih tanggal dalam minggu<input type="date" data-aksarm="1" value="'+esc(AKA.mg)+'"></label>'+
+  '<div class="note">'+esc(AKA.mg)+' s.d. '+esc(aksAkhirMg(AKA.mg))+'</div>'+
+  '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn small" data-act="aks-arsip">Arsipkan ke Drive</button><button type="button" class="btn small danger" data-act="aks-arhapus">Hapus dari Appwrite</button><button type="button" class="btn small" data-act="aks-arsegar">Segarkan arsip</button></div>'+
+  '<div class="note" role="status">'+esc(st)+esc(AKA.hasil||'')+'</div></div>';
+}
+function akaPesan(t,sn){
+ var p=[t.d+' catatan '+sn+' dihapus sekarang'];
+ if(t.s)p.push(t.s+' sudah terhapus sebelumnya');
+ if(t.lewat)p.push(t.lewat+' berubah (arsipkan ulang dulu)');
+ if(t.gagal)p.push(t.gagal+' GAGAL dihapus, masih ada di Appwrite (cek izin hapus akun admin)');
+ return p.join(', ')+'.';
+}
+function akaHapus(m,mulai,t,sk){
+ return ldCall({action:'hapus-arsip',jenis:'selfie',minggu:m,mulai:mulai,sekolah:sk}).then(function(r){
+  var buang={};r.ids.forEach(function(i){buang[i]=1});
+  PK.D.absenkelas=(PK.D.absenkelas||[]).filter(function(x){return !(buang[x.id]&&!x.d)});if(typeof pkSaveLocal==='function')pkSaveLocal();
+  t.d+=r.dihapus!=null?r.dihapus:r.ids.length;t.s+=r.sudah||0;t.lewat+=r.berubah||0;t.gagal+=r.gagal||0;
+  return r.lanjut!=null?akaHapus(m,r.lanjut,t,sk):t;
+ });
+}
+function akaRender(){if(AKS.mode==='staf'&&AKS.ov)aksRenderStaf()}
+function aksArsipAksi(a){
+ var m=AKA.mg||aksSenin(null,true),sk=typeof schKode==='function'?schKode():'',sn=typeof schNama==='function'?schNama():'';
+ if(!sk){toast('Pilih sekolah dulu.');return}
+ if(a==='aks-arsegar'){akaMuat(true);akaRender();return}
+ if(a==='aks-arsip'){
+  AKA.hasil='Mengarsipkan…';akaRender();
+  ldCall({action:'arsip-absen',jenis:'selfie',minggu:m,sekolah:sk}).then(function(r){
+   AKA.hasil=r.jumlah?'Terarsip dan terverifikasi: '+r.jumlah+' catatan '+sn+(r.berkas?' dalam '+r.berkas+' berkas rombel':'')+'.':'Tidak ada catatan '+sn+' untuk diarsipkan pada minggu ini.';
+   if(r.dibaca!=null)AKA.hasil+=' Dibaca dari Appwrite: '+r.dibaca+' dokumen.';
+   return akaMuat(true);
+  }).catch(function(x){AKA.hasil='Arsip gagal: '+x.message}).then(function(){akaRender()});
+  return;
+ }
+ if(a==='aks-arhapus'){
+  if(typeof uiOk==='function'&&!uiOk('aksarhapus'+sk+m,'Hapus catatan absen selfie '+sn+' minggu '+m+' dari Appwrite?\nData tetap ada di arsip Drive. Penghapusan tidak bisa dibatalkan.',null,{ok:'Hapus',cancel:'Batal',danger:true}))return;
+  AKA.hasil='Memeriksa arsip…';akaRender();
+  akaMuat(true).then(function(ok){
+   if(!ok||AKA.st!==2)throw new Error('arsip belum terbaca di aplikasi, penghapusan dibatalkan.');
+   return akaHapus(m,0,{d:0,s:0,lewat:0,gagal:0},sk);
+  }).then(function(t){AKA.hasil=akaPesan(t,sn)}).catch(function(x){AKA.hasil='Hapus gagal: '+x.message}).then(function(){akaRender()});
+ }
+}
 function aksBukaStaf(){
  if(!aksStafBoleh())return;
  AKS.mode='staf';AKS.msg='';
@@ -195,6 +271,7 @@ function aksBukaStaf(){
  try{if(typeof akLoad==='function'&&typeof AKD!=='undefined'&&!AKD.loaded)akLoad().then(function(){if(AKS.mode==='staf')aksRenderStaf()})}catch(e){}
  aksRenderStaf();
  pkLoad().then(function(){if(AKS.mode==='staf')aksRenderStaf()});
+ akaMuat();
  aksMuatTautan();
 }
 async function aksMuatTautan(){
@@ -257,6 +334,7 @@ function aksRenderStaf(){
     A.filter(function(a){return a.foto||a.fotoAda}).map(function(a){var src=pkFotoSrc(a);return '<img class="aks-th" data-aksimg="'+esc(a.id)+'" data-act="aks-zoom" data-v="'+esc(a.id)+'" '+(src?'src="'+src+'" ':'')+'alt="Selfie '+esc(aksNamaSiswa(id))+'">'}).join('')+'</div>'}).join('')||'')+'</div>';
  /* link report */
  var L=AKS.tautan.filter(function(x){return x.rb===rb});
+ h+=aksKartuArsip();
  h+='<div class="card"><b>Link report untuk orangtua/wali</b><div class="note">Halaman laporan (rekap kehadiran + foto selfie) bisa dibuka tanpa login oleh siapa pun yang memegang link. Link kelas menampilkan <b>semua siswa</b> rombel ini; untuk privasi, kirim <b>Link ortu</b> per siswa (di tabel rekap) ke orangtua yang bersangkutan. Link bisa dicabut kapan saja.</div>'+
   '<div class="aks-two"><label class="f">Berlaku<select data-aksf="durasi">'+[30,90,180].map(function(d){return '<option value="'+d+'"'+(AKS.durasi===d?' selected':'')+'>'+d+' hari</option>'}).join('')+'</select></label>'+
   '<div style="display:flex;align-items:flex-end"><button type="button" class="btn primary" data-act="aks-link" data-v="">Buat link kelas</button></div></div>'+
@@ -417,6 +495,7 @@ document.addEventListener('click',function(e){
  if(a==='aks-simpan'){aksSimpan(true);return}
  if(a==='aks-nonaktif'){var s=aksSetRb(aksRbAktif());aksSimpan(s&&s.aktif===false);return}
  if(a==='aks-peta'){aksPeta();return}
+ if(a==='aks-arsip'||a==='aks-arhapus'||a==='aks-arsegar'){aksArsipAksi(a);return}
  if(a==='aks-lokhapus'){var Fh=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif()));Fh.lat='';Fh.lng='';aksFormUbah();AKS.lokMsg='Titik sekolah dikosongkan. Zona tidak dicek setelah disimpan.';aksRenderStaf();return}
  if(a==='aks-lokasi'){
   if(!navigator.geolocation){toast('Perangkat tidak mendukung lokasi.');return}
@@ -450,6 +529,7 @@ document.addEventListener('change',function(e){
  if(k==='durasi'){AKS.durasi=+t.value||30;return}
  var F=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif()));aksFormUbah();F[k]=t.value;
 });
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-aksarm')&&t.value&&AKS.mode==='staf'){AKA.mg=aksSenin(t.value);AKA.hasil='';aksRenderStaf()}});
 document.addEventListener('input',function(e){
  var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-aksf');
  if(k==='cat'&&AKS.mode==='siswa'&&AKS.f)AKS.f.cat=t.value;

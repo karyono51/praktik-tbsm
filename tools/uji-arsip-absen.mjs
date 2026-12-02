@@ -1,4 +1,4 @@
-import { arsipAbsen, bacaArsip, hapusArsip, gabung, absenSaya, bacaArsipPkl, dokPklArsip, rentang, namaBerkas, pilih, satukan } from '../functions/foto-drive/src/arsip.js';
+import { arsipAbsen, bacaArsip, hapusArsip, gabung, absenSaya, bacaArsipPkl, bacaArsipSelfie, arsipSelfieMinggu, dokPklArsip, rentang, namaBerkas, pilih, satukan } from '../functions/foto-drive/src/arsip.js';
 let gagal = 0; const T = (n, c) => { if (!c) { gagal++; console.log('GAGAL', n); } };
 const nolak = (p) => p.then(() => false, () => true);
 T('senin sah', rentang('2026-11-16')[1] === '2026-11-22'); T('bukan senin', !rentang('2026-11-17'));
@@ -294,4 +294,29 @@ taruh('arsip-absen_harian_2026-11-16.json', [sh('hdf', ['s1']), sh('hmd', ['s2']
 [sh('hdf', ['s1']), sh('hmd', ['s2']), sh('campur', ['s1', 's2'])].forEach((d) => st.simpan.set(d.$id, d));
 await hapusArsip('u', { minggu: '2026-11-16', sekolah: 'DF' }, {}, 'k', h);
 T('harian: hanya sesi sekolah itu, campuran dilewati', !st.simpan.has('hdf') && st.simpan.has('hmd') && st.simpan.has('campur'));
+
+/* ---- absen selfie kelas (jenis selfie: pkl_catat jenis absenkelas) ---- */
+ulang(); st.akun = [{ $id: 's1', sekolah: 'DF' }, { $id: 's2', sekolah: 'DF' }, { $id: 'm1', sekolah: 'MEDINA' }];
+st.kelas = [{ $id: 'k1', jenis: 'kelas', sekolah: 'DF', nama: 'X TSM 1', payload: JSON.stringify({ anggota: ['s1', 's2'] }) }];
+const sd = (id, sid, tanggal = '2026-11-17', jenis = 'absenkelas') => ({ $id: id, jenis, sid, tanggal, $updatedAt: '2026-11-17T05:00:00.000+00:00', $createdAt: '0', payload: JSON.stringify({ tipe: 'masuk', foto: 'drive:F' + id }) });
+st.data.pkl_catat = [sd('e1', 's1'), sd('e2', 's2'), sd('e3', 'm1'), sd('e4', 's1', '2026-11-17', 'absen'), sd('e5', 's1', '2026-11-25')];
+const SB = { jenis: 'selfie', minggu: '2026-11-16', sekolah: 'DF' };
+T('nama berkas selfie per sekolah dan rombel', namaBerkas('selfie', '2026-11-16', 'DF', 'X TSM 1') === 'arsip-absen_selfie_2026-11-16_DF_X-TSM-1.json');
+const as = await arsipAbsen('u', SB, {}, 'k', h);
+T('selfie: hanya absenkelas sekolah DF di minggu itu (bukan absen PKL, bukan sekolah lain, bukan minggu lain)', as.jumlah === 2 && nama().join('|') === 'arsip-absen_selfie_2026-11-16_DF_X-TSM-1.json', { as, n: nama() });
+T('selfie: isi berkas e1,e2 dan penanda foto drive tetap', isiBerkas(nama()[0]).dokumen.map((d) => d.$id).sort().join() === 'e1,e2' && /drive:Fe1/.test(isiBerkas(nama()[0]).dokumen[0].payload), null);
+T('selfie: dibaca per minggu untuk laporan', ((await arsipSelfieMinggu('2026-11-16', h)) || []).length === 2 && (await arsipSelfieMinggu('2026-11-23', h)) === null);
+T('selfie: arsip harian dan PKL tidak ikut terbaca', (await bacaArsipPkl('u', {}, 'k', h)).dokumen.length === 0);
+const bs = await bacaArsipSelfie('u', {}, 'k', h);
+T('selfie: baca semua arsip untuk guru/admin', bs.dokumen.length === 2 && bs.lanjut === null);
+st.labels = ['siswa'];
+T('selfie: siswa tidak boleh membaca arsip kelas', await nolak(bacaArsipSelfie('u', {}, 'k', h)));
+st.labels = ['guru'];
+T('selfie: guru boleh membaca, tetapi tidak boleh menghapus', (await bacaArsipSelfie('u', {}, 'k', h)).dokumen.length === 2 && await nolak(hapusArsip('u', SB, {}, 'k', h)));
+st.labels = ['admin'];
+[sd('e1', 's1'), sd('e2', 's2'), sd('e3', 'm1'), sd('e4', 's1', '2026-11-17', 'absen')].forEach((d) => st.simpan.set(d.$id, d));
+const hs = await hapusArsip('u', SB, {}, 'k', h);
+T('selfie: hapus hanya yang sudah terarsip dan milik DF', hs.dihapus === 2 && !st.simpan.has('e1') && !st.simpan.has('e2') && st.simpan.has('e3') && st.simpan.has('e4'), hs);
+T('selfie: tanpa arsip, hapus ditolak', await nolak(hapusArsip('u', { ...SB, minggu: '2026-11-23' }, {}, 'k', h)));
+T('selfie: minggu berjalan tidak boleh diarsipkan', await nolak(arsipAbsen('u', { ...SB, minggu: rentang(new Date(Date.now() + 7 * 3600000 - ((new Date(Date.now() + 7 * 3600000).getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10)) ? new Date(Date.now() + 7 * 3600000 - ((new Date(Date.now() + 7 * 3600000).getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10) : '' }, {}, 'k', h)));
 console.log(gagal ? gagal + ' gagal' : 'uji arsip: lolos'); process.exit(gagal ? 1 : 0);

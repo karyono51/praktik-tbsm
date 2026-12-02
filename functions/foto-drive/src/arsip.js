@@ -2,7 +2,9 @@
    Berkas dibaca ulang dan dicocokkan. Penghapusan lewat aksi terpisah. */
 const SUMBER = {
   harian: { col: 'observasi', cocok: (d) => d.tipe === 'absen', q: [] },
-  pkl: { col: 'pkl_catat', cocok: (d) => d.jenis === 'absen', q: [{ method: 'equal', attribute: 'jenis', values: ['absen'] }] }
+  pkl: { col: 'pkl_catat', cocok: (d) => d.jenis === 'absen', q: [{ method: 'equal', attribute: 'jenis', values: ['absen'] }] },
+  /* absen selfie kelas (js/absen-selfie.js): pkl_catat jenis 'absenkelas'; selfie tetap di Drive, arsip hanya menyimpan penandanya (drive:<id>) */
+  selfie: { col: 'pkl_catat', cocok: (d) => d.jenis === 'absenkelas', q: [{ method: 'equal', attribute: 'jenis', values: ['absenkelas'] }] }
 };
 const SEKOLAH = ['DF', 'MEDINA'];
 const kodeSekolah = (v) => { const k = String(v || '').trim().toUpperCase(); return SEKOLAH.includes(k) ? k : ''; };
@@ -26,7 +28,7 @@ async function pemilahSekolah(callerId, body, jenis, key, h) {
   if (milik && milik !== sk) throw new h.Fail('Akun Anda hanya boleh memproses sekolahnya sendiri.', 403);
   const peta = new Map(akun.map((a) => [a.$id, kodeSekolah(a.sekolah)]));
   return (d) => {
-    if (jenis === 'pkl') return (peta.get(d.sid) || kodeSekolah(d.sekolah)) === sk;
+    if (jenis === 'pkl' || jenis === 'selfie') return (peta.get(d.sid) || kodeSekolah(d.sekolah)) === sk;
     let ids = [];
     try { ids = Object.keys(JSON.parse(d.payload || '{}').rows || {}); } catch (e) { return false; }
     /* sesi campuran atau berisi siswa tanpa sekolah tidak diproses */
@@ -66,7 +68,7 @@ export function namaBerkas(jenis, senin, sk, label) {
   return 'arsip-absen_' + jenis + '_' + senin + '_' + sk + '_' + (slug(label) || 'tanpa-rombel') + '.json';
 }
 function labelRombel(jenis, d, peta) {
-  if (jenis === 'pkl') return peta.get(d.sid) || '';
+  if (jenis === 'pkl' || jenis === 'selfie') return peta.get(d.sid) || '';
   try { const p = JSON.parse(d.payload || '{}'); return p.rn || (p.rb ? String(p.rb) : '') || (d.kelas ? 'kelas-' + d.kelas : ''); } catch (e) { return ''; }
 }
 /* Pembacaan sumber dibatasi waktu ubah di server ($updatedAt, bukan jam HP): dokumen sebuah minggu pasti diubah pada atau sesudah minggu itu,
@@ -108,7 +110,7 @@ export async function arsipAbsen(callerId, body, auth, key, h) {
   const docs = [], { hasil, dibaca, penyaring } = await bacaSumber(s, r, auth, h);
   hasil.forEach((d) => { const t = String(d.tanggal || '').slice(0, 10); if (s.cocok(d) && t >= r[0] && t <= r[1] && punya(d)) docs.push(d); });
   if (!docs.length) return { ok: true, jumlah: 0, dibaca, penyaring };
-  const rombel = body.jenis === 'pkl' ? await petaRombel(sk, key, h) : null;
+  const rombel = (body.jenis === 'pkl' || body.jenis === 'selfie') ? await petaRombel(sk, key, h) : null;
   const grup = new Map();
   docs.forEach((d) => {
     const label = labelRombel(body.jenis, d, rombel), nama = namaBerkas(body.jenis, r[0], sk, label);
@@ -159,7 +161,7 @@ export function gabung(lama, baru) {
 }
 /* Semua berkas arsip sebuah jenis: berkas lama (arsip-absen_<jenis>_<Senin>.json) dan berkas per rombel (..._<Senin>_<sekolah>_<rombel>.json).
    Daftar diambil lewat penanda appProperties atau awalan nama, lalu disaring ketat menurut nama di sini. */
-const NAMA_RE = /^arsip-absen_(harian|pkl)_(\d{4}-\d{2}-\d{2})(?:_(.+))?\.json$/;
+const NAMA_RE = /^arsip-absen_(harian|pkl|selfie)_(\d{4}-\d{2}-\d{2})(?:_(.+))?\.json$/;
 async function daftarBerkas(jenis, tok, parent, h) {
   const dasar = "'" + parent + "' in parents and trashed=false and ";
   /* kueri utama (penanda appProperties) wajib berhasil; kueri awalan nama hanya tambahan untuk berkas yang dibuat tanpa penanda */
@@ -236,7 +238,7 @@ export async function bacaArsip(callerId, body, key, h) {
 export async function hapusArsip(callerId, body, auth, key, h) {
   if (!key) throw new h.Fail('Izin fungsi belum lengkap (users.read dan documents.read).', 500);
   if (!(await peran(callerId, key, h)).includes('admin')) throw new h.Fail('Hanya admin yang boleh menghapus.', 403);
-  const jenis = body.jenis === 'pkl' ? 'pkl' : 'harian', s = SUMBER[jenis];
+  const jenis = body.jenis === 'pkl' || body.jenis === 'selfie' ? body.jenis : 'harian', s = SUMBER[jenis];
   if (!rentang(String(body.minggu || ''))) throw new h.Fail('Tanggal Senin tidak valid.', 400);
   const tok = await h.accessToken(), L = await cariArsip(body.minggu, tok, await h.folderId(tok), h, jenis);
   if (!L) throw new h.Fail('Minggu ini belum diarsipkan.', 400);
@@ -324,4 +326,20 @@ export async function dokPklArsip(callerId, docId, tanggal, key, h) {
   const R = await peran(callerId, key, h);
   if (!R.includes('admin') && !R.includes('guru') && !(d.$permissions || []).includes('read("user:' + callerId + '")')) throw new h.Fail('Tidak berhak melihat foto ini.', 403);
   return d;
+}
+
+/* ---- absen selfie kelas: dipakai laporan orangtua (tanpa login) dan lembar guru ---- */
+/* dokumen satu minggu dari Drive; null bila minggu itu belum punya arsip */
+export async function arsipSelfieMinggu(minggu, h) {
+  const tok = await h.accessToken(), parent = await h.folderId(tok);
+  return cariArsip(minggu, tok, parent, h, 'selfie');
+}
+/* semua arsip selfie kelas, lima minggu per panggilan, hanya guru/admin (lembar guru menggabungkannya ke rekap) */
+export async function bacaArsipSelfie(callerId, body, key, h) {
+  const L = await peran(callerId, key, h);
+  if (!L.includes('admin') && !L.includes('guru')) throw new h.Fail('Hanya guru atau admin.', 403);
+  const tok = await h.accessToken(), parent = await h.folderId(tok), daftar = await daftarBerkas('selfie', tok, parent, h);
+  const minggu = [...new Set(daftar.map((f) => f.minggu))].sort(), mulai = Math.max(0, Number(body.mulai) || 0), dokumen = [];
+  for (const w of minggu.slice(mulai, mulai + 5)) ((await cariArsip(w, tok, parent, h, 'selfie', daftar)) || []).forEach((d) => dokumen.push(d));
+  return { ok: true, dokumen, lanjut: mulai + 5 < minggu.length ? mulai + 5 : null };
 }
