@@ -74,6 +74,7 @@ function aksHariIni(){var me=S.user.id,t=pkToday();return pkList('absenkelas').f
 
 /* ---------- kartu Beranda siswa (di bawah ringkasan nilai) ---------- */
 function aksKartu(st){
+ AKS.rnSaya=st&&st.rn?String(st.rn):'';
  var A=aksHariIni(),m=A.filter(function(x){return x.tipe==='masuk'})[0],p=A.filter(function(x){return x.tipe==='pulang'})[0],iz=A.filter(function(x){return x.tipe==='izin'||x.tipe==='sakit'})[0];
  var s='<span class="pill plain">Belum absen hari ini</span>';
  if(m||p||iz){s=(m?'<span class="pill '+(m.telat?'warn':'ok')+'">Masuk '+esc(m.jam||'')+(m.telat?' · terlambat':'')+'</span> ':'')+(p?'<span class="pill ok">Pulang '+esc(p.jam||'')+'</span> ':'')+(iz?'<span class="pill warn">'+esc(AKS_TIPE[iz.tipe])+'</span>':'')}
