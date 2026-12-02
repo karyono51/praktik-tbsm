@@ -3,12 +3,12 @@
 Tampilan awal aplikasi sebelum login (`js/publik.js`, `css/publik.css`).
 
 ## Alur
-- Buka situs: beranda publik. Tombol **Masuk aplikasi sekolah** (di kartu utama; header atas dan logo sekolah di kartu utama sudah dihapus; logo sekolah tetap tampil di bagian **Sekolah kami**) mengubah alamat menjadi `#masuk` dan menampilkan layar login lama (`viewLogin` asli, dibungkus). Tombol **Beranda** atau back HP kembali.
+- Buka situs: beranda publik. Tombol **Masuk aplikasi sekolah** (satu-satunya tombol login besar, di kartu utama; setelah kartu tergulir muncul bilah atas dengan tombol **Masuk** kecil; tombol di kartu sekolah dan tombol melayang sudah dihapus; header atas dan logo sekolah di kartu utama sudah dihapus; logo sekolah tetap tampil di bagian **Sekolah kami**) mengubah alamat menjadi `#masuk` dan menampilkan layar login lama (`viewLogin` asli, dibungkus). Tombol **Beranda** atau back HP kembali.
 - Sesi yang masih aktif tidak melihat beranda: aplikasi langsung masuk seperti biasa. Setelah **Keluar**, beranda publik tampil.
 - `tentang.html` menaut ke `./?s=df#masuk` dan `./?s=medina#masuk` agar warga sekolah langsung ke login.
 
 ## Kartu utama
-- Berisi label prodi, judul, ringkasan, tiga chip (Gratis, Tanpa login, Data tetap di HP), dan dua tombol. Tombol **Pasang di HP** disembunyikan bila aplikasi sudah dibuka sebagai aplikasi terpasang (mode standalone).
+- Berisi label prodi, judul, ringkasan, tiga chip (Gratis, Tanpa login, Data tetap di HP), dan satu tombol Masuk dan tautan gulir ke alat. Tombol **Pasang di HP** kini di kaki halaman dan disembunyikan bila aplikasi sudah dibuka sebagai aplikasi terpasang (mode standalone).
 - Header halaman panduan statis (`kalkulator-motor.html` dan kawan-kawan) juga tanpa logo; sumbernya `tools/bangun-seo.mjs`.
 
 ## Sekolah sesuai link
@@ -28,7 +28,8 @@ Berkas `?s=df` atau `?s=medina` menampilkan hanya sekolah itu; tanpa parameter, 
 - **Cari cepat**: kolom di atas kartu alat menyaring alat dan menampilkan istilah kamus serta gejala yang cocok (pencocokan di awal kata). Mengetuk istilah membuka Kamus dengan kata itu, mengetuk gejala membuka langkah periksanya.
 - **Motor bermasalah?**: deretan gejala yang bisa digeser; satu ketukan membuka lembar Cek gejala pada gejala itu.
 - **Salin hasil**: tombol di Kalkulator, Aki, Gir, dan Tenaga menyalin hasil sebagai teks.
-- **Tombol Masuk melayang**: muncul setelah halaman digulir melewati kartu utama.
+- **Bilah atas**: muncul setelah halaman digulir melewati kartu utama, berisi satu tombol Masuk.
+- **Saran pencarian**: lima kata contoh di bawah kolom cari.
 - **Lembar alat**: bisa ditutup dengan tombol silang, Escape, tombol back HP, atau menggeser gagang ke bawah.
 - **Tautan langsung**: `#alat-kalk`, `#alat-siap`, `#alat-gejala`, `#alat-kamus`, `#alat-aki`, `#alat-gear`, `#alat-daya`, `#alat-konv`.
 

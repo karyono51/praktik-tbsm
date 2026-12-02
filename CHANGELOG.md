@@ -1,3 +1,10 @@
+## Beranda publik: UI/UX dirapikan, tombol login dikurangi
+- Tombol Masuk dikurangi dari 4 menjadi 1 yang terlihat sekaligus: tombol besar di kartu utama. Tombol "Masuk warga sekolah" di kartu sekolah dan tombol melayang di bawah (menutupi isi) dihapus. Setelah kartu utama tergulir, muncul bilah atas tipis berisi nama aplikasi dan satu tombol Masuk kecil (`.pb-top`); keduanya tidak pernah tampak bersamaan.
+- Kartu utama: tombol Masuk selebar kartu, "Coba alat bantu gratis" (gulir halus ke alat), tombol Pasang di HP pindah ke kaki halaman, chip dipadatkan agar muat satu baris, dekorasi tidak menimpa tombol.
+- Baru: baris statistik (jumlah alat, gejala, istilah, dihitung dari data), saran pencarian (busi, aki, torsi, CVT, rem), panah di kartu alat, subjudul bagian di baris sendiri.
+- Tips rawat jadi karusel geser bernomor (tiga kolom di layar lebar); Panduan lengkap jadi daftar ringkas satu kolom dengan panah; deretan gejala diberi pudar tepi; target sentuh minimal 44 px.
+- `js/publik.js`, `css/publik.css`, `tools/uji-publik.mjs` (104 pemeriksaan, termasuk jumlah tombol Masuk).
+
 ## Hemat kuota baca Appwrite: absen selfie siswa
 - `js/absen-selfie.js` (`aksMuatSiswa`): kartu Kehadiran di Beranda hanya memakai absen hari ini, jadi pembacaan `pkl_catat` kini disaring `sid` + `jenis=absenkelas` + `tanggal=hari ini` (1-3 dokumen, bukan seluruh riwayat yang bertambah tiap hari). Jeda muat ulang dinaikkan dari 60 detik ke 10 menit, tetapi 2 menit di jam padat selfie (masuk 06.30-07.00, pulang 14.00-14.30); ganti hari tetap memuat segera. Memakai indeks yang sudah ada (`idx_pkc_sid`, `idx_pkc_jenis`, `idx_pkc_tgl`), tidak perlu mengubah Appwrite.
 - `js/pkl.js` (`pkLoad`): menu PKL siswa membaca `pkl_catat` hanya jenis `absen` dan `jurnal`, jadi absen kelas tidak terbaca ulang lewat jalur PKL. Untuk siswa, `pkLoad` tidak lagi mengosongkan `absenkelas` dan `selfiekelas` (dimuat oleh `absen-selfie.js`), supaya kartu Beranda tidak hilang sampai muat ulang berikutnya.

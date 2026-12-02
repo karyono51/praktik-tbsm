@@ -39,11 +39,20 @@ ok(!h.includes('Untuk warga sekolah') && !h.includes('Lampu indikator'), 'bagian
 ok(!/<section class="pb-hero"[^>]*>(?:(?!<\/section>)[^])*<img/.test(h), 'kartu utama (dua sekolah): tidak ada <img> logo');
 ok(h.includes('class="pb-pts"') && h.includes('Tanpa login') && h.includes('data-pb="pasang"'), 'chip keunggulan dan tombol Pasang tampil');
 ok(!fs.readdirSync(root).filter((f) => /^(kalkulator|cek-gejala|siap|kamus|tips).*\.html$/.test(f)).some((f) => /<header>[^]*?<img/.test(r(f).split('</header>')[0] + '</header>')), 'header halaman panduan statis tanpa logo');
+/* tombol login dikurangi: satu tombol besar di kartu utama + satu tombol kecil di bilah atas (hanya tampak setelah kartu utama tergulir) */
+{ const n = (h.match(/data-pb="masuk"/g) || []).length;
+  ok(n === 2, 'tombol Masuk hanya dua: kartu utama dan bilah atas (ada ' + n + ')');
+  ok(!h.includes('Masuk warga sekolah') && !h.includes('masuksek'), 'tombol Masuk di kartu sekolah dihapus');
+  ok((h.match(/class="pb-w"|pb-w"/g) || []).length === 1, 'hanya satu tombol Masuk besar');
+  ok(/class="pb-top"[^>]*id="pb-top"|id="pb-top"/.test(h) && css.includes('.pb-top.on') && js.includes("getBoundingClientRect().bottom<0"), 'bilah atas muncul setelah kartu utama tergulir');
+  ok(!h.includes('pb-fab') && !css.includes('pb-fab'), 'tombol melayang lama sudah dibuang');
+  ok(h.includes('data-pb="alat"') && h.includes('class="pb-stat"') && h.includes('class="pb-tips"') && h.includes('class="pb-nav"'), 'tautan ke alat, statistik, tips geser, dan daftar panduan ada');
+  ok(h.indexOf('data-pb="pasang"') > h.indexOf('</main>'), 'tombol Pasang di HP pindah ke kaki halaman'); }
 ctx._sp = 'MEDINA'; h = ctx.viewLogin();
 ok(!/<section class="pb-hero"[^>]*>(?:(?!<\/section>)[^])*<img/.test(h), 'kartu utama (satu sekolah): tidak ada <img> logo');
-ok(h.includes('data-v="MEDINA"') && !h.includes('data-v="DF"'), 'link ?s=medina: hanya kartu Medina tampil');
+ok(h.includes('<b>SMKS Medina Bandung</b>') && !h.includes('<b>SMKS Darul Fatwa</b>'), 'link ?s=medina: hanya kartu Medina tampil');
 ctx._sp = 'DF'; h = ctx.viewLogin();
-ok(h.includes('data-v="DF"') && !h.includes('data-v="MEDINA"'), 'link ?s=df: hanya kartu Darul Fatwa tampil');
+ok(h.includes('<b>SMKS Darul Fatwa</b>') && !h.includes('<b>SMKS Medina Bandung</b>'), 'link ?s=df: hanya kartu Darul Fatwa tampil');
 ctx._sp = '';
 ctx.location.hash = '#masuk';
 h = ctx.viewLogin();
@@ -91,7 +100,7 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
 ctx.A.err = ''; ctx.location.hash = '';
 ok(T.TOOLS.length === 8 && T.TOOLS.every((x) => x.length === 4), 'delapan alat, tiap alat punya kata kunci pencarian');
 ok(['aki', 'gear', 'daya', 'konv'].every((x) => h.includes('data-v="' + x + '"') || ctx.viewLogin().includes('data-v="' + x + '"')), 'beranda menampilkan alat aki, gir, tenaga, konversi');
-{ const b = ctx.viewLogin(); ok(b.includes('id="pb-cari"') && b.includes('data-cari="') && b.includes('data-pb="gj"') && b.includes('id="pb-fab"') && b.includes('id="alat"'), 'pencarian cepat, pintasan gejala, tombol melayang, dan jangkar alat tampil'); }
+{ const b = ctx.viewLogin(); ok(b.includes('id="pb-cari"') && b.includes('data-cari="') && b.includes('data-pb="gj"') && b.includes('id="pb-top"') && b.includes('id="alat"') && b.includes('data-pb="saran"'), 'pencarian cepat, saran kata, pintasan gejala, bilah atas, dan jangkar alat tampil'); }
 const aki = hit('aki', { vo: '12,3', vn: '14,2', vst: '8,7' });
 ok(/Lemah, isi ulang/.test(aki) && /Pengisian normal/.test(aki) && /Jatuh, aki lemah/.test(aki), 'aki: 12,3 V lemah, 14,2 V normal, 8,7 V saat starter jatuh');
 ok(/Terlalu tinggi/.test(hit('aki', { vn: '15,6' })) && /Tidak mengisi/.test(hit('aki', { vn: '12,2' })) && /Penuh/.test(hit('aki', { vo: '12,7' })), 'aki: batas kiprok dan aki penuh');
