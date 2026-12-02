@@ -321,6 +321,15 @@ console.log('Lembar guru ringkas');
  T('dibuka: daftar belum absen satu baris, pengaturan dan link tampil',/Siswa B, Siswa C/.test(h)&&/data-aksf="lat"/.test(h)&&/Buat link kelas/.test(h),null);
  X.state.buka={};X.state.msg='gagal';X.renderStaf();
  T('ada pesan galat: bagian link terbuka otomatis',/Buat link kelas/.test(ov.innerHTML),null);
+ /* jam HP vs waktu terima server */
+ const tw=(dibuat,tanggal,jam,extra)=>X.tandaWaktu(Object.assign({dibuat,tanggal,jam},extra||{}));
+ T('waktu: jam HP cocok dengan server (WIB) tidak diberi tanda',tw('2026-12-02T23:50:00Z','2026-12-03','06:55')==='',null);
+ T('waktu: selisih >15 menit diberi tanda Periksa jam (jam HP dimundurkan)',/Periksa jam/.test(tw('2026-12-02T23:50:00Z','2026-12-03','06:30')),null);
+ T('waktu: tanggal HP beda dengan server diberi tanda Periksa tanggal',/Periksa tanggal/.test(tw('2026-12-02T23:50:00Z','2026-12-02','06:50')),null);
+ T('waktu: tanpa waktu server (belum tersinkron) atau data uji tidak diberi tanda',tw(undefined,'2026-12-03','06:50')===''&&tw('2026-12-02T23:50:00Z','2026-12-03','06:00',{uji:1})==='',null);
+ ctx.PK.D.absenkelas=[{id:'r1',sid:'a',tanggal:hari,tipe:'masuk',jam:'06:30',dibuat:new Date(Date.parse(hari+'T00:00:00Z')-7*3600000+(6*60+55)*60000).toISOString()}];
+ X.state.buka={};X.renderStaf();
+ T('lembar guru: baris siswa yang jamnya tidak cocok ditandai dan dihitung "perlu dicek"',/Periksa jam: tercatat 06:30, diterima server 06:55/.test(ov.innerHTML)&&/1 perlu dicek/.test(ov.innerHTML),null);
  X.state.msg='';sets.splice(0,sets.length,...setAsli);
 }
 console.log(process.exitCode?'\nADA YANG GAGAL':'\nSemua lulus');

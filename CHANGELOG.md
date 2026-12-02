@@ -1,3 +1,8 @@
+## Absen selfie: tanda jam HP tidak cocok dengan server
+- Tanggal, jam, dan status terlambat absen selfie berasal dari jam HP siswa. `js/absen-selfie.js` (`aksTandaWaktu`) kini membandingkannya dengan waktu terima server (`$createdAt`, WIB). Beda tanggal, atau beda jam lebih dari 15 menit, diberi tanda "Periksa tanggal/jam" pada baris siswa di Selfie harian lembar guru, dan dihitung "N perlu dicek" di ringkasan. Penyebab yang wajar: HP offline saat absen lalu tersinkron belakangan; yang lain: jam HP diubah.
+- Hanya penanda untuk guru. Status terlambat dan laporan ortu tetap memakai jam yang tercatat; belum ada koreksi otomatis.
+- `tools/uji-absen-selfie.mjs`: 5 pemeriksaan baru.
+
 ## Laporan ortu: harian, mingguan, dan bulanan
 - `laporan.html`: tiga tab di atas laporan. **Harian** (bawaan) hanya menampilkan siswa yang masuk pada tanggal itu, urut jam masuk, dengan ringkasan "N dari M siswa masuk" dan jumlah terlambat; chip Masuk/Terlambat dan Pulang, ketuk nama untuk foto. Link per siswa menampilkan jam masuk dan jam pulang anak itu. **Mingguan** seperti sebelumnya. **Bulanan** memuat minggu-minggu bulan itu (maks 6, minggu yang belum tiba tidak dibaca), lalu menghitung H/T/I/S/A dengan aturan yang sama seperti server dan lembar guru (satu status per hari, alpa = hari kelas tanpa status), hanya tanggal dalam bulan itu.
 - Hanya `laporan.html` yang berubah. Fungsi `foto-drive` tidak perlu dideploy ulang. Minggu lama disimpan selama halaman terbuka; minggu berjalan dipakai ulang maksimal 1 menit.
