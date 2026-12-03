@@ -157,10 +157,9 @@ body:has(.pb-pribadi){background:#F6F7F8}
 
 /* ---- profil Kang Nono ---- */
 .pb-prof{margin:48px 2px 0;padding-top:40px;border-top:1px solid var(--line)}
-.pb-pk{display:flex;align-items:center;gap:22px;padding-left:6px}
-.pb-pav{flex:none;position:relative;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font:400 31px var(--pf)}
-.pb-pav::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--accent);opacity:.5}
-.pb-pav span{transform:translateY(-1px)}
+.pb-foto{position:relative;margin:0 0 24px;aspect-ratio:4/3;overflow:hidden;border-radius:20px;border:1px solid var(--line);background:var(--accent-soft)}
+.pb-foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.pb-pk{display:block}
 .pb-prof h2{margin:0 0 8px;font:400 clamp(23px,6.2vw,28px)/1.15 var(--pf);letter-spacing:-.015em;text-wrap:balance}
 .pb-prof .role{margin:0;display:flex;flex-direction:column;gap:1px;font-size:13.5px;line-height:1.4;color:var(--muted)}
 .pb-prof .role b{font-size:14.5px;font-weight:650;color:var(--ink)}
@@ -176,7 +175,8 @@ body:has(.pb-pribadi){background:#F6F7F8}
 .pb-fk dd small{display:block;font-size:13px;font-weight:500;color:var(--accent)}
 .pb-fc{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .pb-fc li{padding:4px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:650;line-height:1.5}
-@media(max-width:360px){.pb-fk>div{grid-template-columns:1fr;gap:4px}.pb-pav{width:58px;height:58px;font-size:26px}}
+@media(min-width:560px){.pb-foto{aspect-ratio:16/9}}
+@media(max-width:360px){.pb-fk>div{grid-template-columns:1fr;gap:4px}}
 
 /* ---- sentuhan UX tema pribadi: fokus keyboard jelas, kotak "Buat bengkel" bergaris indigo ---- */
 .pb-pribadi :focus-visible{outline:2px solid var(--accent);outline-offset:2px}

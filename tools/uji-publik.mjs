@@ -34,6 +34,7 @@ ok(h.includes('<main>') && h.includes('kamus-otomotif.html') && h.includes('<det
 ok(/class="pb( pb-pribadi)?"/.test(h) && !h.includes('<form'), 'awal: beranda publik, bukan formulir login');
 ok(['kalk', 'siap', 'gejala', 'kamus'].every((t) => h.includes('data-v="' + t + '"')), 'empat alat bantu tampil');
 ok(h.includes('data-pb="masuk"') && !h.includes('google.com/maps') && !h.includes('Anak sekolah') && !h.includes('class="pb-sk"'), 'beranda pribadi: tombol Masuk ada; bagian "Anak sekolah?" dan kartu sekolah dihapus');
+ok(h.includes('assets/kang-nono.jpg') && fs.existsSync(root + '/assets/kang-nono.jpg'), 'profil Kang Nono: foto figur tampil dan berkasnya ada');
 ok(h.includes('class="pb-qt"') && h.includes('<dl class="pb-fk">') && h.includes('SMKS Darul Fatwa<br>SMKS Medina Bandung') && h.includes('class="pb-fc"'), 'profil Kang Nono: kutipan, daftar fakta rapi, sekolah per baris, chip fokus');
 ok((h.match(/<details class="pb-fq" name="pb-faq">/g) || []).length === 8 && h.includes('class="pb-pl"'), 'lipatan FAQ: 8 butir, satu terbuka sekaligus, tanda plus berputar');
 ok(h.includes('Darul Fatwa') && h.includes('Medina') && !h.includes('Tips rawat') === false, 'tanpa link sekolah: dua sekolah tampil, ada tips');
