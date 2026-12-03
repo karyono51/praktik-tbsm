@@ -1,3 +1,11 @@
+## Lembar pilihan (bank-pilihan.js): UI/UX dimaksimalkan, satu pembangun untuk select dan mapel
+- `js/bank-pilihan.js` ditulis ulang: lembar select dan lembar Mata pelajaran kini memakai satu pembangun (`lembar`), jadi perilakunya sama dan mapel ikut mendapat kotak Cari (8 pilihan atau lebih).
+- Tampilan: tanda centang pada pilihan terpilih (bukan hanya warna), pegangan geser di atas lembar, judul lebih jelas, tombol Tutup 40px, hover/tekan/fokus, pilihan nonaktif tampak nonaktif; di layar lebar (720px ke atas) lembar tampil di tengah.
+- Pencarian: semua kata harus cocok (urutan bebas), huruf besar dan aksen diabaikan, Enter memilih hasil pertama, kotak Cari menyebut jumlah pilihan. Pada mapel, bila tidak ada yang cocok, tombol bawah menjadi "Pakai ... sebagai mapel baru" dan langsung mengisi kolom.
+- Keyboard dan aksesibilitas: panah, Home/End, PageUp/PageDown, ketik huruf untuk melompat, Tab terkunci di dalam lembar, Esc menutup, fokus kembali ke select asal, `role=dialog/listbox/option/status`.
+- Sentuh: geser kepala lembar ke bawah untuk menutup; gulir halaman di belakang dikunci; keyboard layar mengangkat lembar dan membatasi tingginya (visualViewport, dvh); di HP fokus tidak langsung ke kotak Cari agar daftar tidak tertutup.
+- Perilaku data tidak berubah: nilai tetap ditulis ke `<select>` lalu `input` dan `change` dikirim. `css/banksoal.css` diperbarui, `tools/uji-pilihan.mjs` ditambah 14 pemeriksaan (43). Diuji juga di Chromium (HP dan desktop): 37 pemeriksaan lulus. Regresi penuh bersih.
+
 ## Arsip mingguan otomatis (jadwal di fungsi foto-drive; WAJIB deploy ulang foto-drive + pasang jadwal)
 - Tidak perlu fungsi ketiga dan tidak perlu menggabung fungsi: jadwal (cron) dipasang pada fungsi `foto-drive` yang sudah ada. Eksekusi terjadwal tidak punya pemanggil dan tidak punya isi, dan hanya jalur itu yang masuk ke `arsipOtomatis` (`functions/foto-drive/src/arsip.js`, cabang di `main.js`).
 - Setiap Senin 01.00 WIB, dua minggu terakhir yang sudah selesai (minggu lalu dan sebelumnya) diarsipkan ke Drive untuk SMKS Darul Fatwa dan SMKS Medina. Dua minggu karena absen yang tersinkron terlambat tetap tertangkap. Arsip idempoten: digabung menurut ID dan dibaca ulang.

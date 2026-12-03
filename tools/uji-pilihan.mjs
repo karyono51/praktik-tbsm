@@ -111,6 +111,20 @@ console.log('Fitur lembar pilihan');
   sat('teman'); T('cari menyaring pilihan menurut teks', tampil() === 4, tampil());
   T('tanpa hasil: pesan "Tidak ada yang cocok" tampil', (sat('zzz'), o.querySelector('.bp-0').hidden === false && tampil() === 0));
   sat(''); T('kosongkan cari: semua pilihan kembali', tampil() === 8 && o.querySelector('.bp-0').hidden === true);
+  sat('sosial media'); T('cari: semua kata harus cocok, urutan bebas', tampil() === 4, tampil());
+  sat('M\u00C9DIA'); T('cari: huruf besar dan aksen diabaikan', tampil() === 4, tampil());
+  sat('teman media'); T('cari: kata yang tidak ada bersama-sama tidak menghasilkan apa pun', tampil() === 0, tampil());
+  sat('');
+  const h2 = o.innerHTML;
+  T('kotak Cari menyebut jumlah pilihan', /placeholder="Cari di 8 pilihan"/.test(h2));
+  T('tiap butir ber-tabindex -1 (fokus berpindah dengan panah) dan lembar bisa difokuskan', (h2.match(/class="bp-i[^"]*"[^>]*tabindex="-1"/g) || []).length === 8 && /class="bp-sheet"[^>]*tabindex="-1"/.test(h2));
+  T('lembar punya pegangan geser, daftar ber-role listbox, pesan kosong ber-role status', /class="bp-grip"/.test(h2) && /role="listbox"/.test(h2) && /class="bp-0" role="status"/.test(h2));
+  T('keyboard dan geser-tutup terpasang pada lembar', typeof o.handlers.keydown === 'function' && typeof o.handlers.touchstart === 'function' && typeof o.handlers.touchend === 'function');
+  const b5 = boot(); const s5 = b5.select({ children: [b5.opt('a', 'A'), b5.opt('b', 'B', { disabled: true })], props: { value: 'a' } });
+  b5.klik(s5); const h5 = b5.sheet().innerHTML;
+  T('pilihan nonaktif tampil nonaktif dan tidak bisa dipilih', /data-i=\"1\" aria-selected=\"false\" disabled/.test(h5));
+  b5.sheet().handlers.click({ target: { closest: (sel) => (/bp-i/.test(sel) ? { getAttribute: () => '1', disabled: true } : null) } });
+  T('mengetuk pilihan nonaktif tidak menutup dan tidak mengubah nilai', b5.sheet() !== null && s5.value === 'a' && s5.ev.length === 0);
 }
 
 console.log('Berkas dan tema');
@@ -119,6 +133,12 @@ console.log('Berkas dan tema');
   T('huruf pilihan 14px seperti menu', /\.bp-i\{[^}]*font-size:14px/.test(css));
   const js = baca('js/bank-pilihan.js');
   T('tidak lagi memakai daftar selektor tetap', !/#bq-mp|#sf-kelas/.test(js));
+  T('js: kunci gulir, kembalikan fokus, dan hormati keyboard layar', /bp-kunci/.test(js) && /_dari/.test(js) && /visualViewport/.test(js));
+  T('js: lembar mapel memakai pembangun bersama dan tombol mapel baru', /function lembar\(/.test(js) && /data-baru/.test(js) && /lembar\(\{judul:'Mata pelajaran'/.test(js));
+  const css2 = baca('css/banksoal.css');
+  T('css: tanda centang pada pilihan terpilih bukan hanya warna', /\.bp-i\[aria-selected=true\]::after/.test(css2));
+  T('css: cincin fokus keyboard, target sentuh 44px, dan kunci gulir halaman', /\.bp-i:focus-visible/.test(css2) && /min-height:44px/.test(css2) && /body\.bp-kunci\{overflow:hidden\}/.test(css2));
+  T('css: tinggi lembar mengikuti dvh dan keyboard layar', /dvh/.test(css2) && /--bp-kb/.test(css2));
   T('index.html memuat bank-pilihan.js', /js\/bank-pilihan\.js\?v=[0-9a-f]+/.test(baca('index.html')));
 }
 
