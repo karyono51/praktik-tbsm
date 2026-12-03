@@ -1,3 +1,7 @@
+## Dialog "Instal" di beranda Pakar1501 tidak lagi berlogo Medina
+- Penyebab: sekolah yang diingat di perangkat (`tbsm-sch`) dipakai untuk memilih manifest dan ikon, baik oleh skrip di `<head>` `index.html` maupun oleh `schTerap()` di `js/sekolah.js` (yang juga mengganti judul tab). Kini beranda tanpa `?s=` dan belum masuk selalu memakai `manifest.json`, `assets/icon-192.png`, dan judul Pakar1501. Setelah masuk, atau lewat `?s=df` / `?s=medina`, identitas sekolah tetap dipakai.
+- Diuji di Chromium: `/` dengan sekolah tersimpan Medina tetap berikon dan manifest Pakar1501; `?s=` tetap berikon sekolahnya.
+
 ## Ikon Pakar1501 menggantikan logo Medina di layar muat dan pemasangan
 - `assets/icon-192.png`, `assets/icon-512.png` (layar muat, manifest `manifest.json`, og:image) dan `assets/logo.jpg` (favicon halaman panduan) sebelumnya berisi logo SMKS Medina. Kini ikon Pakar1501: foto figur Kang Nono dalam lingkaran di atas indigo `#2C3E8F`. Ikon sekolah (`*-df-*`, `*-medina-*`) tidak berubah.
 - Logo layar muat diberi sudut membulat.
