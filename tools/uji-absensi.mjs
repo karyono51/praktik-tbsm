@@ -155,3 +155,39 @@ X.abSet('rb1','2026-12-02','h','s5','A',{m:'m'});X.AB.f='all';v2=X.viewAbsensi()
 T('semua tercatat: tanpa aksi massal, lencana Lengkap',!/data-act="abhadir"/.test(v2)&&!/data-act="abalpa"/.test(v2)&&/Lengkap/.test(v2),0);
 X.AB.f='zzz';X.viewAbsensi();
 T('penyaring tak dikenal kembali ke Semua',X.AB.f==='all',X.AB.f);
+
+/* ---------- absen selfie ikut terhitung di Kehadiran (data turunan, tidak disimpan) ---------- */
+console.log('Absen selfie di Absensi');
+{
+ const SF=[
+  {id:'f1',sid:'s1',tanggal:'2027-01-05',tipe:'masuk',jam:'06:50',telat:true,r:1},
+  {id:'f2',sid:'s2',tanggal:'2027-01-05',tipe:'izin',jam:'07:00',cat:'Sakit gigi',r:1},
+  {id:'f3',sid:'s1',tanggal:'2027-01-05',tipe:'pulang',jam:'14:05',r:1},
+  {id:'f4',sid:'s1',tanggal:'2027-01-06',tipe:'masuk',jam:'06:40',r:1},
+  {id:'f5',sid:'s2',tanggal:'2027-01-06',tipe:'pulang',jam:'14:10',r:1},
+  {id:'f6',sid:'s2',tanggal:'2027-01-07',tipe:'masuk',jam:'06:45',r:1}
+ ];
+ ctx.pkList=k=>k==='absenkelas'?SF:[];
+ const n0=ctx.S.observasi.length;
+ let R=X.abBaris('rb1','2027-01-05','h');
+ T('selfie masuk (terlambat) menjadi Hadir, selfie izin menjadi Izin; penanda sumber selfie',R.s1&&R.s1.s==='H'&&R.s1.m==='f'&&R.s1.jam==='06:50'&&R.s1.tl===true&&R.s2&&R.s2.s==='I'&&R.s2.m==='f'&&R.s2.c==='Sakit gigi',R);
+ T('hanya pulang tanpa masuk tidak dihitung hadir',!X.abBaris('rb1','2027-01-06','h').s2,X.abBaris('rb1','2027-01-06','h'));
+ T('tidak ada dokumen observasi baru (data turunan, tidak disimpan)',ctx.S.observasi.length===n0,ctx.S.observasi.length-n0);
+ T('jenis Praktik tidak terpengaruh selfie',Object.keys(X.abBaris('rb1','2027-01-05','p')).length===0,0);
+ X.AB.rb='rb1';X.AB.tgl='2027-01-05';X.AB.j='h';X.AB.f='all';
+ let v=X.viewAbsensi();
+ T('layar: baris selfie ditandai "selfie 06:50 · terlambat", ringkasan 2 / 3 sudah dicatat (3 siswa di rombel ini, Eko belum), ada tombol Segarkan',/selfie 06:50 · terlambat/.test(v)&&/<b class="mono">2 \/ 3<\/b> sudah dicatat/.test(v)&&/data-act="absegar"/.test(v)&&/2 siswa tercatat dari absen selfie/.test(v),0);
+ let h2=X.abProses(X.abIsi(ctx.S.users[0]));
+ T('scan siswa yang sudah selfie: dianggap sudah hadir (selfie), tidak membuat catatan ganda',h2.ok&&h2.dup&&/selfie 06:50/.test(h2.msg)&&ctx.S.observasi.length===n0,h2);
+ X.abSet('rb1','2027-01-05','h','s1','S',{m:'m'});
+ R=X.abBaris('rb1','2027-01-05','h');
+ T('status manual lebih utama daripada selfie (Sakit menggantikan Hadir selfie)',R.s1.s==='S'&&R.s1.m==='m'&&R.s2.m==='f',R);
+ X.AB.rk={bulan:'2027-01',rb:'rb1',j:'h'};
+ const D=X.abRekapData();
+ const dts=D.sess.map(s=>s.r.tanggal+(s.r.virtual?'*':'')).join();
+ T('rekap bulanan: sesi manual 5 Jan diperkaya selfie, 6 dan 7 Jan menjadi sesi tambahan (*)',dts==='2027-01-05,2027-01-06*,2027-01-07*',dts);
+ const c1=D.rec.filter(o=>o.u.id==='s1')[0],c2=D.rec.filter(o=>o.u.id==='s2')[0];
+ T('rekap: Andi S1 H1 (6 Jan) dari 3 sesi; Budi I1 (5 Jan, selfie) H1 (7 Jan)',c1.c.S===1&&c1.c.H===1&&c1.tot===3&&c2.c.I===1&&c2.c.H===1,[c1.c,c2.c]);
+ let ok=true;try{const r=X.abViewRekap();ok=/3 sesi/.test(r)}catch(e){ok=false}
+ T('tampilan rekap memuat sesi selfie tanpa galat',ok,0);
+}

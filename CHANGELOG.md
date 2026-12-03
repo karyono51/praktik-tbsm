@@ -1,3 +1,10 @@
+## Absen selfie ikut terhitung di layar Absensi (Kehadiran)
+- `js/absensi.js`: untuk jenis Kehadiran, `abBaris` menggabungkan sesi Absensi (scan/manual) dengan absen selfie kelas (`pkl_catat`, jenis `absenkelas`) sebagai **data turunan**; tidak ada dokumen baru yang disimpan. Aturan: status scan/manual lebih utama; selfie hanya mengisi siswa yang belum punya status (masuk = Hadir, izin = Izin, sakit = Sakit; hanya pulang tidak dihitung hadir). Praktik tidak terpengaruh.
+- Baris siswa menampilkan "selfie 06:50" (dan "terlambat"). Ringkasan, filter Belum/Hadir/Sakit/Izin/Alpa, "Sisanya Hadir/Alpa", dan bilah bawah memakai data gabungan, sehingga siswa yang sudah selfie tidak ikut ditandai massal. Scan siswa yang sudah selfie dijawab "sudah hadir (selfie …)" tanpa catatan ganda. Mengetuk status lain membuat catatan manual yang menggantikan selfie.
+- Saat layar dibuka atau tanggal diganti, catatan selfie tanggal itu dibaca dari server (`AKSX.muatHari`, maksimal sekali per menit per tanggal); tombol **Segarkan** di bawah ringkasan memaksa muat ulang.
+- Rekap bulanan dan Excel: sesi manual pada hari yang sama diperkaya selfie, dan hari yang hanya punya selfie menjadi sesi tambahan. Selfie bulan itu diambil dari salinan lokal (`pkLoad` bertahap), tanpa bacaan tambahan yang besar.
+- `tools/uji-absensi.mjs`: 10 pemeriksaan baru.
+
 ## Lembar guru: baca catatan per tanggal langsung dari server
 - `js/absen-selfie.js` (`aksMuatHari`): saat lembar dibuka, saat Segarkan, dan saat tanggal diganti, semua catatan `absenkelas` pada tanggal itu dibaca langsung dari server (indeks `jenis` + `tanggal`), tanpa bergantung pada penanda pembacaan bertahap. Catatan lokal yang belum terkirim tetap dipertahankan; yang sudah tersinkron tetapi tidak ada di server dibuang.
 - Keterangan di atas lembar menampilkan "server mengembalikan N catatan tanggal … (M masuk, P pulang)" supaya selisih dengan laporan ortu mudah dilacak. Bila angka ini jauh lebih kecil dari laporan, akun guru kemungkinan tidak berlabel `guru`/`admin` di Appwrite Auth, atau izin koleksi `pkl_catat` berubah.
