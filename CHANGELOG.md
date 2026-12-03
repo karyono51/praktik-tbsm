@@ -1,3 +1,7 @@
+## Ikon Pakar1501 menggantikan logo Medina di layar muat dan pemasangan
+- `assets/icon-192.png`, `assets/icon-512.png` (layar muat, manifest `manifest.json`, og:image) dan `assets/logo.jpg` (favicon halaman panduan) sebelumnya berisi logo SMKS Medina. Kini ikon Pakar1501: foto figur Kang Nono dalam lingkaran di atas indigo `#2C3E8F`. Ikon sekolah (`*-df-*`, `*-medina-*`) tidak berubah.
+- Logo layar muat diberi sudut membulat.
+
 ## Layar muat tanpa nama sekolah di beranda Pakar1501; foto profil tersedia offline
 - Penyebab: skrip layar muat di `index.html` memakai sekolah yang diingat di perangkat (`tbsm-sch`) bila alamat tanpa `?s=`, sehingga muncul "KBM Praktik TBSM / SMKS Darul Fatwa" lalu berganti ke beranda Pakar1501. Kini hanya `?s=` yang dipakai.
 - `assets/kang-nono.jpg` ditambahkan ke `LOCAL` di `service-worker.js` (cache offline). Diuji di Chromium: layar muat benar pada 4 kasus dan foto tampil saat offline.
