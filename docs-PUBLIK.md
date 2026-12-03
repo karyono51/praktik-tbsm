@@ -58,3 +58,7 @@ Semua data ada di bagian atas `js/publik.js`: `TOOLS` (nama, deskripsi, kata kun
 - Lipatan Pertanyaan umum (`.pb-faq`): satu butir terbuka sekaligus (`name="pb-faq"`), tanda plus berputar jadi minus, isi turun halus (`::details-content`; tanpa animasi di peramban lama). Kelas `pb-fq` wajib ada agar tidak terkena gaya `details` polos di `komponen.css`. Huruf miring Newsreader dimuat di `index.html`.
 - Isi teknologi ada di `TEK` (`js/publik.js`): kategori, judul, isi, dan kotak Buat bengkel. Kategori ganda dipisah spasi. Isinya ringkasan umum, bukan rilis terbaru; tinjau sebelum dipakai mengajar.
 - Judul tab, deskripsi, og, JSON-LD, manifest, dan halaman panduan statis (`tools/bangun-seo.mjs`) memakai nama Pakar1501.
+
+## Layar muat (splash) dan offline
+- Layar muat di `index.html` memakai nama dan logo sekolah **hanya** bila alamat memuat `?s=df` atau `?s=medina` (termasuk aplikasi sekolah yang dipasang, karena `start_url` manifestnya memuat `?s=`). Alamat polos selalu menampilkan Pakar1501, sama dengan berandanya. Sekolah yang diingat di perangkat (`tbsm-sch`) tidak lagi memengaruhi layar muat; ia tetap dipakai untuk ikon dan manifest pemasangan.
+- Foto profil `assets/kang-nono.jpg` dicatat di daftar `LOCAL` `service-worker.js`, jadi tersimpan saat pemasangan service worker dan tampil saat offline.

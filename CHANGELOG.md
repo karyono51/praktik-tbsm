@@ -1,3 +1,7 @@
+## Layar muat tanpa nama sekolah di beranda Pakar1501; foto profil tersedia offline
+- Penyebab: skrip layar muat di `index.html` memakai sekolah yang diingat di perangkat (`tbsm-sch`) bila alamat tanpa `?s=`, sehingga muncul "KBM Praktik TBSM / SMKS Darul Fatwa" lalu berganti ke beranda Pakar1501. Kini hanya `?s=` yang dipakai.
+- `assets/kang-nono.jpg` ditambahkan ke `LOCAL` di `service-worker.js` (cache offline). Diuji di Chromium: layar muat benar pada 4 kasus dan foto tampil saat offline.
+
 ## Beranda pribadi: profil dirapikan, lipatan FAQ dipoles, bagian sekolah dihapus
 - Dihapus dari beranda tanpa `?s=`: judul "Anak sekolah? Masuk lewat sini" dan kartu SMKS Darul Fatwa / SMKS Medina. Tautan `?s=df` dan `?s=medina` tidak berubah.
 - Profil Kang Nono ditata ulang (`profilHtml` di `js/publik.js`, `css/publik.css`): monogram bercincin indigo, kutipan serif miring, daftar fakta rapat kiri dengan sekolah per baris dan chip Fokus.
