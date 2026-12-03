@@ -1,3 +1,9 @@
+## Perbaikan dari pemakaian nyata (XII TBSM)
+- Lembar guru: jarak antar kolom di Pengaturan yang terbuka dipulihkan (hilang setelah pelipatan).
+- Lembar guru: kartu "Perlu diperiksa" muncul bila daftar siswa tersimpan berbeda dari anggota rombel saat ini, atau ada siswa rombel ini yang absen pada tanggal yang dipilih tetapi tidak ada di daftar (tidak terhitung di rekap). Tombol "Perbarui daftar siswa" menjalankan Simpan pengaturan. Ini diagnostik atas selisih "3 dari 24" di lembar vs "22 dari 24" di laporan.
+- Laporan harian: satu baris per siswa (nama + jam masuk di kanan, pulang di bawah nama) menggantikan nama + kumpulan chip yang tinggi.
+- Uji: 4 pemeriksaan baru.
+
 ## Laporan bulanan lebih cepat
 - `laporan.html`: minggu-minggu dalam satu bulan dimuat 3 sekaligus (sebelumnya satu per satu), jumlah pemanggilan fungsi tetap sama. Progres tampil "minggu 3 dari 6".
 - `tools/uji-laporan.mjs`: pemeriksaan batas 3 pemanggilan serentak.

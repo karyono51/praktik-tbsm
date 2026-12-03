@@ -359,6 +359,14 @@ function aksRenderStaf(){
  if(!s){h+='<div class="card"><div class="row sb"><b>Pengaturan</b><span class="pill plain">Belum aktif</span></div>'+pgIsi+'</div></div>';o.innerHTML=h;o.scrollTop=sc;return}
  h+=aksLipat('set','Pengaturan',(s.aktif!==false?'Aktif':'Nonaktif')+' · '+(s.ids||[]).length+' siswa · batas masuk '+(F.jamMasuk||'-'),pgIsi,AKS.dirty);
  var ids=s.ids||[],recs=pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),R=aksRekap(ids,recs,AKS.bulan);
+ /* peringatan bila daftar siswa tersimpan tidak sama dengan anggota rombel, atau ada absen hari ini dari siswa rombel ini yang tidak ada di daftar (hasilnya tidak muncul di rekap) */
+ var angg=(op&&op.ids)||[],baru=angg.filter(function(i){return ids.indexOf(i)<0}).length,keluar=ids.filter(function(i){return angg.indexOf(i)<0}).length;
+ var luar={};pkList('absenkelas').forEach(function(x){if(x.rb===rb&&x.tanggal===AKS.tgl&&ids.indexOf(x.sid)<0)luar[x.sid]=x.nama||x.sid});
+ var nl=Object.keys(luar).length;
+ if(baru||keluar||nl){h+='<div class="card"><b class="aks-err">Perlu diperiksa</b>'+
+  (baru||keluar?'<div class="note">Daftar siswa tersimpan ('+ids.length+') berbeda dari anggota rombel saat ini ('+angg.length+'): '+baru+' siswa baru, '+keluar+' tidak lagi di rombel.</div>':'')+
+  (nl?'<div class="note">'+nl+' siswa absen pada tanggal ini tetapi tidak ada di daftar sehingga tidak terhitung: '+Object.keys(luar).slice(0,6).map(function(k){return esc(luar[k])}).join(', ')+(nl>6?', dll.':'')+'.</div>':'')+
+  '<button type="button" class="btn small" data-act="aks-simpan">Perbarui daftar siswa</button></div>'}
  var urut=ids.slice().sort(function(a,b){return aksNamaSiswa(a).localeCompare(aksNamaSiswa(b),'id')});
  /* link ortu yang masih berlaku: di baris siswa muncul Salin dan WA, tanpa perlu menggulir ke bagian Link report */
  var Lk=AKS.tautan.filter(function(x){return x.rb===rb&&x.sid&&!(x.exp&&x.exp<Date.now())}).sort(function(a,b){return b.ts-a.ts});

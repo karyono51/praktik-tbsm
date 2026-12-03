@@ -54,6 +54,7 @@ console.log('Laporan: harian');
   T('1 Des: A dan B masuk, C tidak', h.includes('SISWA A') && h.includes('SISWA B') && !h.includes('SISWA C') && h.includes('2 dari 3'), null);
   T('1 Des: pulang tidak ada, tidak ada chip Pulang', !h.includes('Pulang '), null);
   X.ST.tgl = '2026-11-30'; await X.muat(); h = app.innerHTML;
+  T('harian ringkas: satu baris per siswa (jam masuk di kanan, pulang di bawah nama), tanpa kumpulan chip terpisah', !/class="chips"/.test(h) && /class="ss">Pulang 14:05/.test(h), null);
   T('30 Nov: A masuk dan pulang 14.05, B terlambat; C (hanya izin) tidak tampil', h.includes('Pulang 14:05') && h.includes('Terlambat 07:10') && !h.includes('SISWA C'), null);
   X.ST.tgl = '2026-12-02'; await X.muat(); h = app.innerHTML;
   T('hari tanpa siswa masuk: pesan kosong, tanpa daftar', h.includes('Belum ada siswa yang masuk pada tanggal ini.') && !h.includes('SISWA'), null);

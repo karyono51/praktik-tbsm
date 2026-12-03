@@ -330,6 +330,15 @@ console.log('Lembar guru ringkas');
  ctx.PK.D.absenkelas=[{id:'r1',sid:'a',tanggal:hari,tipe:'masuk',jam:'06:30',dibuat:new Date(Date.parse(hari+'T00:00:00Z')-7*3600000+(6*60+55)*60000).toISOString()}];
  X.state.buka={};X.renderStaf();
  T('lembar guru: baris siswa yang jamnya tidak cocok ditandai dan dihitung "perlu dicek"',/Periksa jam: tercatat 06:30, diterima server 06:55/.test(ov.innerHTML)&&/1 perlu dicek/.test(ov.innerHTML),null);
+ /* peringatan daftar siswa tidak sinkron */
+ ctx.PK.D.absenkelas=[];X.state.buka={};X.renderStaf();
+ T('daftar siswa sama dengan anggota rombel dan tidak ada absen di luar daftar: tanpa peringatan',!/Perlu diperiksa/.test(ov.innerHTML),null);
+ ctx.abPilihan=()=>[{key:'XTSM1',nama:'X TSM-1',ids:['a','b','d']}];X.renderStaf();
+ T('anggota rombel berubah: peringatan "1 siswa baru, 1 tidak lagi" dengan tombol Perbarui daftar siswa',/Perlu diperiksa/.test(ov.innerHTML)&&/1 siswa baru, 1 tidak lagi di rombel/.test(ov.innerHTML)&&/data-act="aks-simpan">Perbarui daftar siswa/.test(ov.innerHTML),null);
+ ctx.abPilihan=()=>[{key:'XTSM1',nama:'X TSM-1',ids:['a','b','c']}];
+ ctx.PK.D.absenkelas=[{id:'z1',sid:'z',nama:'Zed',rb:'XTSM1',tanggal:hari,tipe:'masuk',jam:'06:50'},{id:'z2',sid:'y',nama:'Beda Kelas',rb:'LAIN',tanggal:hari,tipe:'masuk',jam:'06:50'}];X.renderStaf();
+ T('absen hari ini dari siswa rombel ini yang tidak ada di daftar: disebut namanya; siswa rombel lain tidak',/1 siswa absen pada tanggal ini tetapi tidak ada di daftar[^<]*Zed/.test(ov.innerHTML)&&!/Beda Kelas/.test(ov.innerHTML),null);
+ ctx.PK.D.absenkelas=[];
  /* tombol Segarkan dan keterangan waktu pembaruan */
  X.state.mode='staf';X.state.segarT=0;X.state.segarMsg='';X.state.buka={};X.renderStaf();
  T('lembar guru: ada tombol Segarkan dan keterangan "Memuat data…" sebelum ada pembaruan',/data-act="aks-segar"[^>]*>Segarkan/.test(ov.innerHTML)&&/Memuat data…/.test(ov.innerHTML),null);
