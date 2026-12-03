@@ -31,7 +31,7 @@ ctx.window.document = doc; vm.createContext(ctx);
 vm.runInContext(js, ctx);
 let h = ctx.viewLogin();
 ok(h.includes('<main>') && h.includes('kamus-otomotif.html') && h.includes('<details>'), 'beranda semantik: main, tautan panduan, FAQ');
-ok(h.includes('class="pb"') && !h.includes('<form'), 'awal: beranda publik, bukan formulir login');
+ok(/class="pb( pb-pribadi)?"/.test(h) && !h.includes('<form'), 'awal: beranda publik, bukan formulir login');
 ok(['kalk', 'siap', 'gejala', 'kamus'].every((t) => h.includes('data-v="' + t + '"')), 'empat alat bantu tampil');
 ok(h.includes('data-pb="masuk"') && h.includes('google.com/maps'), 'tombol Masuk dan tautan peta ada');
 ok(h.includes('Darul Fatwa') && h.includes('Medina') && !h.includes('Tips rawat') === false, 'tanpa link sekolah: dua sekolah tampil, ada tips');
@@ -41,13 +41,20 @@ ok(h.includes('class="pb-pts"') && h.includes('Tanpa login') && h.includes('data
 ok(!fs.readdirSync(root).filter((f) => /^(kalkulator|cek-gejala|siap|kamus|tips).*\.html$/.test(f)).some((f) => /<header>[^]*?<img/.test(r(f).split('</header>')[0] + '</header>')), 'header halaman panduan statis tanpa logo');
 /* tombol login dikurangi: satu tombol besar di kartu utama + satu tombol kecil di bilah atas (hanya tampak setelah kartu utama tergulir) */
 { const n = (h.match(/data-pb="masuk"/g) || []).length;
-  ok(n === 2, 'tombol Masuk hanya dua: kartu utama dan bilah atas (ada ' + n + ')');
+  ok(n === 1, 'beranda pribadi (tanpa ?s=): satu tombol Masuk di bilah atas yang selalu tampak (ada ' + n + ')');
   ok(!h.includes('Masuk warga sekolah') && !h.includes('masuksek'), 'tombol Masuk di kartu sekolah dihapus');
   ok((h.match(/class="pb-w"|pb-w"/g) || []).length === 1, 'hanya satu tombol Masuk besar');
   ok(/class="pb-top"[^>]*id="pb-top"|id="pb-top"/.test(h) && css.includes('.pb-top.on') && js.includes("getBoundingClientRect().bottom<0"), 'bilah atas muncul setelah kartu utama tergulir');
   ok(!h.includes('pb-fab') && !css.includes('pb-fab'), 'tombol melayang lama sudah dibuang');
-  ok(h.includes('data-pb="alat"') && h.includes('class="pb-stat"') && h.includes('class="pb-tips"') && h.includes('class="pb-nav"'), 'tautan ke alat, statistik, tips geser, dan daftar panduan ada');
+  ok(h.includes('data-pb="alat"') && h.includes('class="pb-tips"') && h.includes('class="pb-nav"'), 'tautan ke alat, tips geser, dan daftar panduan ada');
+  ok(h.includes('pb-pribadi') && h.includes('Injeksi, listrik, dan fitur pintar: otaknya motor zaman now.') && h.includes('Kang Nono, orang di balik Pakar1501') && !h.includes('class="pb-stat"'), 'tanpa ?s=: profil Kang Nono dan judul tema utama tampil, statistik sekolah tidak');
+  ok((h.match(/class="pb-tk"/g) || []).length === 16 && h.indexOf('id="teknologi"') < h.indexOf('id="alat"') && ['injeksi', 'listrik', 'keselamatan', 'pintar'].every((c) => h.includes('data-v="' + c + '"')), 'bagian teknologi: 16 topik, filter kategori, tampil di atas alat bantu');
   ok(h.indexOf('data-pb="pasang"') > h.indexOf('</main>'), 'tombol Pasang di HP pindah ke kaki halaman'); }
+/* tautan sekolah (?s=): tema, nama, dan kartu utama sekolah tetap; profil pribadi tidak tampil */
+{ ctx._sp = 'MEDINA'; const hs = ctx.viewLogin(); ctx._sp = '';
+  ok(!hs.includes('pb-pribadi') && hs.includes('KBM Praktik TBSM') && hs.includes('Masuk aplikasi sekolah') && hs.includes('class="pb-stat"'), '?s=: tampilan sekolah tetap (nama KBM Praktik TBSM, kartu utama, statistik)');
+  ok(!hs.includes('Kang Nono, orang di balik Pakar1501') && (hs.match(/data-pb="masuk"/g) || []).length === 2, '?s=: tanpa profil pribadi, dua tombol Masuk seperti semula');
+  ok(hs.includes('id="teknologi"') && (hs.match(/class="pb-tk"/g) || []).length === 16, '?s=: bagian teknologi ikut tampil'); }
 ctx._sp = 'MEDINA'; h = ctx.viewLogin();
 ok(!/<section class="pb-hero"[^>]*>(?:(?!<\/section>)[^])*<img/.test(h), 'kartu utama (satu sekolah): tidak ada <img> logo');
 ok(h.includes('<b>SMKS Medina Bandung</b>') && !h.includes('<b>SMKS Darul Fatwa</b>'), 'link ?s=medina: hanya kartu Medina tampil');

@@ -49,3 +49,10 @@ Semua data ada di bagian atas `js/publik.js`: `TOOLS` (nama, deskripsi, kata kun
 - Sembilan halaman panduan: kalkulator, cek gejala, siap berkendara, kamus, **cek aki, rasio gir, torsi dan tenaga, konversi satuan**, dan tips rawat. Empat halaman baru memuat rumus, contoh hitung yang angkanya dihitung dari rumus yang sama dengan alat (diuji di `uji-publik`), tabel acuan, dan tautan istilah ke anchor di halaman kamus. Tabel konversi diambil dari `KV` di `js/publik.js`.
 - Halaman baru wajib didaftarkan di tiga tempat: `PAGES` di `js/publik.js`, daftar `LOCAL` di `service-worker.js`, dan tautan di `index.html` (splash, noscript, ItemList JSON-LD). `uji-publik` memeriksa ketiganya.
 - Pengajuan: kirim ulang `sitemap.xml` di Search Console, lalu Inspeksi URL empat alamat baru dan Minta pengindeksan. Tiga tanya jawab baru (tegangan aki, rasio gir, torsi ke tenaga) ada di bagian Pertanyaan umum beranda.
+
+## Beranda pribadi Pakar1501 (tanpa ?s=)
+- Alamat tanpa `?s=` memakai tema pribadi (`.pb-pribadi` di `css/publik.css`: porselen, tinta, indigo, huruf Newsreader dan Manrope), berbeda dari tema hijau sekolah. Alamat `?s=df` dan `?s=medina` tetap tampil seperti sebelumnya (nama KBM Praktik TBSM, kartu utama hijau, tombol Masuk aplikasi sekolah).
+- Judul utama: "Injeksi, listrik, dan fitur pintar: otaknya motor zaman now." Tombol utama menggulir ke bagian **Bedah teknologinya**, tombol kedua ke alat bantu. Bilah atas selalu tampak dengan tombol Masuk.
+- Urutan: judul, Bedah teknologinya (16 topik, filter Semua/Injeksi/Listrik/Keselamatan/Pintar), alat bantu, gejala, tips, panduan, tanya jawab, profil Kang Nono (Karyono, S.T.), Anak sekolah? Masuk lewat sini.
+- Isi teknologi ada di `TEK` (`js/publik.js`): kategori, judul, isi, dan kotak Buat bengkel. Kategori ganda dipisah spasi. Isinya ringkasan umum, bukan rilis terbaru; tinjau sebelum dipakai mengajar.
+- Judul tab, deskripsi, og, JSON-LD, manifest, dan halaman panduan statis (`tools/bangun-seo.mjs`) memakai nama Pakar1501.
