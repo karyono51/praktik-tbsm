@@ -27,8 +27,11 @@ function boot(token) {
       const p = JSON.parse(JSON.parse(o.body).body);
       panggilan.push(p);
       gel.aktif++; gel.maks = Math.max(gel.maks, gel.aktif); await new Promise((r) => setTimeout(r, 5)); gel.aktif--;
-      const ortu = token === 'ortu', rec = (MINGGU[p.minggu] || []).filter((r) => !ortu || r.s === 0);
-      const out = { ok: true, rn: 'X TSM-1', minggu: p.minggu, ortu, hari: 0, exp: Date.parse('2027-01-01'), siswa: (ortu ? [nama[0]] : nama).map((n) => ({ n, H: 0, T: 0, I: 0, S: 0, A: 0 })), rec };
+      const ortu = token === 'ortu';
+      const minggu = (m) => ({ ok: true, rn: 'X TSM-1', minggu: m, ortu, hari: 0, exp: Date.parse('2027-01-01'), siswa: (ortu ? [nama[0]] : nama).map((n) => ({ n, H: 0, T: 0, I: 0, S: 0, A: 0 })), rec: (MINGGU[m] || []).filter((r) => !ortu || r.s === 0) });
+      let out;
+      if (p.action === 'bulan') out = gel.tanpaBulan ? { ok: false, error: 'Aksi tidak dikenal.' } : { ok: true, rn: 'X TSM-1', ortu, exp: Date.parse('2027-01-01'), minggu: p.minggu.map(minggu) };
+      else out = minggu(p.minggu);
       return { ok: true, json: async () => ({ responseBody: JSON.stringify(out) }) };
     }
   };
@@ -79,8 +82,20 @@ console.log('Laporan: bulanan');
   T('bulan berjalan: hanya minggu yang sudah berlalu dibaca (1 panggilan), minggu depan tidak', panggilan.length <= 1 && panggilan.every((p) => p.minggu <= '2026-11-30'), panggilan);
   T('bulanan: judul Desember 2026 dan kartu ringkasan', app.innerHTML.includes('Desember 2026') && app.innerHTML.includes('hari kelas bulan ini'), null);
   X.ST.bln = '2026-11'; panggilan.length = 0; gel.maks = 0; await X.muat();
-  T('Nov: minggu dimuat paling banyak 3 sekaligus (tidak membanjiri server)', gel.maks >= 2 && gel.maks <= 3, gel.maks);
-  T('Nov: 6 minggu (26 Okt s.d. 30 Nov); minggu 30 Nov sudah ada di cache, jadi 5 panggilan baru', panggilan.length === 5 && !panggilan.some((p) => p.minggu === '2026-11-30'), panggilan.map((p) => p.minggu));
+  T('Nov: satu panggilan aksi bulan untuk 5 minggu (30 Nov sudah di cache)', panggilan.length === 1 && panggilan[0].action === 'bulan' && panggilan[0].minggu.length === 5 && !panggilan[0].minggu.includes('2026-11-30'), panggilan.map((p) => p.action + ':' + [].concat(p.minggu)));
+  T('Nov: hasil bulanan benar (hari kelas 2)', X.ST.bulan.hari === 2, X.ST.bulan.hari);
+  panggilan.length = 0; await X.muat();
+  T('Nov dibuka lagi: tidak ada panggilan baru (minggu lama dari cache)', panggilan.length === 0, panggilan.length);
+}
+console.log('Laporan: fungsi server belum diperbarui (aksi bulan ditolak)');
+{
+  const { X, app } = boot('kelas'); await tunggu(X);
+  gel.tanpaBulan = true; X.ST.mode = 'bulan'; X.ST.bln = '2026-11'; panggilan.length = 0; gel.maks = 0; await X.muat();
+  T('kembali ke satu-satu: 1 percobaan bulan lalu 5 minggu, paling banyak 3 sekaligus', panggilan.filter((p) => p.action === 'bulan').length === 1 && panggilan.filter((p) => p.action === 'laporan').length === 5 && gel.maks <= 3, panggilan.map((p) => p.action));
+  T('tetap tampil benar setelah fallback', X.ST.bulan.hari === 2 && app.innerHTML.includes('hari kelas bulan ini'), X.ST.bulan && X.ST.bulan.hari);
+  panggilan.length = 0; X.ST.cache = {}; await X.muat();
+  T('percobaan bulan tidak diulang pada muat berikutnya', panggilan.every((p) => p.action === 'laporan'), panggilan.map((p) => p.action));
+  gel.tanpaBulan = false;
 }
 console.log('Laporan: link per siswa (ortu)');
 {

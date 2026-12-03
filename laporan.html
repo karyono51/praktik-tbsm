@@ -88,6 +88,33 @@ async function ambilMinggu(m){
  if(lama)ssSet('w.'+m,ST.cache[m]);
  return d;
 }
+/* beberapa minggu sekaligus lewat aksi 'bulan' (1 panggilan fungsi untuk sampai 6 minggu). Bila fungsi server belum diperbarui atau
+   panggilan gagal, kembali ke satu-satu (3 sekaligus) dan tidak mencoba 'bulan' lagi selama halaman terbuka. */
+function sudahAda(m){
+ var c=ST.cache[m],lama=m<seninSkrg();
+ if(c&&(lama||Date.now()-c.ts<60000))return true;
+ if(lama){var sv=ssGet('w.'+m);if(sv&&sv.d&&Date.now()-sv.ts<18e5){ST.cache[m]=sv;ST.rn=sv.d.rn;ST.ortu=sv.d.ortu;ST.exp=sv.d.exp;return true}}
+ return false;
+}
+async function ambilBanyak(L,tok,info){
+ var butuh=L.filter(function(m){return !sudahAda(m)});
+ if(butuh.length>=2&&!ST.noBulan){
+  try{
+   var r=await panggil({action:'bulan',t:T,minggu:butuh});
+   (r.minggu||[]).forEach(function(d){
+    if(!d||!d.minggu)return;
+    ST.cache[d.minggu]={d:d,ts:Date.now()};ST.rn=d.rn;ST.ortu=d.ortu;ST.exp=d.exp;
+    if(d.minggu<seninSkrg())ssSet('w.'+d.minggu,ST.cache[d.minggu]);
+   });
+   butuh=butuh.filter(function(m){return !ST.cache[m]});
+  }catch(e){ST.noBulan=1}
+ }
+ for(var i=0;i<butuh.length;i+=3){
+  info(Math.min(i+3,butuh.length),butuh.length);
+  await Promise.all(butuh.slice(i,i+3).map(ambilMinggu));if(tok!==ST.tok)return null;
+ }
+ return L.map(function(m){return ST.cache[m].d});
+}
 /* rekap bulan: aturan sama dengan server (satu status per siswa per hari, masuk > izin > sakit; alpa = hari kelas tanpa status), hanya tanggal dalam bulan itu */
 function hitungBulan(ds,b){
  var rank={masuk:3,izin:2,sakit:1},st={},hari={},nama=ds[0].siswa.map(function(x){return x.n}),rec=[];
@@ -117,12 +144,8 @@ async function muat(){
    ST.data=w;
   }else{
    var L=mingguDiBulan(ST.bln).filter(function(m){return m<=tglSkrg()}),ds=[];
-   /* 3 minggu sekaligus: lebih cepat dari satu-satu, tetapi tidak membanjiri fungsi server */
-   for(var i=0;i<L.length;i+=3){
-    app.innerHTML='<p class="msg">Memuat laporan… minggu '+Math.min(i+3,L.length)+' dari '+L.length+'</p>';
-    var grup=await Promise.all(L.slice(i,i+3).map(ambilMinggu));if(tok!==ST.tok)return;
-    ds=ds.concat(grup);
-   }
+   ds=await ambilBanyak(L,tok,function(a,b){app.innerHTML='<p class="msg">Memuat laporan… minggu '+a+' dari '+b+'</p>'});
+   if(!ds||tok!==ST.tok)return;
    if(!ds.length)ds=[{siswa:ST.data.siswa,rec:[]}];
    ST.bulan=hitungBulan(ds,ST.bln);
   }

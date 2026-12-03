@@ -16,10 +16,27 @@ const DOC_RE = /^[A-Za-z0-9_-]{1,36}$/;
 const DB = () => '/databases/' + encodeURIComponent(process.env.DB_ID || 'tbsm') + '/collections/';
 const kode = (e) => { const m = /\((\d{3})\)/.exec(String((e && e.message) || '')); return m ? Number(m[1]) : 0; };
 
+/* Cache memori 60 detik per token (hemat pembacaan dokumen link; satu bulan = banyak panggilan dengan token yang sama).
+   Hanya hasil yang berlaku disimpan, masa berlaku (exp) tetap diperiksa tiap pemakaian. Akibatnya link yang dicabut bisa
+   masih terbaca sampai 60 detik pada instans fungsi yang sama. Maksimal 200 token disimpan. */
+const CACHE_TAUTAN = new Map();
+const TTL_TAUTAN = 60000;
+export function bersihkanCacheTautan() { CACHE_TAUTAN.clear(); }
+
 export async function bacaTautan(token, key, h) {
   const { aw, Fail } = h;
   const mati = () => new Fail('Link tidak berlaku. Mintalah link baru kepada wali kelas.', 404);
   if (!TOKEN_RE.test(String(token || ''))) throw mati();
+  const c = CACHE_TAUTAN.get(token);
+  if (c && Date.now() - c.t < TTL_TAUTAN) { if (c.v.exp < Date.now()) { CACHE_TAUTAN.delete(token); throw mati(); } return c.v; }
+  const v = await bacaTautanDb(token, key, h, mati);
+  if (CACHE_TAUTAN.size >= 200) CACHE_TAUTAN.delete(CACHE_TAUTAN.keys().next().value);
+  CACHE_TAUTAN.set(token, { t: Date.now(), v });
+  return v;
+}
+
+async function bacaTautanDb(token, key, h, mati) {
+  const { aw } = h;
   let d;
   try { d = await aw(DB() + 'pkl_nilai/documents/' + encodeURIComponent(token), { 'X-Appwrite-Key': key || '' }); }
   catch (e) { if (kode(e) === 404) throw mati(); throw e; }
@@ -94,7 +111,26 @@ export function rekap(ids, recs) {
 export async function laporanOrtu(body, key, h) {
   const tl = await bacaTautan(body.t, key, h);
   const sk = String(body.minggu || '');
-  const minggu = rentang(sk) ? sk : seninIni(), r = rentang(minggu);
+  return laporanMinggu(tl, rentang(sk) ? sk : seninIni(), key, h);
+}
+
+/* Beberapa minggu sekaligus (untuk laporan bulanan): {action:'bulan', t, minggu:['2026-11-02', ...]} maksimal 6 Senin.
+   Hasil tiap minggu sama persis dengan aksi 'laporan'. Minggu yang belum tiba dilewati. Dibaca 3 minggu sekaligus. */
+export async function laporanBulan(body, key, h) {
+  const tl = await bacaTautan(body.t, key, h);
+  const sk = Array.isArray(body.minggu) ? body.minggu : [];
+  const ini = seninIni();
+  const daftar = [...new Set(sk.map(String))].filter((m) => rentang(m) && m <= ini).sort().slice(0, 6);
+  if (!daftar.length) throw new h.Fail('Permintaan tidak valid.', 400);
+  const out = new Array(daftar.length);
+  let n = 0;
+  const kerja = async () => { while (n < daftar.length) { const i = n++; out[i] = await laporanMinggu(tl, daftar[i], key, h); } };
+  await Promise.all([kerja(), kerja(), kerja()]);
+  return { ok: true, rn: tl.rn, ortu: tl.ortu, exp: tl.exp, minggu: out };
+}
+
+async function laporanMinggu(tl, minggu, key, h) {
+  const r = rentang(minggu);
   const ids = tl.ids.map((x) => x.id), idx = {}, dalam = new Set(ids);
   ids.forEach((id, n) => { idx[id] = n; });
   /* minggu yang sudah diarsipkan dibaca dari Drive saja; Appwrite hanya dibaca untuk minggu yang belum punya arsip */

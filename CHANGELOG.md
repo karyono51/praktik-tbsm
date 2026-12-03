@@ -1,3 +1,9 @@
+## Laporan ortu: cache link di server dan aksi `bulan` (WAJIB deploy ulang foto-drive)
+- `functions/foto-drive/src/laporan.js`: dokumen link (`pkl_nilai` jenis `tautan`) disimpan di memori fungsi 60 detik per token, sehingga banyak panggilan dengan token yang sama membaca dokumen itu sekali. Masa berlaku (`exp`) tetap diperiksa tiap pemakaian dan galat tidak disimpan. Konsekuensi: link yang dicabut guru bisa masih terbaca sampai 60 detik.
+- Aksi baru `bulan` (`{action:'bulan', t, minggu:[Senin,...]}`, maksimal 6 minggu, bisa tanpa login seperti `laporan`): hasil tiap minggu sama dengan aksi `laporan`. Laporan bulanan jadi 1 panggilan fungsi (sebelumnya sampai 6).
+- `laporan.html`: bulanan memakai aksi `bulan` untuk minggu yang belum ada di cache. Bila fungsi belum dideploy ulang atau panggilan gagal, otomatis kembali ke satu-satu (3 sekaligus) dan tidak mencoba `bulan` lagi selama halaman terbuka. Jadi aman memasang halaman dulu sebelum fungsi.
+- `functions/foto-drive.tar.gz` dibangun ulang. `tools/uji-laporan-server.mjs` (12 pemeriksaan) baru, `tools/uji-laporan.mjs` disesuaikan.
+
 ## Laporan ortu: hemat panggilan fungsi
 - `laporan.html`: minggu yang sudah lewat disimpan di `sessionStorage` (berlaku 30 menit) dan foto selfie yang sudah dibuka disimpan selama tab terbuka. Membuka ulang halaman atau berpindah tab tidak memanggil `foto-drive` lagi untuk data yang sama. `sessionStorage` hilang saat tab ditutup, jadi foto anak tidak tertinggal di perangkat orang tua. Minggu berjalan tetap dibaca ulang (jeda 1 menit).
 - Bulanan sudah memuat 3 minggu sekaligus (perubahan sebelumnya). Fungsi server tidak berubah, tidak perlu deploy ulang.
