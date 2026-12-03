@@ -1,4 +1,4 @@
-import { arsipAbsen, bacaArsip, hapusArsip, absenSaya, bacaArsipPkl, bacaArsipSelfie, dokPklArsip } from './arsip.js';
+import { arsipAbsen, arsipOtomatis, bacaArsip, hapusArsip, absenSaya, bacaArsipPkl, bacaArsipSelfie, dokPklArsip } from './arsip.js';
 import { laporanOrtu, laporanBulan, laporanFoto } from './laporan.js';
 /* Appwrite Function "foto-drive": menyimpan foto bukti praktik ke Google Drive dan menampilkannya kembali.
    Runtime Node.js 18+. Execute access: Any (aksi 'laporan', 'bulan', dan 'laporan-foto' terbuka untuk tamu dengan token; semua aksi lain menolak bila tidak login). Scopes: users.read, documents.read.
@@ -253,6 +253,8 @@ export default async ({ req, res, error }) => {
     const callerId = req.headers['x-appwrite-user-id'];
     let body = {};
     try { body = req.bodyJson || JSON.parse(req.bodyText || req.body || '{}'); } catch (e) { return res.json({ ok: false, error: 'Data tidak valid.' }, 400); }
+    // Arsip terjadwal (cron Appwrite): tanpa pemanggil dan tanpa isi. Hanya menulis arsip ke Drive, tidak menghapus apa pun.
+    if (!callerId && req.headers['x-appwrite-trigger'] === 'schedule' && !body.action) return res.json(await arsipOtomatis(req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     // Satu-satunya jalur tanpa login: laporan orangtua/wali (laporan.js). Dijaga token rahasia di database, bukan sesi. Semua aksi lain tetap wajib login.
     if (body.action === 'laporan') return res.json(await laporanOrtu(body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (body.action === 'bulan') return res.json(await laporanBulan(body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));

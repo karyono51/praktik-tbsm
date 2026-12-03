@@ -22,10 +22,13 @@ async function pemilahSekolah(callerId, body, jenis, key, h) {
     if (L.length < 100) break;
     after = L[L.length - 1].$id;
   }
-  const email = String((await h.aw('/users/' + encodeURIComponent(callerId), auth)).email || '').toLowerCase();
-  const saya = akun.find((a) => email && String(a.email || '').toLowerCase() === email);
-  const milik = kodeSekolah(saya && saya.sekolah);
-  if (milik && milik !== sk) throw new h.Fail('Akun Anda hanya boleh memproses sekolahnya sendiri.', 403);
+  /* callerId kosong = arsip terjadwal (tanpa pemanggil): tidak ada akun admin yang perlu dicocokkan, semua sekolah diproses bergiliran */
+  if (callerId) {
+    const email = String((await h.aw('/users/' + encodeURIComponent(callerId), auth)).email || '').toLowerCase();
+    const saya = akun.find((a) => email && String(a.email || '').toLowerCase() === email);
+    const milik = kodeSekolah(saya && saya.sekolah);
+    if (milik && milik !== sk) throw new h.Fail('Akun Anda hanya boleh memproses sekolahnya sendiri.', 403);
+  }
   const peta = new Map(akun.map((a) => [a.$id, kodeSekolah(a.sekolah)]));
   return (d) => {
     if (jenis === 'pkl' || jenis === 'selfie') return (peta.get(d.sid) || kodeSekolah(d.sekolah)) === sk;
@@ -107,6 +110,11 @@ export async function arsipAbsen(callerId, body, auth, key, h) {
   if (!(u.labels || []).includes('admin')) throw new Fail('Hanya admin yang boleh mengarsipkan.', 403);
   if (r[1] >= new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)) throw new Fail('Minggu ini belum selesai.', 400);
   const punya = await pemilahSekolah(callerId, body, body.jenis, key, h), sk = kodeSekolah(body.sekolah);
+  return arsipInti(body.jenis, r, sk, punya, auth, key, h);
+}
+/* inti arsip satu minggu satu sekolah (dipakai tombol admin dan arsip terjadwal). Tidak menghapus apa pun dari Appwrite. */
+async function arsipInti(jenis, r, sk, punya, auth, key, h) {
+  const { accessToken, folderId } = h, s = SUMBER[jenis], body = { jenis };
   const docs = [], { hasil, dibaca, penyaring } = await bacaSumber(s, r, auth, h);
   hasil.forEach((d) => { const t = String(d.tanggal || '').slice(0, 10); if (s.cocok(d) && t >= r[0] && t <= r[1] && punya(d)) docs.push(d); });
   if (!docs.length) return { ok: true, jumlah: 0, dibaca, penyaring };
@@ -123,6 +131,33 @@ export async function arsipAbsen(callerId, body, auth, key, h) {
   const berkas = [...grup].map(([nama, g], i) => ({ nama, rombel: g.label, jumlah: g.docs.length, fileId: tulis[i].fileId }));
   const total = tulis.reduce((a, w) => a + w.total, 0);
   return { ok: true, jumlah: docs.length, total, berkas: berkas.length, daftar: berkas, dibaca, penyaring };
+}
+/* Arsip mingguan otomatis: dipanggil dari jadwal (cron) fungsi ini, bukan dari pengguna. Mengarsipkan dua minggu terakhir yang sudah selesai
+   (minggu sebelumnya ikut diulang karena absen yang tersinkron terlambat), untuk semua sekolah. Jenis dari variabel ARSIP_OTOMATIS_JENIS
+   (bawaan 'selfie'; boleh 'selfie,pkl,harian'). Hanya menulis ke Drive, TIDAK menghapus dari Appwrite (penghapusan tetap tombol admin).
+   Berkas bersifat idempoten (digabung menurut ID dan dibaca ulang). Dibatasi sekali per 6 jam per instans agar panggilan berulang tidak berat. */
+let TERAKHIR_OTOMATIS = 0;
+export function aturUlangArsipOtomatis() { TERAKHIR_OTOMATIS = 0; }
+export async function arsipOtomatis(key, h, sekarang = Date.now()) {
+  if (!key) throw new h.Fail('Izin fungsi belum lengkap (users.read dan documents.read).', 500);
+  if (sekarang - TERAKHIR_OTOMATIS < 6 * 3600e3) return { ok: true, dilewati: 'sudah dijalankan kurang dari 6 jam lalu' };
+  TERAKHIR_OTOMATIS = sekarang;
+  const jenisList = String(process.env.ARSIP_OTOMATIS_JENIS || 'selfie').split(',').map((x) => x.trim()).filter((x) => SUMBER[x]);
+  const hariIni = new Date(sekarang + 7 * 3600000).toISOString().slice(0, 10), t = Date.parse(hariIni + 'T00:00:00Z');
+  const seninIni = new Date(t - ((new Date(t).getUTCDay() + 6) % 7) * 86400000);
+  const minggu = [7, 14].map((n) => new Date(seninIni.getTime() - n * 86400000).toISOString().slice(0, 10));
+  const auth = { 'X-Appwrite-Key': key }, hasil = [];
+  for (const jenis of jenisList) {
+    for (const sk of SEKOLAH) {
+      let punya;
+      try { punya = await pemilahSekolah(null, { sekolah: sk }, jenis, key, h); } catch (e) { hasil.push({ jenis, sekolah: sk, galat: String(e && e.message) }); continue; }
+      for (const m of minggu) {
+        try { const r = await arsipInti(jenis, rentang(m), sk, punya, auth, key, h); hasil.push({ jenis, sekolah: sk, minggu: m, jumlah: r.jumlah, berkas: r.berkas || 0 }); }
+        catch (e) { hasil.push({ jenis, sekolah: sk, minggu: m, galat: String(e && e.message) }); }
+      }
+    }
+  }
+  return { ok: !hasil.some((x) => x.galat), hasil };
 }
 /* satu berkas: arsip lama berkas yang sama digabung menurut ID (dokumen yang pernah diarsipkan tidak hilang), ditulis, lalu dibaca ulang dan dicocokkan */
 async function tulisArsip(nama, docs, c) {

@@ -1,3 +1,12 @@
+## Arsip mingguan otomatis (jadwal di fungsi foto-drive; WAJIB deploy ulang foto-drive + pasang jadwal)
+- Tidak perlu fungsi ketiga dan tidak perlu menggabung fungsi: jadwal (cron) dipasang pada fungsi `foto-drive` yang sudah ada. Eksekusi terjadwal tidak punya pemanggil dan tidak punya isi, dan hanya jalur itu yang masuk ke `arsipOtomatis` (`functions/foto-drive/src/arsip.js`, cabang di `main.js`).
+- Setiap Senin 01.00 WIB, dua minggu terakhir yang sudah selesai (minggu lalu dan sebelumnya) diarsipkan ke Drive untuk SMKS Darul Fatwa dan SMKS Medina. Dua minggu karena absen yang tersinkron terlambat tetap tertangkap. Arsip idempoten: digabung menurut ID dan dibaca ulang.
+- Hanya menulis ke Drive. **Tidak menghapus apa pun dari Appwrite**; tombol Hapus dari Appwrite tetap dijalankan admin.
+- Jenis yang diarsipkan dari variabel fungsi `ARSIP_OTOMATIS_JENIS` (bawaan `selfie`; contoh `selfie,pkl,harian`).
+- Dibatasi sekali per 6 jam per instans fungsi.
+- Pemasangan: lihat `docs-ARSIP-OTOMATIS.md`.
+- `tools/uji-arsip-otomatis.mjs` (17 pemeriksaan) baru. `functions/foto-drive.tar.gz` dibangun ulang.
+
 ## Laporan ortu: cache link di server dan aksi `bulan` (WAJIB deploy ulang foto-drive)
 - `functions/foto-drive/src/laporan.js`: dokumen link (`pkl_nilai` jenis `tautan`) disimpan di memori fungsi 60 detik per token, sehingga banyak panggilan dengan token yang sama membaca dokumen itu sekali. Masa berlaku (`exp`) tetap diperiksa tiap pemakaian dan galat tidak disimpan. Konsekuensi: link yang dicabut guru bisa masih terbaca sampai 60 detik.
 - Aksi baru `bulan` (`{action:'bulan', t, minggu:[Senin,...]}`, maksimal 6 minggu, bisa tanpa login seperti `laporan`): hasil tiap minggu sama dengan aksi `laporan`. Laporan bulanan jadi 1 panggilan fungsi (sebelumnya sampai 6).
