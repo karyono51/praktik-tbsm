@@ -30,10 +30,12 @@ const ctx = {
 ctx.window.document = doc; vm.createContext(ctx);
 vm.runInContext(js, ctx);
 let h = ctx.viewLogin();
-ok(h.includes('<main>') && h.includes('kamus-otomotif.html') && h.includes('<details>'), 'beranda semantik: main, tautan panduan, FAQ');
+ok(h.includes('<main>') && h.includes('kamus-otomotif.html') && h.includes('<details '), 'beranda semantik: main, tautan panduan, FAQ');
 ok(/class="pb( pb-pribadi)?"/.test(h) && !h.includes('<form'), 'awal: beranda publik, bukan formulir login');
 ok(['kalk', 'siap', 'gejala', 'kamus'].every((t) => h.includes('data-v="' + t + '"')), 'empat alat bantu tampil');
-ok(h.includes('data-pb="masuk"') && h.includes('google.com/maps'), 'tombol Masuk dan tautan peta ada');
+ok(h.includes('data-pb="masuk"') && !h.includes('google.com/maps') && !h.includes('Anak sekolah') && !h.includes('class="pb-sk"'), 'beranda pribadi: tombol Masuk ada; bagian "Anak sekolah?" dan kartu sekolah dihapus');
+ok(h.includes('class="pb-qt"') && h.includes('<dl class="pb-fk">') && h.includes('SMKS Darul Fatwa<br>SMKS Medina Bandung') && h.includes('class="pb-fc"'), 'profil Kang Nono: kutipan, daftar fakta rapi, sekolah per baris, chip fokus');
+ok((h.match(/<details class="pb-fq" name="pb-faq">/g) || []).length === 8 && h.includes('class="pb-pl"'), 'lipatan FAQ: 8 butir, satu terbuka sekaligus, tanda plus berputar');
 ok(h.includes('Darul Fatwa') && h.includes('Medina') && !h.includes('Tips rawat') === false, 'tanpa link sekolah: dua sekolah tampil, ada tips');
 ok(!h.includes('Untuk warga sekolah') && !h.includes('Lampu indikator'), 'bagian lama sudah diganti');
 ok(!/<section class="pb-hero"[^>]*>(?:(?!<\/section>)[^])*<img/.test(h), 'kartu utama (dua sekolah): tidak ada <img> logo');
@@ -58,6 +60,7 @@ ok(!fs.readdirSync(root).filter((f) => /^(kalkulator|cek-gejala|siap|kamus|tips)
 ctx._sp = 'MEDINA'; h = ctx.viewLogin();
 ok(!/<section class="pb-hero"[^>]*>(?:(?!<\/section>)[^])*<img/.test(h), 'kartu utama (satu sekolah): tidak ada <img> logo');
 ok(h.includes('<b>SMKS Medina Bandung</b>') && !h.includes('<b>SMKS Darul Fatwa</b>'), 'link ?s=medina: hanya kartu Medina tampil');
+ok(h.includes('google.com/maps'), 'link ?s=: kartu sekolah dengan tautan peta tetap ada');
 ctx._sp = 'DF'; h = ctx.viewLogin();
 ok(h.includes('<b>SMKS Darul Fatwa</b>') && !h.includes('<b>SMKS Medina Bandung</b>'), 'link ?s=df: hanya kartu Darul Fatwa tampil');
 ctx._sp = '';

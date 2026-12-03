@@ -155,7 +155,11 @@ function tekHtml(){
  return '<h2 class="pb-h" id="teknologi">Bedah teknologinya<small>Semuanya berpusat pada komputer dan sensor yang mengatur kerja motor. Ini yang paling mengubah cara kerja bengkel, dan apa yang perlu kamu tahu.</small></h2><div class="pb-tkc" role="group" aria-label="Saring teknologi">'+C.map(function(c,i){return '<button type="button" data-pb="tkf" data-v="'+c[0]+'" aria-pressed="'+(i===0)+'">'+c[1]+'</button>'}).join('')+'</div><div class="pb-tkl">'+TEK.map(function(t){return '<article class="pb-tk" data-c="'+t[0]+'"><h3>'+t[1]+'</h3><p>'+t[2]+'</p><p class="bn"><b>Buat bengkel:</b> '+t[3]+'</p></article>'}).join('')+'</div><p class="note">Ringkasan umum. Fitur beda-beda tiap model dan tahun, dan belum tentu memuat rilis paling baru. Untuk yang pasti, cek buku manual atau dealer resmi.</p>';
 }
 function profilHtml(){
- return '<section class="pb-prof" aria-labelledby="pb-pj"><div class="pb-pav" aria-hidden="true">K</div><div><h2 id="pb-pj">Kang Nono, orang di balik Pakar1501</h2><p class="role">Karyono, S.T. · Guru Teknik Bisnis Sepeda Motor</p><p>Pakar1501 lahir dari satu niat: belajar motor nggak harus bikin pusing. Aku bikin situs ini biar siapa pun, dari siswa sampai yang suka ngutak-atik motor di rumah, punya teman hitung dan periksa yang simpel.</p><p>Di kelas, sistem yang sama dipakai buat lembar kerja praktik, penilaian kompetensi, sampai ujian berbasis komputer.</p></div></section><ul class="pb-fk"><li><span>Panggilan</span><b>Kang Nono · @pakar1501</b></li><li><span>Bidang</span><b>Teknik Bisnis Sepeda Motor</b></li><li><span>Mengajar di</span><b>SMKS Darul Fatwa dan SMKS Medina Bandung</b></li><li><span>Fokus</span><b>Praktik, penilaian kompetensi, alat bantu bengkel</b></li></ul>';
+ var fokus=['Praktik','Penilaian kompetensi','Alat bantu bengkel'].map(function(x){return '<li>'+x+'</li>'}).join('');
+ return '<section class="pb-prof" aria-labelledby="pb-pj"><header class="pb-pk"><div class="pb-pav" aria-hidden="true"><span>K</span></div><div><h2 id="pb-pj">Kang Nono, orang di balik Pakar1501</h2><p class="role"><b>Karyono, S.T.</b>Guru Teknik Bisnis Sepeda Motor</p></div></header>'+
+  '<blockquote class="pb-qt"><p>Belajar motor nggak harus bikin pusing.</p></blockquote>'+
+  '<div class="pb-bio"><p>Pakar1501 lahir dari niat itu. Aku bikin situs ini biar siapa pun, dari siswa sampai yang suka ngutak-atik motor di rumah, punya teman hitung dan periksa yang simpel.</p><p>Di kelas, sistem yang sama dipakai buat lembar kerja praktik, penilaian kompetensi, sampai ujian berbasis komputer.</p></div>'+
+  '<dl class="pb-fk"><div><dt>Panggilan</dt><dd>Kang Nono<small>@pakar1501</small></dd></div><div><dt>Bidang</dt><dd>Teknik Bisnis Sepeda Motor</dd></div><div><dt>Mengajar di</dt><dd>SMKS Darul Fatwa<br>SMKS Medina Bandung</dd></div><div><dt>Fokus</dt><dd><ul class="pb-fc">'+fokus+'</ul></dd></div></dl></section>';
 }
 
 /* ---------- beranda ---------- */
@@ -174,8 +178,8 @@ function pub(){
   '<h2 class="pb-h">Motor bermasalah?<small>Pilih gejala, langkah periksa langsung muncul</small></h2><div class="pb-gj" role="group" aria-label="Pilih gejala">'+G.map(function(g,i){return '<button type="button" data-pb="gj" data-v="'+i+'">'+g[0]+'</button>'}).join('')+'</div>'+
   '<h2 class="pb-h">Tips rawat dan hemat BBM<small>Geser untuk melihat semua. Praktis untuk sehari-hari.</small></h2><ul class="pb-tips">'+TIPS.map(function(x,i){return '<li><em>'+(i+1)+'</em><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join('')+'</ul>'+
   '<h2 class="pb-h">Panduan lengkap<small>Bisa dibaca tanpa login</small></h2><ul class="pb-nav">'+PAGES.map(function(x){return '<li><a href="'+x[0]+'"><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+svg(IC.panah,18)+'</a></li>'}).join('')+'</ul>'+
-  '<h2 class="pb-h">Pertanyaan umum</h2><div class="pb-faq">'+FAQ.map(function(x){return '<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>'}).join('')+'</div>'+
-  (k?'':profilHtml())+'<h2 class="pb-h">'+(k?'Sekolah':'Anak sekolah? Masuk lewat sini')+'</h2>'+sek+'</main>'+
+  '<h2 class="pb-h">Pertanyaan umum</h2><div class="pb-faq">'+FAQ.map(function(x){return '<details class="pb-fq" name="pb-faq"><summary><span>'+x[0]+'</span><i class="pb-pl" aria-hidden="true"></i></summary><p>'+x[1]+'</p></details>'}).join('')+'</div>'+
+  (k?'<h2 class="pb-h">Sekolah</h2>'+sek:profilHtml())+'</main>'+
   '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button>'+pasang+'<a class="btn small" href="tentang.html">Tentang aplikasi</a></div><p class="note">'+(k?'© 2026 '+k.nama+' | supported by @pakar1501':'© 2026 Karyono, S.T. · Pakar1501 · Kang Nono')+'</p></footer></div>'+sheet()
 }
 

@@ -82,10 +82,6 @@
 .pb-nav a:hover{background:var(--accent-soft)}.pb-nav a>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .pb-nav b{font-size:14.5px;line-height:1.3}.pb-nav small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.4;color:var(--muted)}
 .pb-nav svg{flex:none;color:var(--muted)}.pb-nav a:hover svg{color:var(--accent)}
-.pb-faq{display:flex;flex-direction:column;gap:8px}.pb-faq details{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:0 16px}
-.pb-faq summary{padding:14px 0;font-weight:650;font-size:14.5px;line-height:1.4;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:48px}.pb-faq summary::-webkit-details-marker{display:none}
-.pb-faq summary::after{content:"+";flex:none;color:var(--accent);font-weight:800;font-size:18px;line-height:1.1}.pb-faq details[open] summary::after{content:"\2212"}
-.pb-faq details[open]{border-color:var(--accent)}
 .pb-sk{display:flex;gap:14px;margin-bottom:12px;padding:16px;border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh)}
 .pb-sk .logo{width:52px;height:52px}
 .pb-top{position:fixed;left:0;right:0;top:0;z-index:40;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);opacity:0;visibility:hidden;transform:translateY(-100%);transition:opacity .25s,transform .25s,visibility .25s}
@@ -126,8 +122,64 @@ body:has(.pb-pribadi){background:#F6F7F8}
 .pb-pribadi .pb-h{margin:48px 2px 12px;padding-top:40px;border-top:1px solid var(--line);font:400 27px/1.2 var(--pf)}.pb-pribadi .pb-h small{font-family:'Manrope',var(--f)}
 .pb-pribadi .pb-tc,.pb-pribadi .pb-sk,.pb-pribadi .pb-find{box-shadow:none;border-radius:14px}
 .pb-pribadi .pb-tkc button{font-family:'Manrope',var(--f)}
-.pb-prof{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;margin:48px 2px 0;padding-top:40px;border-top:1px solid var(--line)}
-.pb-pav{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font:400 32px var(--pf)}
-.pb-prof h2{margin:0 0 4px;font:400 27px/1.2 var(--pf);letter-spacing:-.015em}.pb-prof .role{margin:0 0 12px;color:var(--muted);font-size:14.5px}.pb-prof p{margin:0 0 10px}
-.pb-fk{list-style:none;margin:18px 2px 0;padding:0}.pb-fk li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:14.5px}.pb-fk li:last-child{border-bottom:1px solid var(--line)}.pb-fk span{color:var(--muted)}.pb-fk b{text-align:right;font-weight:600}
-@media(max-width:480px){.pb-prof{grid-template-columns:1fr}}
+
+/* ---- lipatan Pertanyaan umum: tanda plus yang berputar, satu terbuka sekaligus, isi turun halus ---- */
+.pb-faq{display:flex;flex-direction:column;gap:8px}
+.pb-faq details{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:0 16px;transition:border-color .2s,background .2s}
+.pb-faq details[open]{border-color:var(--accent)}
+.pb-faq summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:14px 0;font-weight:650;font-size:14.5px;line-height:1.4;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.pb-faq summary::-webkit-details-marker{display:none}
+.pb-faq summary span{transition:color .2s}
+.pb-faq summary:hover span{color:var(--accent)}
+.pb-faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+.pb-pl{flex:none;position:relative;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);transition:background .25s}
+.pb-pl::before,.pb-pl::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:2px;margin:-1px 0 0 -5.5px;border-radius:2px;background:var(--accent);transition:transform .32s cubic-bezier(.3,.8,.3,1),background .25s}
+.pb-pl::after{transform:rotate(90deg)}
+.pb-faq details[open] .pb-pl{background:var(--accent)}
+.pb-faq details[open] .pb-pl::before,.pb-faq details[open] .pb-pl::after{background:var(--onc,#fff)}
+.pb-faq details[open] .pb-pl::after{transform:rotate(0)}
+.pb-faq p{margin:0;padding:0 0 18px;max-width:36em;color:var(--muted);font-size:14.5px;line-height:1.65}
+@supports selector(details::details-content){
+ .pb-faq details{interpolate-size:allow-keywords}
+ .pb-faq details::details-content{block-size:0;overflow:clip;opacity:0;transition:block-size .32s cubic-bezier(.3,.8,.3,1),opacity .24s,content-visibility .32s allow-discrete}
+ .pb-faq details[open]::details-content{block-size:auto;opacity:1}
+}
+/* tema pribadi: daftar bergaris tipis, pertanyaan berhuruf serif, jawaban bergaris indigo di kiri */
+.pb-pribadi .pb-faq{gap:0}
+.pb-pribadi .pb-faq details{padding:0 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.pb-pribadi .pb-faq summary{min-height:64px;padding:20px 0;font:400 19px/1.35 var(--pf);letter-spacing:-.01em}
+.pb-pribadi .pb-faq details[open] summary span{color:var(--accent)}
+.pb-pribadi .pb-pl{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.pb-pribadi .pb-pl::before,.pb-pribadi .pb-pl::after{background:var(--ink)}
+.pb-pribadi .pb-faq details[open] .pb-pl{background:var(--ink);box-shadow:none}
+.pb-pribadi .pb-faq details[open] .pb-pl::before,.pb-pribadi .pb-faq details[open] .pb-pl::after{background:var(--bg)}
+.pb-pribadi .pb-faq p{margin:0 0 22px 2px;padding:2px 0 2px 16px;border-left:2px solid var(--accent);font-size:15px}
+
+/* ---- profil Kang Nono ---- */
+.pb-prof{margin:48px 2px 0;padding-top:40px;border-top:1px solid var(--line)}
+.pb-pk{display:flex;align-items:center;gap:22px;padding-left:6px}
+.pb-pav{flex:none;position:relative;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font:400 31px var(--pf)}
+.pb-pav::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--accent);opacity:.5}
+.pb-pav span{transform:translateY(-1px)}
+.pb-prof h2{margin:0 0 8px;font:400 clamp(23px,6.2vw,28px)/1.15 var(--pf);letter-spacing:-.015em;text-wrap:balance}
+.pb-prof .role{margin:0;display:flex;flex-direction:column;gap:1px;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.pb-prof .role b{font-size:14.5px;font-weight:650;color:var(--ink)}
+.pb-qt{margin:30px 0 0;padding:2px 0 2px 18px;border-left:2px solid var(--accent)}
+.pb-qt p{margin:0;font:italic 400 clamp(22px,6vw,27px)/1.28 var(--pf);letter-spacing:-.01em;text-wrap:balance}
+.pb-bio{max-width:34em;margin-top:22px}
+.pb-bio p{margin:0 0 12px;font-size:15.5px;line-height:1.7;color:var(--muted)}
+.pb-fk{margin:26px 0 0;padding:0}
+.pb-fk>div{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.pb-fk>div:last-child{border-bottom:1px solid var(--line)}
+.pb-fk dt{padding-top:2px;font-size:13.5px;color:var(--muted)}
+.pb-fk dd{margin:0;font-size:14.5px;font-weight:600;line-height:1.55}
+.pb-fk dd small{display:block;font-size:13px;font-weight:500;color:var(--accent)}
+.pb-fc{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.pb-fc li{padding:4px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:650;line-height:1.5}
+@media(max-width:360px){.pb-fk>div{grid-template-columns:1fr;gap:4px}.pb-pav{width:58px;height:58px;font-size:26px}}
+
+/* ---- sentuhan UX tema pribadi: fokus keyboard jelas, kotak "Buat bengkel" bergaris indigo ---- */
+.pb-pribadi :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pb-pribadi .pb-tk .bn{border-left:2px solid var(--accent);border-radius:0 12px 12px 0}
+.pb-pribadi .pb-tk h3{font:400 19px/1.3 var(--pf);letter-spacing:-.01em}
+@media(prefers-reduced-motion:reduce){.pb-pl,.pb-pl::before,.pb-pl::after,.pb-faq details,.pb-faq details::details-content{transition:none}}

@@ -1,3 +1,9 @@
+## Beranda pribadi: profil dirapikan, lipatan FAQ dipoles, bagian sekolah dihapus
+- Dihapus dari beranda tanpa `?s=`: judul "Anak sekolah? Masuk lewat sini" dan kartu SMKS Darul Fatwa / SMKS Medina. Tautan `?s=df` dan `?s=medina` tidak berubah.
+- Profil Kang Nono ditata ulang (`profilHtml` di `js/publik.js`, `css/publik.css`): monogram bercincin indigo, kutipan serif miring, daftar fakta rapat kiri dengan sekolah per baris dan chip Fokus.
+- Lipatan Pertanyaan umum: gaya garis tipis dengan pertanyaan serif, tanda plus berputar, satu terbuka sekaligus, isi turun halus, fokus keyboard jelas, hormati reduced motion. Kotak "Buat bengkel" di Bedah teknologinya bergaris indigo.
+- `tools/uji-publik.mjs` disesuaikan (112 pemeriksaan). Regresi penuh bersih.
+
 ## Lembar pilihan (bank-pilihan.js): UI/UX dimaksimalkan, satu pembangun untuk select dan mapel
 - `js/bank-pilihan.js` ditulis ulang: lembar select dan lembar Mata pelajaran kini memakai satu pembangun (`lembar`), jadi perilakunya sama dan mapel ikut mendapat kotak Cari (8 pilihan atau lebih).
 - Tampilan: tanda centang pada pilihan terpilih (bukan hanya warna), pegangan geser di atas lembar, judul lebih jelas, tombol Tutup 40px, hover/tekan/fokus, pilihan nonaktif tampak nonaktif; di layar lebar (720px ke atas) lembar tampil di tengah.
