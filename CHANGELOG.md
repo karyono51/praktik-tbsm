@@ -1,3 +1,18 @@
+## Lembar guru: baca catatan per tanggal langsung dari server
+- `js/absen-selfie.js` (`aksMuatHari`): saat lembar dibuka, saat Segarkan, dan saat tanggal diganti, semua catatan `absenkelas` pada tanggal itu dibaca langsung dari server (indeks `jenis` + `tanggal`), tanpa bergantung pada penanda pembacaan bertahap. Catatan lokal yang belum terkirim tetap dipertahankan; yang sudah tersinkron tetapi tidak ada di server dibuang.
+- Keterangan di atas lembar menampilkan "server mengembalikan N catatan tanggal … (M masuk, P pulang)" supaya selisih dengan laporan ortu mudah dilacak. Bila angka ini jauh lebih kecil dari laporan, akun guru kemungkinan tidak berlabel `guru`/`admin` di Appwrite Auth, atau izin koleksi `pkl_catat` berubah.
+- `tools/uji-absen-selfie.mjs`: 4 pemeriksaan baru.
+
+## Lembar guru: baca langsung catatan satu tanggal dari server
+- `js/absen-selfie.js` (`aksMuatHari`): saat lembar dibuka, saat Segarkan, dan saat tanggal Selfie harian diganti, semua catatan absen kelas pada tanggal itu dibaca langsung dari server (saringan `jenis` + `tanggal`, memakai indeks yang ada), tidak bergantung pada penanda pembacaan bertahap. Catatan lokal yang belum terkirim dipertahankan.
+- Keterangan di atas lembar menampilkan jumlah yang dikembalikan server, mis. "server mengembalikan 46 catatan tanggal 2026-12-03 (22 masuk, 24 pulang)", untuk melacak selisih dengan laporan. Galat baca ditampilkan sebagai pesan.
+- `tools/uji-absen-selfie.mjs`: 4 pemeriksaan baru.
+
+## Lembar guru: baca catatan per tanggal langsung dari server
+- Temuan dari pemakaian XII TBSM: lembar guru hanya memuat sebagian catatan Masuk (Rekap Desember: hanya 2 siswa hadir) sementara laporan menunjukkan 22 masuk; catatan Pulang siswa lain tampil. `js/absen-selfie.js` (`aksMuatHari`): saat lembar dibuka, saat Segarkan, dan saat tanggal diganti, semua catatan `absenkelas` pada tanggal terpilih dibaca langsung dari server (saringan `jenis` + `tanggal`, indeks yang sudah ada), tanpa bergantung pada penanda pembacaan bertahap, lalu digabung ke salinan lokal (yang belum terkirim tidak disentuh).
+- Keterangan di atas lembar menampilkan jumlah yang dikembalikan server, mis. "server mengembalikan 46 catatan tanggal 2026-12-03 (22 masuk, 24 pulang)", sehingga bila angkanya tetap tidak cocok dengan laporan, penyebabnya bisa dipersempit (izin akun, bukan pembacaan bertahap).
+- `tools/uji-absen-selfie.mjs`: 4 pemeriksaan baru.
+
 ## Perbaikan dari pemakaian nyata (XII TBSM)
 - Lembar guru: jarak antar kolom di Pengaturan yang terbuka dipulihkan (hilang setelah pelipatan).
 - Lembar guru: kartu "Perlu diperiksa" muncul bila daftar siswa tersimpan berbeda dari anggota rombel saat ini, atau ada siswa rombel ini yang absen pada tanggal yang dipilih tetapi tidak ada di daftar (tidak terhitung di rekap). Tombol "Perbarui daftar siswa" menjalankan Simpan pengaturan. Ini diagnostik atas selisih "3 dari 24" di lembar vs "22 dari 24" di laporan.

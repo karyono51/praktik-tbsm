@@ -11,7 +11,7 @@ PKC.absenkelas='pkl_catat';PKC.selfiekelas='pkl';
 if(!PK.D.absenkelas)PK.D.absenkelas=[];
 if(!PK.D.selfiekelas)PK.D.selfiekelas=[];
 var AKS_DEF='XTSM1',AKS_JEDA=10*60000,AKS_JEDA_PADAT=2*60000,AKS_PADAT=[['06:30','07:00'],['14:00','14:30']],AKS_TIPE={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
-var AKS={t:0,busy:0,local:0,sig:'',ov:null,rb:'',bulan:'',tgl:'',f:null,msg:'',gps:null,gpsMsg:'',tautan:[],tautanMuat:0,durasi:30,form:null,formSig:'',dirty:0,lokMsg:'',tm:0,tries:0,hari:'',buka:{},segarT:0,segarBusy:0,segarMsg:''};
+var AKS={t:0,busy:0,local:0,sig:'',ov:null,rb:'',bulan:'',tgl:'',f:null,msg:'',gps:null,gpsMsg:'',tautan:[],tautanMuat:0,durasi:30,form:null,formSig:'',dirty:0,lokMsg:'',tm:0,tries:0,hari:'',buka:{},segarT:0,segarBusy:0,segarMsg:'',hariN:null,hariErr:''};
 
 /* ---------- logika murni (diuji di tools/uji-absen-selfie.mjs) ---------- */
 function aksNorm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
@@ -40,7 +40,7 @@ function aksToken(){
  return s+Date.now().toString(36).slice(-8);
 }
 function aksUrl(tok){var b=location.href.split('#')[0].split('?')[0];b=b.slice(0,b.lastIndexOf('/')+1);return b+'laporan.html?t='+encodeURIComponent(tok)}
-window.AKSX={norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,segar:aksSegar,catatSegar:aksCatatSegar};
+window.AKSX={norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
@@ -274,7 +274,7 @@ function aksBukaStaf(){
  AKS.form=null;AKS.dirty=0;AKS.formSig='';
  try{if(typeof akLoad==='function'&&typeof AKD!=='undefined'&&!AKD.loaded)akLoad().then(function(){if(AKS.mode==='staf')aksRenderStaf()})}catch(e){}
  aksRenderStaf();
- pkLoad().then(function(){aksCatatSegar();if(AKS.mode==='staf')aksRenderStaf()});
+ pkLoad().then(function(){return aksMuatHari(AKS.tgl||pkToday())}).then(function(){aksCatatSegar();if(AKS.mode==='staf')aksRenderStaf()});
  akaMuat();
  aksMuatTautan();
 }
@@ -316,6 +316,22 @@ function aksTandaWaktu(a){
  var m=function(x){var q=x.split(':');return (+q[0])*60+(+q[1])};
  return Math.abs(m(jm)-m(a.jam))>15?'<div class="note aks-err">Periksa jam: tercatat '+esc(a.jam)+', diterima server '+esc(jm)+' (offline atau jam HP tidak sesuai)</div>':'';
 }
+/* baca langsung semua catatan absen kelas pada satu tanggal dari server (indeks jenis + tanggal), tanpa bergantung pada penanda pembacaan bertahap; catatan lokal yang belum terkirim tidak disentuh. Jumlah yang dikembalikan server ditampilkan agar selisih dengan laporan mudah dilacak. */
+async function aksMuatHari(t){
+ if(!t||!Cloud.on||!Cloud.db||navigator.onLine===false)return;
+ try{
+  var Q=Appwrite.Query;
+  if(Cloud.lcBersih)Cloud.lcBersih();
+  var rows=(await Cloud.list('pkl_catat',[Q.equal('jenis',['absenkelas']),Q.equal('tanggal',[t])])).map(pkParse),ada={};
+  rows.forEach(function(o){ada[o.id]=o});
+  var sisa=PK.D.absenkelas.filter(function(x){return !(x.tanggal===t&&x.r&&!x.d&&!ada[x.id])}).filter(function(x){return !ada[x.id]||!x.r||x.d});
+  /* dokumen lokal yang belum terkirim dengan id sama dipertahankan; selebihnya diganti versi server */
+  PK.D.absenkelas=sisa.concat(rows.filter(function(o){return !sisa.some(function(x){return x.id===o.id})}));
+  pkSaveLocal();
+  AKS.hariErr='';
+  AKS.hariN={t:t,n:rows.length,m:rows.filter(function(o){return o.tipe==='masuk'}).length,p:rows.filter(function(o){return o.tipe==='pulang'}).length};
+ }catch(e){AKS.hariN=null;AKS.hariErr='Catatan tanggal '+t+' gagal dibaca dari server: '+String((e&&e.message)||e)}
+}
 /* penyegaran lembar guru: pkLoad membaca bertahap (hanya dokumen yang berubah), jadi murah; waktu hanya dicatat bila semua koleksi berhasil dimuat */
 function aksCatatSegar(){
  var err=(PK.err||[]).length;
@@ -324,8 +340,9 @@ function aksCatatSegar(){
 }
 function aksInfoSegar(){
  if(AKS.segarBusy)return 'Memuat data terbaru…';
+ if(AKS.hariErr&&!AKS.segarMsg)return AKS.hariErr;
  if(AKS.segarMsg)return AKS.segarMsg+(AKS.segarT?' Terakhir berhasil pukul '+pkJam(AKS.segarT)+'.':'');
- return AKS.segarT?'Diperbarui pukul '+pkJam(AKS.segarT)+'. Ketuk Segarkan untuk data terbaru.':'Memuat data…';
+ return AKS.segarT?'Diperbarui pukul '+pkJam(AKS.segarT)+(AKS.hariN?' · server mengembalikan '+AKS.hariN.n+' catatan tanggal '+AKS.hariN.t+' ('+AKS.hariN.m+' masuk, '+AKS.hariN.p+' pulang)':'')+'. Ketuk Segarkan untuk data terbaru.':'Memuat data…';
 }
 async function aksSegar(){
  if(AKS.segarBusy)return;
@@ -333,6 +350,7 @@ async function aksSegar(){
  if(AKS.segarT&&Date.now()-AKS.segarT<10000){toast('Baru saja diperbarui.');return}
  AKS.segarBusy=1;aksRenderStaf();
  try{await pkLoad()}catch(e){PK.err=(PK.err||[]).concat([String((e&&e.message)||e)])}
+ await aksMuatHari(AKS.tgl||pkToday());
  AKS.segarBusy=0;aksCatatSegar();
  if(AKS.mode==='staf'&&AKS.ov)aksRenderStaf();
 }
@@ -581,7 +599,7 @@ document.addEventListener('change',function(e){
  var k=t.getAttribute&&t.getAttribute('data-aksf');if(!k||AKS.mode!=='staf'||!aksStafBoleh())return;
  if(k==='rb'){AKS.rb=t.value;AKS.form=null;AKS.dirty=0;AKS.lokMsg='';aksRenderStaf();return}
  if(k==='bulan'){if(/^\d{4}-\d{2}$/.test(t.value))AKS.bulan=t.value;aksRenderStaf();return}
- if(k==='tgl'){if(/^\d{4}-\d{2}-\d{2}$/.test(t.value))AKS.tgl=t.value;aksRenderStaf();return}
+ if(k==='tgl'){if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)){AKS.tgl=t.value;aksRenderStaf();aksMuatHari(AKS.tgl).then(function(){if(AKS.mode==='staf')aksRenderStaf()});return}aksRenderStaf();return}
  if(k==='durasi'){AKS.durasi=+t.value||30;return}
  var F=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif()));aksFormUbah();F[k]=t.value;
 });

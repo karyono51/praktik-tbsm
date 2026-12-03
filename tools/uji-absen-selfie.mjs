@@ -339,6 +339,23 @@ console.log('Lembar guru ringkas');
  ctx.PK.D.absenkelas=[{id:'z1',sid:'z',nama:'Zed',rb:'XTSM1',tanggal:hari,tipe:'masuk',jam:'06:50'},{id:'z2',sid:'y',nama:'Beda Kelas',rb:'LAIN',tanggal:hari,tipe:'masuk',jam:'06:50'}];X.renderStaf();
  T('absen hari ini dari siswa rombel ini yang tidak ada di daftar: disebut namanya; siswa rombel lain tidak',/1 siswa absen pada tanggal ini tetapi tidak ada di daftar[^<]*Zed/.test(ov.innerHTML)&&!/Beda Kelas/.test(ov.innerHTML),null);
  ctx.PK.D.absenkelas=[];
+ /* baca langsung catatan satu tanggal dari server */
+ {
+  const asliParse=ctx.pkParse,asliCloud=ctx.Cloud;let qd=null;
+  ctx.pkParse=d=>{const o=JSON.parse(d.payload||'{}');o.id=d.$id;o.sid=d.sid;o.tanggal=d.tanggal;o.jenis=d.jenis;o.r=1;o.d=0;return o};
+  const mk=(id,sid,tipe,jam)=>({$id:id,sid,tanggal:hari,jenis:'absenkelas',payload:JSON.stringify({tipe,jam,rb:'XTSM1'})});
+  ctx.Cloud={on:true,db:{},lcBersih(){},list:async(c,q)=>{qd=q;return [mk('m1','a','masuk','10:32'),mk('m2','b','masuk','10:33'),mk('p1','a','pulang','11:33')]}};
+  ctx.PK.D.absenkelas=[{id:'lama',sid:'c',tanggal:hari,tipe:'masuk',jam:'09:00',r:1,d:0},{id:'lok',sid:'c',tanggal:hari,tipe:'pulang',jam:'12:00',r:0,d:0}];
+  await X.muatHari(hari);
+  const idsK=ctx.PK.D.absenkelas.map(x=>x.id).sort().join();
+  T('baca hari dari server: catatan server masuk, yang tersinkron tapi tidak ada di server dibuang, yang belum terkirim dipertahankan',idsK==='lok,m1,m2,p1',idsK);
+  T('baca hari: memakai saringan jenis absenkelas dan tanggal',!!qd&&qd.some(o=>o.a==='jenis')&&qd.some(o=>o.a==='tanggal'&&o.v[0]===hari),qd);
+  X.state.mode='staf';X.state.segarT=Date.now();X.state.segarMsg='';X.state.buka={};X.renderStaf();
+  T('keterangan menampilkan jumlah dari server: 3 catatan (2 masuk, 1 pulang)',/server mengembalikan 3 catatan tanggal[^<]*\(2 masuk, 1 pulang\)/.test(ov.innerHTML),null);
+  ctx.Cloud={on:true,db:{},lcBersih(){},list:async()=>{throw new Error('izin ditolak')}};await X.muatHari(hari);
+  T('baca hari gagal: pesan galat tampil, data lokal tidak hilang',/gagal dibaca dari server: izin ditolak/.test((X.renderStaf(),ov.innerHTML))&&ctx.PK.D.absenkelas.length===4,ctx.PK.D.absenkelas.length);
+  ctx.pkParse=asliParse;ctx.Cloud=asliCloud;ctx.PK.D.absenkelas=[];X.state.hariN=null;X.state.hariErr='';X.state.segarMsg='';X.state.segarT=0;X.state.mode='';
+ }
  /* tombol Segarkan dan keterangan waktu pembaruan */
  X.state.mode='staf';X.state.segarT=0;X.state.segarMsg='';X.state.buka={};X.renderStaf();
  T('lembar guru: ada tombol Segarkan dan keterangan "Memuat data…" sebelum ada pembaruan',/data-act="aks-segar"[^>]*>Segarkan/.test(ov.innerHTML)&&/Memuat data…/.test(ov.innerHTML),null);
