@@ -1,3 +1,7 @@
+## Laporan ortu: hemat panggilan fungsi
+- `laporan.html`: minggu yang sudah lewat disimpan di `sessionStorage` (berlaku 30 menit) dan foto selfie yang sudah dibuka disimpan selama tab terbuka. Membuka ulang halaman atau berpindah tab tidak memanggil `foto-drive` lagi untuk data yang sama. `sessionStorage` hilang saat tab ditutup, jadi foto anak tidak tertinggal di perangkat orang tua. Minggu berjalan tetap dibaca ulang (jeda 1 menit).
+- Bulanan sudah memuat 3 minggu sekaligus (perubahan sebelumnya). Fungsi server tidak berubah, tidak perlu deploy ulang.
+
 ## Absen selfie ikut terhitung di layar Absensi (Kehadiran)
 - `js/absensi.js`: untuk jenis Kehadiran, `abBaris` menggabungkan sesi Absensi (scan/manual) dengan absen selfie kelas (`pkl_catat`, jenis `absenkelas`) sebagai **data turunan**; tidak ada dokumen baru yang disimpan. Aturan: status scan/manual lebih utama; selfie hanya mengisi siswa yang belum punya status (masuk = Hadir, izin = Izin, sakit = Sakit; hanya pulang tidak dihitung hadir). Praktik tidak terpengaruh.
 - Baris siswa menampilkan "selfie 06:50" (dan "terlambat"). Ringkasan, filter Belum/Hadir/Sakit/Izin/Alpa, "Sisanya Hadir/Alpa", dan bilah bawah memakai data gabungan, sehingga siswa yang sudah selfie tidak ikut ditandai massal. Scan siswa yang sudah selfie dijawab "sudah hadir (selfie …)" tanpa catatan ganda. Mengetuk status lain membuat catatan manual yang menggantikan selfie.

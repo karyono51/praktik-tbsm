@@ -63,6 +63,11 @@ function tglPanjang(t){var p=t.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2
 function mingguDiBulan(b){var p=b.split('-'),akhir=ymd(new Date(Date.UTC(+p[0],+p[1],0))),s=senin(b+'-01'),L=[];while(s<=akhir){L.push(s);s=addHari(s,7)}return L}
 function namaMinggu(m){var a=m.split('-'),e=addHari(m,6).split('-');return (+a[2])+' '+BLN[+a[1]-1].slice(0,3)+(a[0]!==e[0]?' '+a[0]:'')+' – '+(+e[2])+' '+BLN[+e[1]-1].slice(0,3)+' '+e[0]}
 function tglPendek(t){var p=String(t).split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));return ['Min','Sen','Sel','Rab','Kam','Jum','Sab'][d.getUTCDay()]+', '+(+p[2])+' '+BLN[+p[1]-1].slice(0,3)}
+/* sessionStorage (hilang saat tab ditutup, tidak tersimpan di perangkat): minggu lama dan foto disimpan agar buka ulang halaman tidak memanggil server lagi */
+var SSK='lap.'+T.slice(0,16)+'.';
+function ssGet(k){try{var v=sessionStorage.getItem(SSK+k);return v?JSON.parse(v):null}catch(e){return null}}
+function ssSet(k,v){try{sessionStorage.setItem(SSK+k,JSON.stringify(v))}catch(e){/* penuh atau diblokir: abaikan */}}
+function fotoSS(id){if(ST.foto[id])return ST.foto[id];var v=ssGet('f.'+id);if(v&&typeof v==='string'&&v.indexOf('data:image/')===0){ST.foto[id]=v;return v}return ''}
 /* panggil fungsi laporan-ortu (tamu, tanpa login) lewat REST Appwrite */
 async function panggil(p){
  var r=await fetch(String(CFG.APPWRITE_ENDPOINT).replace(/\/$/,'')+'/functions/'+encodeURIComponent(CFG.FN_FOTO||'foto-drive')+'/executions',{method:'POST',
@@ -75,10 +80,12 @@ async function panggil(p){
 }
 /* satu minggu dari server; minggu lama disimpan selama halaman terbuka, minggu berjalan dipakai ulang maksimal 1 menit */
 async function ambilMinggu(m){
- var c=ST.cache[m];
- if(c&&(m<seninSkrg()||Date.now()-c.ts<60000))return c.d;
+ var c=ST.cache[m],lama=m<seninSkrg();
+ if(c&&(lama||Date.now()-c.ts<60000))return c.d;
+ if(lama){var sv=ssGet('w.'+m);if(sv&&sv.d&&Date.now()-sv.ts<18e5){ST.cache[m]=sv;ST.rn=sv.d.rn;ST.ortu=sv.d.ortu;ST.exp=sv.d.exp;return sv.d}}
  var d=await panggil({action:'laporan',t:T,minggu:m});
  ST.cache[m]={d:d,ts:Date.now()};ST.rn=d.rn;ST.ortu=d.ortu;ST.exp=d.exp;
+ if(lama)ssSet('w.'+m,ST.cache[m]);
  return d;
 }
 /* rekap bulan: aturan sama dengan server (satu status per siswa per hari, masuk > izin > sakit; alpa = hari kelas tanpa status), hanya tanggal dalam bulan itu */
@@ -183,19 +190,19 @@ function rinci(i,recs,kosong){
  return urut.map(function(t){
   var A=per[t];
   return '<div class="hr"><span class="tg">'+esc(tglPendek(t))+'</span><span class="tx">'+A.map(function(a){return esc(TIPE[a.tipe])+' '+esc(a.jam)+(a.tl?' (terlambat)':'')+(a.lok==='tidak'?' (di luar lokasi)':'')+(a.cat?' · '+esc(a.cat):'')}).join('<br>')+'</span>'+
-   A.filter(function(a){return a.f}).map(function(a){var d=ST.foto[a.i];return d?'<img class="th" data-i="'+esc(a.i)+'" src="'+d+'" alt="Selfie">':(d===0?'<div class="th kosong">tidak ada</div>':'<div class="th kosong" data-muat="'+esc(a.i)+'">foto…</div>')}).join('')+'</div>'}).join('');
+   A.filter(function(a){return a.f}).map(function(a){var d=fotoSS(a.i)||ST.foto[a.i];return d?'<img class="th" data-i="'+esc(a.i)+'" src="'+d+'" alt="Selfie">':(d===0?'<div class="th kosong">tidak ada</div>':'<div class="th kosong" data-muat="'+esc(a.i)+'">foto…</div>')}).join('')+'</div>'}).join('');
 }
 /* tanggal catatan dikirim agar server bisa membuka foto dari arsip bila catatannya sudah dihapus dari database */
 function tglFoto(id){var ks=Object.keys(ST.cache);for(var k=0;k<ks.length;k++){var r=ST.cache[ks[k]].d.rec.filter(function(x){return x.i===id})[0];if(r)return r.tgl}return ''}
 /* foto diambil bertahap (maks 3 sekaligus) hanya untuk siswa yang dibuka */
 function antre(){
- app.querySelectorAll('[data-muat]').forEach(function(el){var id=el.dataset.muat;if(!ST.foto[id]&&ST.foto[id]!==0&&ST.q.indexOf(id)<0)ST.q.push(id)});
+ app.querySelectorAll('[data-muat]').forEach(function(el){var id=el.dataset.muat;if(!fotoSS(id)&&ST.foto[id]!==0&&ST.q.indexOf(id)<0)ST.q.push(id)});
  pompa();
 }
 function pompa(){
  while(ST.run<3&&ST.q.length){
   var id=ST.q.shift();ST.run++;
-  (function(id){panggil({action:'laporan-foto',t:T,docId:id,tgl:tglFoto(id)}).then(function(r){ST.foto[id]=r.data}).catch(function(){ST.foto[id]=0})
+  (function(id){panggil({action:'laporan-foto',t:T,docId:id,tgl:tglFoto(id)}).then(function(r){ST.foto[id]=r.data;ssSet('f.'+id,r.data)}).catch(function(){ST.foto[id]=0})
    .then(function(){ST.run--;var el=app.querySelector('[data-muat="'+id+'"]');if(el){if(ST.foto[id]){var im=document.createElement('img');im.className='th';im.dataset.i=id;im.alt='Selfie';im.src=ST.foto[id];im.onclick=function(){zoom(id)};el.replaceWith(im)}else{el.textContent='tidak ada';el.removeAttribute('data-muat')}}pompa()})})(id);
  }
 }
