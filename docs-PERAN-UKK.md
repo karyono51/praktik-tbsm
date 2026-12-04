@@ -7,6 +7,10 @@ Untuk penguji dari DUDI atau LSP yang menilai praktik UKK.
 - **Bisa**: membuka **Observasi UKK**, memilih siswa, mengisi lembar skala 1-4 dan nilai, menyimpan, dan melihat observasi yang ia isi sendiri. Tab **Nilai akhir UKK** dan **Acuan** tetap terbuka.
 - **Tidak bisa**: melihat observasi penguji lain (izin `observasi-semua` tidak diberikan), Rekap nilai, Akun, LKPD, daftar UKK kelas, dan observasi guru. Menunya disembunyikan; tab lain dialihkan ke Observasi UKK.
 - Siswa yang dipilih terbatas pada sekolah di akunnya.
+- **Beranda berfungsi** dan berisi pintasan saja (Observasi UKK, Nilai akhir UKK, Acuan), tanpa ringkasan nilai atau pintasan ke menu terlarang (`viewBeranda` dibungkus di `js/peran-ukk.js`). Setelah masuk, penguji langsung mendarat di Observasi UKK; Beranda dibuka lewat tombol Beranda atau menu.
+- **Rombel/Kelas awal = Kelas XII** (rombel tingkat XII pertama bila memakai Administrasi Akademik). Hanya nilai awal: penguji tetap bisa memilih rombel lain.
+- Laci menu hanya memuat kelompok yang berisi; kelompok kosong dan kotak Cari menu dibuang.
+- Uji di browser sungguhan: `python3 tools/uji-peran-ukk-laci.py` (butuh Playwright).
 
 ## Pengawas Sekolah (`pengawassek`)
 Hanya-lihat seperti Kepala Sekolah: rekap nilai dan analisis, riwayat latihan, hasil CBT Online, semua observasi (guru, LKPD praktik, UKK), dan Akademik. Satu pengecualian: **boleh mengisi Observasi guru** (supervisi). Ia melihat semua observasi guru, tetapi hanya dapat mengubah atau menghapus yang ia isi sendiri. Observasi LKPD praktik dan Observasi UKK tetap hanya-lihat, begitu pula data lain (`isLihat()` dan `kepsek.js`).

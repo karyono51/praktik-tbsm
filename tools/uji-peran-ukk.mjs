@@ -11,7 +11,7 @@ function boot(peran) {
   const el = (tag) => ({ tag, removed: false, remove() { this.removed = true; }, classList: { contains: (c) => c === 'chip' && tag === 'chip' }, getAttribute(a) { return this.attrs?.[a] || ''; } });
   const rows = ['beranda', 'rekap', 'observasi', 'observasi-siswa', 'lkpd:X', 'kelas:XII', 'akun', 'observasi-ukk', 'acuan'].map((v) => ({ ...el('srow'), attrs: { 'data-v': v } }));
   const sb = { querySelectorAll: (q) => q.startsWith('.srow') ? rows : [] };
-  const ctx = { S: { user: { id: 'u1', peran }, act: peran, tab: 'beranda' }, document: { querySelector: () => sb }, console };
+  const ctx = { S: { user: { id: 'u1', peran }, act: peran, tab: 'beranda' }, document: { querySelector: () => sb, addEventListener() {} }, console };
   ctx.window = ctx; ctx.obsBoleh = () => true;
   ctx.render = function () { ctx.dirender = ctx.S.tab; };
   vm.createContext(ctx);
@@ -21,7 +21,8 @@ function boot(peran) {
 }
 let b = boot('penguji'); b.ctx.render();
 T('penguji: tab dialihkan ke Observasi UKK', b.ctx.dirender === 'observasi-ukk');
-T('penguji: menu rekap, akun, LKPD, kelas, observasi guru disembunyikan', b.rows.filter((r) => r.removed).map((r) => r.attrs['data-v']).sort().join() === 'akun,beranda,kelas:XII,lkpd:X,observasi,observasi-siswa,rekap');
+T('penguji: menu rekap, akun, LKPD, kelas, observasi guru disembunyikan', b.rows.filter((r) => r.removed).map((r) => r.attrs['data-v']).sort().join() === 'akun,kelas:XII,lkpd:X,observasi,observasi-siswa,rekap');
+T('penguji: menu Beranda tetap ada', !b.rows.find((r) => r.attrs['data-v'] === 'beranda').removed);
 T('penguji: Observasi UKK dan Acuan tetap ada', !b.rows.find((r) => r.attrs['data-v'] === 'observasi-ukk').removed && !b.rows.find((r) => r.attrs['data-v'] === 'acuan').removed);
 T('penguji: boleh observasi, tanpa lihat-semua, tanpa akun', b.ctx.can('observasi') && !b.ctx.can('observasi-semua') && !b.ctx.can('akun') && !b.ctx.can('nilai'));
 T('penguji: bukan hanya-lihat', b.ctx.isLihat() === false);

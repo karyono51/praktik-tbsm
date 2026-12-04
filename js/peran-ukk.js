@@ -1,7 +1,9 @@
 /* peran-ukk.js: peran Penguji Eksternal UKK dan Pengawas Sekolah. Dimuat setelah pengawas.js.
    - Penguji Eksternal UKK (`penguji`): penguji dari DUDI atau LSP yang hanya mengisi Observasi UKK (lembar skala 1-4) dan
-     melihat observasi yang ia isi sendiri. Menu Rekap, Akun, LKPD, kelas UKK, dan observasi guru disembunyikan (termasuk kelompok kosong, hitungan, dan kotak Cari menu di laci berkelompok); tab selain
-     Observasi UKK, Nilai akhir UKK, dan Acuan dialihkan kembali ke Observasi UKK.
+     melihat observasi yang ia isi sendiri. Menu Rekap, Akun, LKPD, kelas UKK, dan observasi guru disembunyikan (termasuk kelompok
+     kosong, hitungan, dan kotak Cari menu di laci berkelompok); tab selain Beranda, Observasi UKK, Nilai akhir UKK, dan Acuan
+     dialihkan kembali ke Observasi UKK. Beranda penguji berisi pintasan saja (tanpa ringkasan nilai). Setelah masuk, penguji
+     langsung mendarat di Observasi UKK; Beranda tetap bisa dibuka lewat tombol Beranda. Rombel/Kelas awal di Observasi UKK = Kelas XII.
    - Pengawas Sekolah (`pengawassek`): hanya-lihat seperti Kepala Sekolah (isLihat() di core.js, kepsek.js), kecuali boleh mengisi
      Observasi guru (supervisi). Ia melihat semua observasi tetapi hanya dapat mengubah atau menghapus yang ia isi sendiri.
    - Syarat di Appwrite: akun diberi label `guru` (agar boleh membaca koleksi). Lihat docs-PERAN-UKK.md. */
@@ -21,12 +23,40 @@
   return ob0.apply(this,arguments);
  };
 
- var OK=/^(observasi-ukk|nilai-akhir-ukk|acuan)$/;
+ var OK=/^(beranda|observasi-ukk|nilai-akhir-ukk|acuan)$/;
  function pg(){try{return !!S.user&&actRole()==='penguji'}catch(e){return false}}
+ /* Rombel / Kelas awal penguji = Kelas XII (rombel tingkat XII pertama bila ada Administrasi Akademik). Hanya sekali per akun
+    per sesi halaman, jadi penguji tetap boleh memilih rombel lain. */
+ function rbAwal(){
+  try{
+   if(typeof OU==='undefined'||typeof obuRbOpsi!=='function'||typeof obuTingkat!=='function'||!S.user)return;
+   if(OU.rb||OU.rbAwal===S.user.id)return;
+   OU.rbAwal=S.user.id;
+   var o=obuRbOpsi().filter(function(x){return !x.tanpa&&obuTingkat(x)==='XII'})[0];
+   if(o)OU.rb=o.key;
+  }catch(e){}
+ }
+ /* Beranda penguji: pintasan saja. Beranda bawaan memuat ringkasan nilai seluruh data dan pintasan ke menu yang tidak boleh dibuka penguji. */
+ if(typeof viewBeranda==='function'){
+  var vb0=viewBeranda;
+  viewBeranda=function(){
+   if(!pg())return vb0.apply(this,arguments);
+   var tl=[['observasi-ukk','Observasi UKK','g2'],['nilai-akhir-ukk','Nilai akhir UKK','g1'],['acuan','Acuan','g3']];
+   return secHead('menu','Pintasan')+'<div class="tiles n'+tl.length+'">'+tl.map(function(t){
+    return '<button type="button" class="tile" data-act="menu" data-v="'+t[0]+'"><span class="ico '+t[2]+'">'+svg(ICO[t[0]]||ICO.menu,26)+'</span><span>'+t[1]+'</span></button>'}).join('')+'</div>';
+  };
+ }
+ /* mendarat di Observasi UKK hanya pada render pertama setelah masuk; sesudah itu Beranda boleh dibuka */
+ var mendarat='';
+ if(typeof enter==='function'){var en0=enter;enter=function(){mendarat='';return en0.apply(this,arguments)}}
  if(typeof render!=='function')return;
  var r0=render;
  render=function(){
-  if(pg()&&!OK.test(S.tab||''))S.tab='observasi-ukk';
+  if(pg()){
+   if(mendarat!==S.user.id){mendarat=S.user.id;if(S.tab==='beranda')S.tab='observasi-ukk'}
+   if(!OK.test(S.tab||''))S.tab='observasi-ukk';
+   rbAwal();
+  }
   r0.apply(this,arguments);
   try{
    if(!pg())return;
