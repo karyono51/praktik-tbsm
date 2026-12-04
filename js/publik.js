@@ -295,22 +295,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&P.lg&&!S.us
 window.addEventListener('popstate',function(){if(P.lg&&!(history.state&&history.state.sheet==='pl'))tutupLg();if(P.tool&&!(history.state&&history.state.sheet==='pb'))tutup()});
 if(window.visualViewport){window.visualViewport.addEventListener('resize',fitLg);window.visualViewport.addEventListener('scroll',fitLg)}
 window.addEventListener('hashchange',function(){if(!S.user){render();window.scrollTo(0,0)}});
-/* animasi masuk beranda pribadi: bagian muncul bertahap saat digulir (dilewati bila pengguna meminta gerak dikurangi) */
-var AN={t:0};
 document.addEventListener('submit',function(e){var f=e.target;if(!f||!f.getAttribute||f.getAttribute('id')!=='pb-login')return;P.bf=1;var i=f.querySelector('[name=id]');P.id=i?i.value:'';var b=f.querySelector('button[type=submit]');if(b){b.classList.add('load');b.setAttribute('aria-busy','true')}},true);
 /* setelah berhasil masuk: bersihkan keadaan popup dan email yang tersisa */
 if(window.MutationObserver)new MutationObserver(function(){if(S.user&&(P.lg||P.id)){P.lg=0;P.id=''}}).observe(document.body,{childList:true,subtree:true});
-function anim(){
- var r=document.querySelector('.pb-pribadi');if(!r||r.getAttribute('data-an'))return;
- r.setAttribute('data-an','1');if(P.bf)return;
- if(!('IntersectionObserver' in window)||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
- try{
-  var l=r.querySelectorAll('.pb-h,.pb-tkc,.pb-tk,.pb-find,.pb-gj,.pb-nav,.pb-faq details,.pb-prof>*,.pb-pribadi .note');if(!l.length)return;
-  var io=new IntersectionObserver(function(en){var n=0;en.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;e.style.setProperty('--d',Math.min(n++,5)*70+'ms');e.classList.add('in');io.unobserve(e)})},{rootMargin:'0px 0px -6% 0px',threshold:.06});
-  r.classList.add('an');
-  for(var i=0;i<l.length;i++){l[i].classList.add('rv');io.observe(l[i])}
- }catch(e){r.classList.remove('an')}
-}
-anim();
-if(window.MutationObserver)new MutationObserver(function(){if(AN.t)return;AN.t=requestAnimationFrame(function(){AN.t=0;anim()})}).observe(document.body,{childList:true,subtree:true});
 })();
