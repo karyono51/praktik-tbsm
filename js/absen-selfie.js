@@ -128,7 +128,7 @@ function aksRenderSiswa(){
   '<div class="note">'+esc(t)+' · '+esc(pkJam())+(st.jamMasuk?' · batas masuk '+esc(st.jamMasuk):'')+'</div>'+
   '<div class="chips" role="group" aria-label="Jenis absen">'+Object.keys(AKS_TIPE).map(function(k){return '<button type="button" data-act="aks-tipe" data-v="'+k+'" aria-pressed="'+(f.tipe===k)+'">'+AKS_TIPE[k]+'</button>'}).join('')+'</div>'+
   '<div class="aks-foto">'+(f.foto?'<img class="aks-pv" src="'+f.foto+'" alt="Selfie absen">':'<div class="aks-pv aks-kosong">'+(hadir?'Selfie wajib':'Foto surat/bukti (opsional)')+'</div>')+
-  '<div class="aks-two"><button type="button" class="btn primary" data-act="aks-foto">'+svg(ICO.camera||'',18)+' '+(f.foto?'Ulangi foto':(hadir?'Ambil selfie':'Ambil foto'))+'</button></div></div>'+
+  '<div class="aks-two"><button type="button" class="btn primary" data-act="aks-foto">'+svg(ICO.camera||'',18)+' '+(f.foto?'Ulangi foto':(hadir?'Ambil selfie':'Ambil foto'))+'</button>'+(hadir?'':'<button type="button" class="btn small" data-act="aks-galeri">Pilih dari galeri</button>')+'</div></div>'+
   '<input type="file" accept="image/*"'+(hadir?' capture="user"':'')+' data-aksfoto hidden>'+
   (hadir?'':'<label class="f">Keterangan<textarea data-aksf="cat" rows="2" placeholder="Alasan '+esc(AKS_TIPE[f.tipe].toLowerCase())+'">'+esc(f.cat||'')+'</textarea></label>')+
   '<div class="note">'+(AKS.gps?'Lokasi terbaca (±'+AKS.gps.acc+' m)':esc(AKS.gpsMsg||''))+' <button type="button" class="link" data-act="aks-gps">Muat ulang lokasi</button></div>'+
@@ -562,7 +562,11 @@ document.addEventListener('click',function(e){
  if(a==='aks-segar'){aksSegar();return}
  if(a==='aks-lipat'){AKS.buka=AKS.buka||{};AKS.buka[v]=!AKS.buka[v];aksRenderStaf();return}
  if(a==='aks-tipe'){if(AKS.f){var hd=function(t){return t==='masuk'||t==='pulang'};if(hd(AKS.f.tipe)!==hd(v))AKS.f.foto='';AKS.f.tipe=v;AKS.msg='';aksRenderSiswa()}return}
- if(a==='aks-foto'){var inp=AKS.ov&&AKS.ov.querySelector('[data-aksfoto]');if(inp)inp.click();return}
+ if(a==='aks-foto'||a==='aks-galeri'){
+  var hd2=AKS.f&&(AKS.f.tipe==='masuk'||AKS.f.tipe==='pulang');
+  /* kamera langsung di dalam aplikasi (tanpa menyimpan ke galeri, jadi tidak butuh memori ponsel): selfie = kamera depan, foto bukti = kamera belakang */
+  if(a==='aks-foto'&&typeof ldOpenCam==='function'){ldOpenCam(function(file){aksFotoDipilih({files:[file],value:''})},hd2?'user':'environment');return}
+  var inp=AKS.ov&&AKS.ov.querySelector('[data-aksfoto]');if(inp)inp.click();return}
  if(a==='aks-gps'){aksGps();aksRenderSiswa();return}
  if(a==='aks-kirim'){aksKirim();return}
  if(!aksStafBoleh())return;

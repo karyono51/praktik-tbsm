@@ -1,3 +1,9 @@
+## Selfie dan foto bukti lewat kamera langsung (tanpa galeri ponsel)
+- `js/lkpd-drive.js`: `ldOpenCam(cb, mode)` menerima mode `'user'` untuk kamera depan (selfie, pratinjau dicerminkan); bawaan tetap kamera belakang (foto bukti). Hasil dibungkus File dengan `lastModified` saat dipotret, sehingga cek "selfie harus baru" tetap lolos. Input cadangan (`capture`) mengikuti kamera yang diminta.
+- `js/absen-selfie.js` (Absen selfie kelas) dan `js/pkl.js` (Absen PKL): tombol Ambil selfie / Ambil foto kini membuka kamera langsung di aplikasi: masuk/pulang memakai kamera depan, foto surat/bukti memakai kamera belakang. Foto tidak disimpan ke galeri, jadi tetap bisa saat memori ponsel hampir penuh. Bila kamera langsung tidak tersedia (izin ditolak, bukan https), otomatis jatuh ke aplikasi kamera perangkat seperti sebelumnya.
+- Absen selfie kelas, izin/sakit: tombol baru **Pilih dari galeri** untuk surat lama (perilaku sebelumnya tetap ada).
+- Foto bukti LKPD dan UKK tidak berubah (sudah kamera belakang).
+
 ## UKK: Latihan dan Ujian hanya menyimpan hasil terbaik
 - `js/ukk-kelola.js`: `ukkTerbaik` kini berlaku untuk mode Latihan maupun Ujian: satu data terbaik per siswa per unit, dihitung terpisah untuk tipe Latihan dan Penilaian (nilai sama: yang terbaru). Daftar hasil, rata-rata, dan ekspor Excel unit memakai data itu.
 - `ukkGabungAdmin` (Tata Kelola UKK > Gabungkan nilai terbaik) kini menggabungkan percobaan ganda Latihan dan Ujian; percobaan lain dihapus dan jumlah percobaan dicatat pada data yang tersisa (kesempatan ujian tetap benar).

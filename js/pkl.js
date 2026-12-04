@@ -957,7 +957,11 @@ document.addEventListener('click',function(e){
  else if(a==='pkl-surat-lihat')pkSuratBuka(pkById('tempat',v));
  else if(a==='pkl-surat-hapus'){PK.pksPdf=null;PK.f.pksFile='';PK.f.pksHal='';render()}
  else if(a==='pkl-lok-peta')pkPeta();
- else if(a==='pkl-selfie'){var inp=document.querySelector('[data-pklfoto]');if(inp)inp.click()}
+ else if(a==='pkl-selfie'){
+  var hd3=PK.f&&(PK.f.tipe==='masuk'||PK.f.tipe==='pulang');
+  /* kamera langsung di dalam aplikasi (tanpa menyimpan ke galeri): selfie = kamera depan, foto bukti = kamera belakang */
+  if(typeof ldOpenCam==='function')ldOpenCam(function(file){pklFotoTerima(file,null)},hd3?'user':'environment');
+  else{var inp=document.querySelector('[data-pklfoto]');if(inp)inp.click()}}
  else if(a==='pkl-absen-kirim')pkAbsenKirim();
  else if(a==='pkl-zoom')pkZoom(v);
  else if(a==='pkl-xls')pkXls();
@@ -982,10 +986,7 @@ document.addEventListener('change',function(e){
   var hk=(PK_HOOK[PK.fk]||{})[t.dataset.pkl];
   if(hk&&hk(PK.f,t.value))render();else pkKetPerbarui(t);
  }else if(t.dataset.pklfoto!==undefined&&t.files&&t.files[0]){
-  /* selfie masuk/pulang harus baru dipotret: berkas lama dari galeri ditolak (batas 10 menit); izin/sakit boleh melampirkan surat lama */
-  var hdr=PK.f.tipe==='masuk'||PK.f.tipe==='pulang';
-  if(hdr&&Math.abs(Date.now()-(t.files[0].lastModified||0))>600000){PK.f.foto='';PK.msg='Foto lama tidak bisa dipakai. Ambil selfie langsung dari kamera.';t.value='';render();return}
-  pkCompress(t.files[0],function(u){if(!u){PK.msg='Foto gagal diproses. Coba lagi.';render();return}PK.f.foto=u;PK.f.fotoTgl=pkToday();PK.f.fotoLangsung=hdr;PK.msg='';render()});
+  pklFotoTerima(t.files[0],t);
  }else if(t.dataset.pklfotoj!==undefined&&t.files&&t.files[0]){
   pkCompress(t.files[0],function(u){if(!u){PK.msg='Foto gagal diproses. Coba lagi.';render();return}PK.f.foto=u;PK.msg='';render()});
  }else if(t.dataset.pkft!==undefined){PK.ft=t.value;render()}
@@ -1020,3 +1021,11 @@ window.addEventListener('load',function(){
   return b0.apply(this,arguments);
  };
 });
+
+/* Foto absen PKL dari kamera langsung (ldOpenCam) atau dari input cadangan. Selfie masuk/pulang harus baru dipotret: berkas lama dari galeri ditolak (batas 10 menit); izin/sakit boleh melampirkan surat lama. */
+function pklFotoTerima(file,inp){
+ if(!file||!PK.f)return;
+ var hdr=PK.f.tipe==='masuk'||PK.f.tipe==='pulang';
+ if(hdr&&Math.abs(Date.now()-(file.lastModified||0))>600000){PK.f.foto='';PK.msg='Foto lama tidak bisa dipakai. Ambil selfie langsung dari kamera.';if(inp)inp.value='';render();return}
+ pkCompress(file,function(u){if(!u){PK.msg='Foto gagal diproses. Coba lagi.';render();return}PK.f.foto=u;PK.f.fotoTgl=pkToday();PK.f.fotoLangsung=hdr;PK.msg='';render()});
+}

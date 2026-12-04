@@ -41,13 +41,15 @@ function ldCompress(file,cb){
  img.src=url;
 }
 
-/* Kamera langsung (getUserMedia): foto hanya bisa diambil saat itu juga, tidak dari galeri.
-   Bila kamera langsung tidak tersedia (izin ditolak, peramban lama), tombol cadangan memakai input capture="environment",
-   yang membuka aplikasi kamera perangkat. */
-function ldOpenCam(cb){
- var ov=document.createElement('div'),stream=null,facing='environment',closed=false;
- ov.className='ld-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Ambil foto bukti');
- ov.innerHTML='<div class="ld-box"><video playsinline autoplay muted></video><p class="note ld-msg"></p><div class="ld-bar"><button type="button" class="ld-rb" data-c="x" aria-label="Batal" title="Batal">'+svg(ICO.close,22)+'</button><button type="button" class="ld-shot" data-c="s" disabled aria-label="Ambil foto" title="Ambil foto"><i></i></button><button type="button" class="ld-rb" data-c="f" hidden aria-label="Balik kamera" title="Balik kamera">'+svg(ICO.flip,22)+'</button><label class="ld-rb ld-open" data-c="fb" hidden aria-label="Buka kamera" title="Buka kamera">'+svg(ICO.camera,24)+'<input type="file" accept="image/*" capture="environment" hidden></label></div></div>';
+/* Kamera langsung (getUserMedia): foto hanya bisa diambil saat itu juga, tidak dari galeri, dan tidak disimpan ke galeri ponsel
+   (jadi tetap jalan saat memori ponsel hampir penuh). Bawaan kamera belakang (foto bukti); ldOpenCam(cb,'user') memakai kamera depan (selfie).
+   Bila kamera langsung tidak tersedia (izin ditolak, peramban lama), tombol cadangan memakai input capture (sesuai kamera yang diminta),
+   yang membuka aplikasi kamera perangkat. Hasil selalu berupa File dengan lastModified = saat dipotret. */
+function ldFile(bl){try{return new File([bl],'foto.jpg',{type:'image/jpeg',lastModified:Date.now()})}catch(e){return bl}}
+function ldOpenCam(cb,mode){
+ var ov=document.createElement('div'),stream=null,facing=mode==='user'?'user':'environment',closed=false;
+ ov.className='ld-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',mode==='user'?'Ambil selfie':'Ambil foto bukti');
+ ov.innerHTML='<div class="ld-box"><video playsinline autoplay muted></video><p class="note ld-msg"></p><div class="ld-bar"><button type="button" class="ld-rb" data-c="x" aria-label="Batal" title="Batal">'+svg(ICO.close,22)+'</button><button type="button" class="ld-shot" data-c="s" disabled aria-label="Ambil foto" title="Ambil foto"><i></i></button><button type="button" class="ld-rb" data-c="f" hidden aria-label="Balik kamera" title="Balik kamera">'+svg(ICO.flip,22)+'</button><label class="ld-rb ld-open" data-c="fb" hidden aria-label="Buka kamera" title="Buka kamera">'+svg(ICO.camera,24)+'<input type="file" accept="image/*" capture="'+facing+'" hidden></label></div></div>';
  document.body.appendChild(ov);
  var vid=ov.querySelector('video'),msg=ov.querySelector('.ld-msg'),bs=ov.querySelector('[data-c="s"]'),bf=ov.querySelector('[data-c="f"]'),fb=ov.querySelector('[data-c="fb"]');
  function stop(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
@@ -57,7 +59,7 @@ function ldOpenCam(cb){
   stop();bs.disabled=true;msg.textContent='Membuka kamera…';
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}},audio:false}).then(function(s2){
    if(closed){s2.getTracks().forEach(function(t){t.stop()});return}
-   stream=s2;vid.srcObject=s2;vid.play&&vid.play().catch(function(){});bs.disabled=false;msg.textContent='Arahkan kamera ke komponen.';
+   stream=s2;vid.srcObject=s2;vid.play&&vid.play().catch(function(){});bs.disabled=false;vid.style.transform=facing==='user'?'scaleX(-1)':'';msg.textContent=facing==='user'?'Posisikan wajah di depan kamera.':'Arahkan kamera ke komponen.';
    navigator.mediaDevices.enumerateDevices&&navigator.mediaDevices.enumerateDevices().then(function(d){bf.hidden=d.filter(function(x){return x.kind==='videoinput'}).length<2}).catch(function(){});
   }).catch(function(e){fallback(e&&e.name==='NotAllowedError'?'Izin kamera ditolak.':'Kamera tidak bisa dibuka.')});
  }
@@ -68,7 +70,7 @@ function ldOpenCam(cb){
   else if(c==='s'){
    if(!vid.videoWidth)return;
    var cv=document.createElement('canvas');cv.width=vid.videoWidth;cv.height=vid.videoHeight;cv.getContext('2d').drawImage(vid,0,0);
-   cv.toBlob(function(bl){close();if(bl)cb(bl);else toast('Foto gagal diambil. Coba lagi.')},'image/jpeg',.92);
+   cv.toBlob(function(bl){close();if(bl)cb(ldFile(bl));else toast('Foto gagal diambil. Coba lagi.')},'image/jpeg',.92);
   }
  });
  ov.querySelector('input').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];close();if(f)cb(f)});

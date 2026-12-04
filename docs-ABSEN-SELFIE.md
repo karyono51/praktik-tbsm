@@ -37,3 +37,6 @@ Tidak perlu fungsi ketiga: aksi laporan sudah digabung ke fungsi **foto-drive** 
 ## Batas
 Siswa yang bukan anggota teknisnya bisa menulis `absenkelas` ke database (sama seperti absen PKL), tetapi rekap dan laporan hanya menghitung siswa dalam daftar rombel. Foto selfie memakai kuota Drive yang sama dengan PKL (sekitar 40 KB per foto).
 Uji: `node tools/uji-absen-selfie.mjs`. Yang belum bisa diuji di sini: kamera dan GPS asli, serta eksekusi fungsi di Appwrite sungguhan.
+
+## Kamera
+Tombol **Ambil selfie** membuka kamera langsung di dalam aplikasi: kamera depan untuk masuk/pulang, kamera belakang untuk foto surat/bukti (izin/sakit). Foto tidak disimpan ke galeri ponsel, jadi tetap bisa dipakai saat memori ponsel hampir penuh. Ikon balik kamera tersedia bila perangkat punya lebih dari satu kamera. Bila izin kamera ditolak atau halaman bukan https, aplikasi memakai aplikasi kamera perangkat sebagai cadangan (butuh ruang penyimpanan). Izin/sakit juga bisa **Pilih dari galeri** untuk surat lama. Absen PKL memakai pola yang sama.
