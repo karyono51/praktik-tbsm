@@ -1,3 +1,8 @@
+## Modul Ajar per LKPD dari Matriks LKPD (Permendikdasmen 1/2026, Pembelajaran Mendalam)
+- Tombol **Modul ajar** di Peta LKPD (kartu dan tabel). Lembar 5 langkah: Identifikasi, Desain, Pengalaman (per pertemuan: awal, memahami, mengaplikasi, merefleksi, penutup, dengan prinsip), Asesmen, Periksa dan cetak. Data matriks (kode, TP, elemen CP, kelas, JP, SKKNI, jumlah pertemuan dari JP per pertemuan kelas) terisi otomatis; isi awal mengikuti jenis LKPD.
+- Daftar periksa: tiga komponen wajib (tujuan, langkah, penilaian) dan empat anjuran. Cetak/simpan PDF, salin teks, setel ulang. Simpan di `localStorage` per perangkat; belum ke Appwrite.
+- Berkas: `js/modul-ajar.js`, `tools/uji-modul-ajar.mjs` (121 uji), `docs-MODUL-AJAR.md`; `index.html` dan `service-worker.js` diperbarui oleh `tools/rilis.mjs`.
+
 ## Observasi UKK: edit lembar kelas XII dan kriteria penilaian
 - Lembar Observasi 1-4 (kelas XII) kini dapat diedit dan dikembalikan ke bawaan lewat Kelola lembar; lembar baru kelas XII juga bisa dibuat.
 - Kartu **Kriteria penilaian** di Kelola lembar: batas Cukup/Kompeten/Sangat Kompeten (bawaan 61/75/91) dapat diatur admin. Observasi baru menyimpan salinan batas (`payload.kr`) sehingga observasi lama tidak bergeser. Berkas: `js/observasi-ukk.js`, `js/observasi-editor.js`, `js/ukk-akhir.js`, `docs-OBSERVASI-UKK.md`.
