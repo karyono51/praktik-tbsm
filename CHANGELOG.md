@@ -1,3 +1,18 @@
+## Menu dan Pengaturan dirapikan; panel Tampilan memakai tema terang/gelap
+- Pengelompokan: "Pengaturan" lama menjadi **Sistem dan acuan** (acuan, akun, hapus nilai, log audit, sinkronisasi), dan "Akun dan aplikasi" menjadi **Pengaturan** (Tampilan, ganti sandi, segarkan, perbarui) berikon roda gigi. Key `sys` dan `app` tidak berubah.
+- Laci menu: kelompok tertutup menampilkan subjudul nama menunya, tombol **Buka semua / Tutup semua**, `aria-controls` dan `role="group"`. Cari menu mengenali kata lain (`MENU_KATA`: "password", "tema gelap", "magang"), semua kata harus cocok, Enter membuka hasil pertama, Esc mengosongkan, jumlah hasil ditulis.
+- Panel Tampilan: tiga kelompok bernama, setelan baru **Warna aplikasi** (Ikut perangkat / Terang / Gelap, lewat `data-theme`, juga mengganti `theme-color`), penanda "diubah", tombol Kembalikan aktif hanya bila ada yang diubah, perubahan langsung terlihat di belakang panel, tanpa menyusun ulang panel saat memilih. Fokus terkunci, Esc dan tombol Back HP menutup, gulir halaman dikunci, di layar lebar tampil di tengah. `index.html` memasang tema lebih awal agar tidak berkedip.
+- Uji: `tools/uji-menu.mjs` (+7), `tools/uji-tampilan.mjs` baru (15). Diuji juga di Chromium (laci dan panel, HP dan desktop): 31 pemeriksaan lulus.
+
+## SEO dimaksimalkan (beranda Pakar1501, 10 panduan, tentang, 404)
+- Judul semua halaman paling panjang 60 huruf dan deskripsi 110 sampai 160 huruf (sebelumnya judul sampai 82 huruf dan deskripsi panduan hanya 50 sampai 110). `tools/bangun-seo.mjs` berhenti bila batas dilanggar.
+- Gambar pratinjau **1200x630** baru (`assets/og-pakar1501.jpg`, 113 KB, foto Kang Nono) dengan `og:image:width/height/alt` dan kartu Twitter `summary_large_image` + `twitter:image`; sebelumnya ikon 512 persegi dan tanpa gambar Twitter di panduan.
+- Data terstruktur: `Person` (Kang Nono) dan `Organization`, `image`, `mainEntityOfPage`, `author` pada tiap artikel; `FAQPage` pada 6 panduan dan beranda (pertanyaannya tampil di halaman); beranda ditambah `WebPage`, `offers` gratis, dan daftar 10 panduan; `tentang.html` kini `AboutPage` dengan NPSN kedua sekolah dan breadcrumb.
+- Halaman baru **Teknologi motor terbaru** (`teknologi-motor.html`): 16 topik injeksi, motor listrik, ABS, dan fitur pintar dari data `TEK`, yang sebelumnya hanya tampil lewat JavaScript di beranda.
+- Isi halaman: jejak halaman, byline penulis dan tanggal pembaruan, daftar isi dengan `id` pada tiap h2, `hreflang`, `max-snippet`/`max-image-preview`, tautan footer ke beranda dan peta situs. `tentang.html` kini menaut ke semua 10 panduan (sebelumnya 5 dari 9).
+- `404.html` baru (`noindex`, tautan absolut) untuk alamat yang tidak ada; `sitemap.xml` 12 alamat dengan tanggal terbaru; `<noscript>` dan JSON-LD beranda disinkronkan dari `PAGES` oleh generator.
+- Uji `tools/uji-publik.mjs`: 113 menjadi 195 pemeriksaan (panjang judul dan deskripsi, gambar pratinjau, hreflang, tautan daftar isi, FAQ tampil, sitemap, 404, tentang, beranda).
+
 ## Absen selfie: cegah absen ganda, rapikan daftar harian
 - `js/absen-selfie.js`, `js/pkl.js`: ketukan Kirim berulang saat pengiriman masih berjalan kini diabaikan (`AKS.kirim`, `PK.kirim`). Sebelumnya satu siswa bisa tercatat Masuk 2-3 kali dalam menit yang sama bila jaringan lambat. Bila pengiriman gagal, muncul pesan dan siswa bisa mengirim lagi.
 - `css/absen-selfie.css`: pada daftar selfie harian, kolom nama minimal 150 px; foto turun ke baris berikutnya bila tidak muat (nama tidak lagi terpotong per kata saat ada banyak foto).

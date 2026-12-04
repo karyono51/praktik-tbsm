@@ -72,7 +72,7 @@ ctx.location.hash = ''; ctx.A.err = 'salah';
 ok(ctx.viewLogin().includes('login'), 'galat login tetap di layar login');
 /* kalkulator: jalankan hitung() lewat pembungkus kecil di konteks yang sama */
 const jalan = (tab, v) => { Object.keys(inputs).forEach((k) => delete inputs[k]); for (const k in v) inputs[k] = { value: v[k] }; vm.runInContext(`P.tab='${tab}'`, ctx); };
-vm.runInContext(js.replace('(function(){', 'var __pb=(function(){').replace(/\}\)\(\);\s*$/, 'return {P:P,hitung:hitung,bodyKalk:bodyKalk,bodySiap:bodySiap,bodyGejala:bodyGejala,listKamus:listKamus,konvAll:konvAll,isi:isi,tabAwal:tabAwal,KV:KV,TOOLS:TOOLS}})();'), ctx);
+vm.runInContext(js.replace('(function(){', 'var __pb=(function(){').replace(/\}\)\(\);\s*$/, 'return {P:P,hitung:hitung,bodyKalk:bodyKalk,bodySiap:bodySiap,bodyGejala:bodyGejala,listKamus:listKamus,konvAll:konvAll,isi:isi,tabAwal:tabAwal,KV:KV,TOOLS:TOOLS,PAGES:PAGES,FAQ:FAQ}})();'), ctx);
 const T = ctx.__pb;
 const hit = (tab, v) => { Object.keys(inputs).forEach((k) => delete inputs[k]); for (const k in v) inputs[k] = { value: v[k] }; T.P.tab = tab; T.hitung(); return els['pb-out'].innerHTML; };
 ok(/124,9 cc/.test(hit('cc', { b: '52,4', s: '57,9', n: '1' })), 'cc: bore 52,4 x stroke 57,9 = 124,9 cc');
@@ -87,11 +87,21 @@ ok(T.bodySiap().includes('checkbox') && T.bodyGejala().includes('checkbox'), 'da
 const idxJ = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(idx)[1]);
 ok(idxJ['@graph'].some((x) => x['@type'] === 'WebSite') && idxJ['@graph'].some((x) => x['@type'] === 'CollectionPage'), 'JSON-LD beranda: WebSite dan CollectionPage');
 const smap = r('sitemap.xml'), judulSemua = [];
-for (const f of ['kalkulator-motor.html', 'cek-gejala-motor.html', 'siap-berkendara.html', 'kamus-otomotif.html', 'cek-aki-motor.html', 'rasio-gir-motor.html', 'torsi-tenaga-motor.html', 'konversi-satuan-motor.html', 'tips-rawat-motor.html']) {
+for (const f of ['teknologi-motor.html', 'kalkulator-motor.html', 'cek-gejala-motor.html', 'siap-berkendara.html', 'kamus-otomotif.html', 'cek-aki-motor.html', 'rasio-gir-motor.html', 'torsi-tenaga-motor.html', 'konversi-satuan-motor.html', 'tips-rawat-motor.html']) {
   const p = r(f), t = /<title>(.*?)<\/title>/.exec(p)[1], d = /name="description" content="(.*?)"/.exec(p)[1];
   ok(p.includes('<link rel="canonical" href="https://karyono51.github.io/praktik-tbsm/' + f + '">'), f + ': canonical');
   ok((p.match(/<h1>/g) || []).length === 1, f + ': satu h1');
-  ok(t.length <= 75 && d.length >= 50 && d.length <= 175, f + ': panjang judul dan deskripsi');
+  const tt = t.replace(/&amp;/g, '&');
+  ok(tt.length <= 60 && d.length >= 110 && d.length <= 160, f + ': judul <= 60 dan deskripsi 110 sampai 160 huruf (' + tt.length + '/' + d.length + ')');
+  ok(/<meta property="og:image" content="https:\/\/karyono51\.github\.io\/praktik-tbsm\/assets\/og-pakar1501\.jpg">/.test(p) && p.includes('og:image:width" content="1200"') && p.includes('og:image:height" content="630"') && p.includes('og:image:alt'), f + ': og:image 1200x630 dengan teks alternatif');
+  ok(p.includes('twitter:card" content="summary_large_image"') && p.includes('twitter:image"') && p.includes('twitter:title') && p.includes('twitter:description'), f + ': kartu Twitter besar lengkap');
+  ok(p.includes('hreflang="id"') && p.includes('hreflang="x-default"') && /max-snippet:-1/.test(p), f + ': hreflang dan robots max-snippet');
+  { const ids = [...p.matchAll(/<h2 id="([^"]+)"/g)].map((x) => x[1]), tocs = [...p.matchAll(/<nav class="toc"[\s\S]*?<\/nav>/g)];
+    ok(new Set(ids).size === ids.length && (!tocs.length || [...tocs[0][0].matchAll(/href="#([^"]+)"/g)].every((x) => ids.includes(x[1]))), f + ': id h2 unik dan tiap tautan daftar isi punya tujuan'); }
+  ok(/<time datetime="2026-12-04">4 Desember 2026<\/time>/.test(p) && /Kang Nono/.test(p), f + ': penulis dan tanggal pembaruan tampil');
+  { const j = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(p)[1])['@graph'], fq = j.find((x) => x['@type'] === 'FAQPage');
+    ok(j.some((x) => x['@type'] === 'Person') && j.some((x) => x['@type'] === 'BreadcrumbList') && j[0].image && j[0].author, f + ': JSON-LD memuat penulis, breadcrumb, dan gambar');
+    ok(!fq || fq.mainEntity.every((q) => p.includes('<h3>' + q.name.replace(/&/g, '&amp;') + '</h3>')), f + ': tiap pertanyaan FAQPage tampil di halaman'); }
   try { JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(p)[1]); ok(true, ''); } catch (x) { ok(false, f + ': JSON-LD tidak valid'); }
   ok(smap.includes('/praktik-tbsm/' + f) && sw.includes("'" + f + "'") && idx.includes(f), f + ': ada di sitemap, service worker, dan index');
   judulSemua.push(t);
@@ -104,9 +114,22 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
   ok(q.includes('8,5 PS') && q.includes('6,28 kW') && q.includes('#alat-daya'), 'halaman tenaga: contoh hitung sama dengan alat');
   ok(k.includes('1,0197 kgf·m') && k.includes('206,8427') && k.includes('#alat-konv'), 'halaman konversi: angka dari tabel KV yang sama dengan alat');
   const idj = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(idx)[1])['@graph'].find((x) => x['@type'] === 'CollectionPage').mainEntity.itemListElement;
-  ok(idj.length === 9 && idj.every((x, i) => x.position === i + 1), 'ItemList beranda: 9 panduan, posisi berurutan');
+  ok(idj.length === T.PAGES.length && idj.length === 10 && idj.every((x, i) => x.position === i + 1 && x.url.endsWith(T.PAGES[i][0])), 'ItemList beranda: 10 panduan sama dengan PAGES, posisi berurutan');
   ok(!/Lewat 200|NaN|undefined/.test(a + g + q + k), 'halaman baru tanpa NaN atau undefined');
-  ok((smap.match(/<loc>/g) || []).length === 11 && smap.includes('2026-12-02'), 'sitemap: 11 alamat, tanggal diperbarui'); }
+  ok((smap.match(/<loc>/g) || []).length === 12 && (smap.match(/<lastmod>2026-12-04<\/lastmod>/g) || []).length === 12 && !smap.includes('404.html'), 'sitemap: 12 alamat (beranda, tentang, 10 panduan), tanggal sama, tanpa 404'); }
+{ /* beranda, tentang, 404 */
+  const hd = (x) => x.split('</head>')[0];
+  const tI = /<title>(.*?)<\/title>/.exec(idx)[1].replace(/&amp;/g, '&'), dI = /name="description" content="(.*?)"/.exec(idx)[1];
+  ok(tI.length <= 60 && dI.length >= 110 && dI.length <= 160, 'beranda: judul <= 60 dan deskripsi 110 sampai 160 huruf (' + tI.length + '/' + dI.length + ')');
+  ok(hd(idx).includes('og:image" content="https://karyono51.github.io/praktik-tbsm/assets/og-pakar1501.jpg"') && hd(idx).includes('summary_large_image') && hd(idx).includes('twitter:image"') && hd(idx).includes('og:image:alt') && hd(idx).includes('hreflang="x-default"'), 'beranda: gambar pratinjau besar, Twitter, hreflang');
+  const gi = idxJ['@graph'], fqI = gi.find((x) => x['@type'] === 'FAQPage');
+  ok(gi.some((x) => x['@type'] === 'Person') && gi.some((x) => x['@type'] === 'WebPage') && fqI && fqI.mainEntity.length === T.FAQ.length, 'beranda: JSON-LD memuat Person, WebPage, dan FAQPage dari FAQ');
+  ok(!fs.readFileSync(root + '/assets/og-pakar1501.jpg').slice(0, 2).equals(Buffer.from([0x89, 0x50])) && fs.statSync(root + '/assets/og-pakar1501.jpg').size < 300000, 'gambar pratinjau JPEG, di bawah 300 KB');
+  const ns = /<noscript><main[\s\S]*?<\/noscript>/.exec(idx)[0];
+  ok(T.PAGES.every((x) => ns.includes('href="' + x[0] + '"')) && ns.includes('tentang.html'), 'noscript beranda menaut ke semua panduan dan tentang');
+  const tg = r('tentang.html'), e404 = r('404.html');
+  ok(T.PAGES.every((x) => tg.includes('href="' + x[0] + '"')) && tg.includes('NPSN 20253021') && tg.includes('NPSN 20219163') && hd(tg).includes('canonical') && /"AboutPage"/.test(tg) && tg.includes('summary_large_image'), 'tentang: semua panduan tertaut, NPSN, AboutPage, kartu pratinjau');
+  ok(e404.includes('noindex,follow') && !e404.includes('canonical') && !/href="(?!https?:|#)[^"]*"/.test(e404.replace(/<style>[\s\S]*?<\/style>/, '')) && T.PAGES.every((x) => e404.includes('https://karyono51.github.io/praktik-tbsm/' + x[0])), '404: noindex, semua tautan absolut, memuat daftar panduan'); }
 /* alat baru: aki, gir, tenaga, konversi, pencarian */
 ctx.A.err = ''; ctx.location.hash = '';
 ok(T.TOOLS.length === 8 && T.TOOLS.every((x) => x.length === 4), 'delapan alat, tiap alat punya kata kunci pencarian');

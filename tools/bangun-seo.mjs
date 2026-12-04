@@ -15,10 +15,12 @@ const { SV, SP, G, KM, TIPS, PAGES, FAQ } = D.D;
 /* satuan konversi: satu sumber di js/publik.js (KV) */
 vm.runInContext(src.slice(src.indexOf('var KV='), src.indexOf('function angka')) + ';this.KV=KV', D);
 const KV = D.KV;
+vm.runInContext(src.slice(src.indexOf('var TEK='), src.indexOf('function tekHtml')) + ';this.TEK=TEK', D);
+const TEK = D.TEK;
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /* tautan istilah ke kamus: kam('Kiprok') atau kam('Spul / ACG', 'spul') */
 const kam = (k, teks) => KM.some((x) => x[0] === k) ? `<a href="kamus-otomotif.html#${slug(k)}">${e(teks || k)}</a>` : e(teks || k);
-const BASE = 'https://karyono51.github.io/praktik-tbsm/', TGL = '2026-12-02';
+const BASE = 'https://karyono51.github.io/praktik-tbsm/', TGL = '2026-12-04';
 const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const f = (x, d = 2) => x.toLocaleString('id-ID', { maximumFractionDigits: d });
 const SEK = [['SMKS Darul Fatwa', 'Jl. Letda Lukito No. 90, Jatiroke, Kec. Jatinangor, Kab. Sumedang, Jawa Barat 45363'], ['SMKS Medina Bandung', 'Jl. K.H. Ahmad Dahlan No. 13–15, Kel. Burangrang, Kec. Lengkong, Kota Bandung, Jawa Barat 40262']];
@@ -74,46 +76,202 @@ const isi = {
 <h2>Panjang: mm, cm, inci</h2><ul>${kes(2)}</ul><table><thead><tr><th>Ukuran velg</th><th>Dalam mm</th></tr></thead><tbody>${[14, 17, 18, 21].map((n) => `<tr><td>${n} inci</td><td>${ek(2, 2, 0, n)}</td></tr>`).join('')}</tbody></table><p>${e(KV[2][2])}</p>
 <h2>Volume: cc, ml, liter</h2><ul>${kes(3)}</ul><p>${e(KV[3][2])} Misalnya mesin 124,9 cc setara 0,1249 liter. Untuk menghitung cc dari bore dan stroke, lihat <a href="kalkulator-motor.html">kalkulator mesin motor</a>.</p>`;
   },
+  'teknologi-motor.html': () => {
+    const URUT = [['injeksi', 'Injeksi dan sensor'], ['listrik', 'Motor listrik dan hybrid'], ['keselamatan', 'Keselamatan aktif'], ['pintar', 'Fitur pintar dan konektivitas']];
+    const grup = (t) => URUT.map((u) => u[0]).filter((k) => t[0].split(' ').includes(k)).pop();
+    return `<p>Motor masa kini makin bergantung pada komputer dan sensor. Berikut ${TEK.length} teknologi yang paling sering ditemui di bengkel: cara kerjanya secara singkat dan hal yang perlu diperhatikan teknisi. Untuk pemeriksaan dasar, lihat juga <a href="cek-aki-motor.html">cek aki dan pengisian</a> serta <a href="cek-gejala-motor.html">cek gejala kerusakan</a>.</p>`
+      + URUT.map(([k, j]) => `<h2>${e(j)}</h2>` + TEK.filter((t) => grup(t) === k).map((t) => `<h3 id="${slug(t[1])}">${e(t[1])}</h3><p>${e(t[2])}</p><p><b>Buat bengkel:</b> ${e(t[3])}</p>`).join('')).join('')
+      + `<p><i>Ringkasan umum. Fitur berbeda-beda tiap model dan tahun, dan belum tentu memuat rilis paling baru. Untuk yang pasti, cek buku manual atau dealer resmi.</i></p>`;
+  },
   'tips-rawat-motor.html': () => `<p>Kebiasaan sederhana yang membuat motor lebih awet dan irit bahan bakar.</p><ul>${TIPS.map((t) => `<li><b>${e(t[0])}.</b> ${e(t[1])}</li>`).join('')}</ul>`
 };
 const CSS = ':root{color-scheme:light dark;--bg:#F3F7F4;--sf:#fff;--ink:#14201A;--mu:#5C6C63;--ln:#DCE5DF;--ac:#0B6B3A;--rd:#D0101E}@media(prefers-color-scheme:dark){:root{--bg:#0B130F;--sf:#121C17;--ink:#E7F0EA;--mu:#9DB0A5;--ln:#22322A;--ac:#3DD68C;--rd:#FF6B76}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Plus Jakarta Sans",system-ui,sans-serif}a{color:var(--ac)}header{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--ac) 0 72%,var(--rd) 72% 100%) 1;background:var(--sf)}.w{max-width:680px;margin:0 auto;padding:0 18px}header .w{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}header b{flex:1;font-size:15px}.btn{display:inline-block;padding:10px 16px;border-radius:12px;background:var(--ac);color:var(--bg);font-weight:700;text-decoration:none}nav.bc{font-size:13px;color:var(--mu);padding:14px 0 0}h1{font-size:clamp(25px,6vw,32px);line-height:1.2;margin:10px 0 12px;letter-spacing:-.02em}h2{font-size:20px;margin:30px 0 8px;padding-top:18px;border-top:1px solid var(--ln)}li{margin:6px 0}dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0;color:var(--mu)}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln)}.cta{margin:30px 0;padding:18px;border-radius:18px;background:var(--sf);border:1px solid var(--ln)}.cta p{margin:0 0 12px}footer{margin-top:36px;padding:20px 0 40px;border-top:1px solid var(--ln);font-size:13.5px;color:var(--mu)}address{font-style:normal;margin:4px 0 10px}ul.l{list-style:none;padding:0}ul.l li{margin:8px 0}';
-function halaman(p) {
-  const [file, judul, desk, alat] = p, url = BASE + file, ttl = judul + ' | Pakar1501';
-  const ld = { '@context': 'https://schema.org', '@graph': [
-    { '@type': file === 'kamus-otomotif.html' ? 'DefinedTermSet' : 'Article', '@id': url + '#halaman', name: judul, headline: judul, description: desk, url, inLanguage: 'id', datePublished: TGL, dateModified: TGL, isPartOf: { '@type': 'WebSite', name: 'Pakar1501', url: BASE }, author: { '@type': 'Organization', name: 'SMKS Darul Fatwa dan SMKS Medina Bandung, Teknik Sepeda Motor' }, publisher: { '@type': 'Organization', name: 'Pakar1501', logo: { '@type': 'ImageObject', url: BASE + 'assets/icon-512.png' } },
-      ...(file === 'kamus-otomotif.html' ? { hasDefinedTerm: KM.map((k) => ({ '@type': 'DefinedTerm', name: k[0], description: k[1] })) } : {}) },
-    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Beranda', item: BASE }, { '@type': 'ListItem', position: 2, name: judul, item: url }] }] };
-  const lain = PAGES.filter((x) => x[0] !== file).map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('');
-  return `<!doctype html>
+/* ====================== SEO: judul, deskripsi, penulis, gambar pratinjau ====================== */
+const TGL_ID = '4 Desember 2026', TGL_TERBIT = '2026-12-02';
+const OG = BASE + 'assets/og-pakar1501.jpg';
+const OG_ALT = 'Pakar1501: panduan dan alat bantu motor oleh Kang Nono, guru Teknik Sepeda Motor';
+const BRAND = ' | Pakar1501';
+const ORG_ID = BASE + '#pakar1501', PERSON_ID = BASE + '#kang-nono', SITUS_ID = BASE + '#situs';
+const NPSN = { 'SMKS Darul Fatwa': '20253021', 'SMKS Medina Bandung': '20219163' };
+const PENULIS = {
+  '@type': 'Person', '@id': PERSON_ID, name: 'Karyono, S.T.', alternateName: ['Kang Nono', '@pakar1501'],
+  jobTitle: 'Guru Teknik Bisnis Sepeda Motor', image: BASE + 'assets/kang-nono.jpg', url: BASE + 'tentang.html',
+  worksFor: [{ '@type': 'HighSchool', name: 'SMKS Darul Fatwa' }, { '@type': 'HighSchool', name: 'SMKS Medina Bandung' }]
+};
+const ORG = { '@type': 'Organization', '@id': ORG_ID, name: 'Pakar1501', url: BASE, logo: { '@type': 'ImageObject', url: BASE + 'assets/icon-512.png', width: 512, height: 512 }, founder: { '@id': PERSON_ID } };
+const GAMBAR = { '@type': 'ImageObject', url: OG, width: 1200, height: 630 };
+/* [judul pendek (+ " | Pakar1501" harus <= 60 huruf), deskripsi 110 sampai 160 huruf]. Judul h1 tetap dari PAGES di js/publik.js */
+const SEO = {
+  'teknologi-motor.html': ['Teknologi Motor Terbaru: EFI, Listrik, ABS', 'Penjelasan ringkas teknologi motor masa kini: injeksi EFI dan sensor, motor listrik dan BMS, ABS, kopling otomatis, smart key, plus catatan untuk bengkel.'],
+  'kalkulator-motor.html': ['Kalkulator Motor: cc, Rasio Kompresi, BBM', 'Hitung cc mesin dari bore dan stroke, rasio kompresi, konsumsi BBM, dan jadwal servis motor. Ada rumus dan contoh hitung, gratis tanpa login.'],
+  'cek-gejala-motor.html': ['Cek Gejala Kerusakan Motor: Sulit Hidup, Brebet', 'Langkah periksa berurutan untuk motor sulit hidup, brebet, boros BBM, rem kurang pakem, aki cepat habis, dan knalpot berasap, dari penyebab paling umum.'],
+  'siap-berkendara.html': ['Daftar Periksa Sebelum Berkendara Motor', 'Sepuluh butir pemeriksaan singkat sebelum naik motor, dari ban, rem, lampu, dan oli sampai perlengkapan berkendara, agar perjalanan lebih aman.'],
+  'kamus-otomotif.html': ['Kamus Istilah Otomotif Sepeda Motor', `${KM.length} istilah otomotif motor dijelaskan singkat: CVT, V-belt, torsi, rasio kompresi, bore dan stroke, kiprok, spul, JASO, dan lainnya.`],
+  'cek-aki-motor.html': ['Cek Aki Motor: Batas Tegangan Normal', 'Cara mengukur tegangan aki motor dengan multimeter saat mesin mati, hidup, dan starter, dengan batas normal 12,6 V dan pengisian 13,5 sampai 15 V.'],
+  'rasio-gir-motor.html': ['Rasio Gir Motor dan Kecepatan: Cara Hitung', 'Hitung rasio akhir gir depan dan belakang, keliling ban, putaran mesin, dan kecepatan pada rpm tertentu untuk motor berantai, lengkap dengan contoh.'],
+  'torsi-tenaga-motor.html': ['Torsi dan Tenaga Motor: Rumus Nm ke PS, HP, kW', 'Rumus mengubah torsi (Nm) dan rpm menjadi tenaga PS, HP, dan kW, serta sebaliknya, lengkap dengan contoh hitung dan tabel kesetaraan satuan tenaga.'],
+  'konversi-satuan-motor.html': ['Konversi Satuan Motor: Nm, kgf·m, psi, kPa', 'Tabel konversi torsi (Nm, kgf·m), tekanan ban (psi, kPa, bar), panjang (mm, inci), dan volume (cc, liter) yang sering dipakai di bengkel sepeda motor.'],
+  'tips-rawat-motor.html': ['Tips Rawat dan Hemat BBM Motor', 'Enam kebiasaan sederhana agar motor awet dan irit BBM: tekanan ban, oli sesuai jadwal, gas dan rem halus, beban, serta perawatan rantai dan CVT.']
+};
+const TERBIT = { 'teknologi-motor.html': TGL };
+const BAGIAN = { 'teknologi-motor.html': 'Teknologi motor', 'kamus-otomotif.html': 'Kamus', 'cek-gejala-motor.html': 'Perawatan', 'siap-berkendara.html': 'Perawatan', 'tips-rawat-motor.html': 'Perawatan' };
+/* pertanyaan umum (indeks FAQ di js/publik.js) yang juga ditampilkan di halaman terkait, dengan markup FAQPage */
+const FAQ_HAL = { 'kalkulator-motor.html': [0, 1], 'cek-gejala-motor.html': [2], 'kamus-otomotif.html': [3], 'cek-aki-motor.html': [4], 'rasio-gir-motor.html': [5], 'torsi-tenaga-motor.html': [6] };
+const CTA = { 'teknologi-motor.html': ['./#teknologi', 'Lihat dengan filter'] };
+for (const p of PAGES) {
+  const s = SEO[p[0]];
+  if (!s) throw new Error('SEO belum diisi untuk ' + p[0]);
+  if ((s[0] + BRAND).length > 60) throw new Error('Judul > 60 huruf: ' + p[0] + ' (' + (s[0] + BRAND).length + ')');
+  if (s[1].length < 110 || s[1].length > 160) throw new Error('Deskripsi harus 110 sampai 160 huruf: ' + p[0] + ' (' + s[1].length + ')');
+}
+const CSS2 = CSS + '.meta{font-size:13px;color:var(--mu);margin:-4px 0 14px}.toc{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px 16px;margin:16px 0}.toc b{display:block;font-size:13px;color:var(--mu)}.toc ul{margin:6px 0 0;padding-left:18px}h2,h3{scroll-margin-top:12px}.faq h3{font-size:16px;margin:14px 0 2px}.faq p{margin:0 0 8px}main address{font-style:normal}a:focus-visible,.btn:focus-visible{outline:2px solid var(--ac);outline-offset:2px}';
+
+/* satu sumber meta SEO untuk semua halaman dan beranda (dipakai juga untuk menimpa kepala index.html) */
+const metaSeo = ({ url, ttl, desk, tipe = 'article', robots = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1', terbit, bagian }) => [
+  `<title>${e(ttl)}</title>`,
+  `<meta name="description" content="${e(desk)}">`,
+  `<meta name="robots" content="${robots}">`,
+  `<meta name="author" content="Karyono, S.T. (Kang Nono)">`,
+  `<link rel="canonical" href="${url}">`,
+  `<link rel="alternate" hreflang="id" href="${url}"><link rel="alternate" hreflang="x-default" href="${url}">`,
+  `<meta property="og:type" content="${tipe}"><meta property="og:title" content="${e(ttl)}"><meta property="og:description" content="${e(desk)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="Pakar1501"><meta property="og:locale" content="id_ID">`,
+  `<meta property="og:image" content="${OG}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${e(OG_ALT)}">`,
+  ...(tipe === 'article' ? [`<meta property="article:published_time" content="${terbit || TGL_TERBIT}"><meta property="article:modified_time" content="${TGL}"><meta property="article:section" content="${e(bagian || 'Panduan motor')}">`] : []),
+  `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(ttl)}"><meta name="twitter:description" content="${e(desk)}"><meta name="twitter:image" content="${OG}"><meta name="twitter:image:alt" content="${e(OG_ALT)}">`
+].join('\n');
+
+const kakiHalaman = `<footer><div class="w"><b>Pakar1501</b>: alat bantu dan panduan motor oleh Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor.${SEK.map((s) => `<address><b>${e(s[0])}</b><br>${e(s[1])}</address>`).join('')}<a href="./">Beranda</a> · <a href="tentang.html">Tentang aplikasi</a> · <a href="sitemap.xml">Peta situs</a> · © 2026 SMKS Darul Fatwa · SMKS Medina Bandung | supported by @pakar1501</div></footer>`;
+const kepalaHalaman = `<header><div class="w"><b>Pakar1501</b><a class="btn" href="./">Beranda</a></div></header>`;
+const ikon = '<meta name="theme-color" content="#0B6B3A">\n<link rel="icon" href="assets/logo.jpg">\n<link rel="apple-touch-icon" href="assets/icon-192.png">';
+const bungkus = ({ meta, ld, isiBody, css = CSS2, ikonHtml = ikon }) => `<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${e(ttl)}</title>
-<meta name="description" content="${e(desk)}">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="${url}">
-<meta property="og:type" content="article"><meta property="og:title" content="${e(ttl)}"><meta property="og:description" content="${e(desk)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="Pakar1501"><meta property="og:locale" content="id_ID"><meta property="og:image" content="${BASE}assets/icon-512.png">
-<meta name="twitter:card" content="summary"><meta name="theme-color" content="#0B6B3A">
-<link rel="icon" href="assets/logo.jpg">
+${meta}
+${ikonHtml}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
-<style>${CSS}</style>
+<style>${css}</style>
 </head>
 <body>
-<header><div class="w"><b>Pakar1501</b><a class="btn" href="./">Beranda</a></div></header>
-<main class="w">
-<nav class="bc" aria-label="Jejak halaman"><a href="./">Beranda</a> › ${e(judul)}</nav>
-<h1>${e(judul)}</h1>
-${isi[file]()}
-${alat ? `<div class="cta"><p><b>Lebih cepat dengan versi interaktif.</b> Gratis, tanpa login, berjalan di ponsel.</p><a class="btn" href="./#alat-${alat}">Buka alatnya</a></div>` : `<div class="cta"><p><b>Alat bantu otomotif lainnya</b> tersedia gratis di beranda.</p><a class="btn" href="./">Buka beranda</a></div>`}
-<h2>Panduan lainnya</h2><ul class="l">${lain}</ul>
-</main>
-<footer><div class="w"><b>Pakar1501</b>: alat bantu dan panduan motor oleh Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor.${SEK.map((s) => `<address><b>${e(s[0])}</b><br>${e(s[1])}</address>`).join('')}<a href="tentang.html">Tentang aplikasi</a> · © 2026 SMKS Darul Fatwa · SMKS Medina Bandung | supported by @pakar1501</div></footer>
+${kepalaHalaman}
+${isiBody}
+${kakiHalaman}
 </body>
 </html>
 `;
+const crumbs = (nama, url) => ({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Beranda', item: BASE }, { '@type': 'ListItem', position: 2, name: nama, item: url }] });
+const bylineHtml = (tgl = TGL, tglId = TGL_ID) => `<p class="meta">Oleh <a href="tentang.html">Kang Nono (Karyono, S.T.)</a>, guru Teknik Bisnis Sepeda Motor · Diperbarui <time datetime="${tgl}">${tglId}</time></p>`;
+
+function halaman(p) {
+  const [file, judul, , alat] = p, url = BASE + file, [jd, desk] = SEO[file], ttl = jd + BRAND;
+  /* id pada h2 dan daftar isi (tautan lompat) */
+  const ids = new Set(), hs = [];
+  const tambahId = (html) => html.replace(/<h2>(.*?)<\/h2>/g, (m, t) => { let id = slug(t.replace(/<[^>]+>/g, '')) || 'bagian', n = 2, b = id; while (ids.has(id)) id = b + '-' + n++; ids.add(id); hs.push([id, t]); return `<h2 id="${id}">${t}</h2>`; });
+  const badan = tambahId(isi[file]());
+  const fq = (FAQ_HAL[file] || []).map((i) => FAQ[i]).filter(Boolean);
+  const faqHtml = fq.length ? tambahId('<h2>Pertanyaan umum</h2>') + `<div class="faq">${fq.map((x) => `<h3>${e(x[0])}</h3><p>${e(x[1])}</p>`).join('')}</div>` : '';
+  const toc = hs.length >= 3 ? `<nav class="toc" aria-label="Isi halaman"><b>Isi halaman</b><ul>${hs.map((h) => `<li><a href="#${h[0]}">${h[1]}</a></li>`).join('')}</ul></nav>` : '';
+  const terbit = TERBIT[file] || TGL_TERBIT;
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': file === 'kamus-otomotif.html' ? 'DefinedTermSet' : 'Article', '@id': url + '#halaman', name: judul, headline: judul, description: desk, url, mainEntityOfPage: { '@type': 'WebPage', '@id': url }, inLanguage: 'id', datePublished: terbit, dateModified: TGL, image: GAMBAR, isPartOf: { '@type': 'WebSite', '@id': SITUS_ID, name: 'Pakar1501', url: BASE }, author: { '@id': PERSON_ID }, publisher: { '@id': ORG_ID }, ...(file === 'kamus-otomotif.html' ? { hasDefinedTerm: KM.map((k) => ({ '@type': 'DefinedTerm', name: k[0], description: k[1] })) } : {}) },
+    crumbs(judul, url),
+    ...(fq.length ? [{ '@type': 'FAQPage', '@id': url + '#faq', mainEntity: fq.map((x) => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } })) }] : []),
+    PENULIS, ORG] };
+  const lain = PAGES.filter((x) => x[0] !== file).map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('') + '<li><a href="tentang.html">Tentang Pakar1501 dan aplikasi KBM Praktik TBSM</a></li>';
+  const c = CTA[file], cta = c ? `<div class="cta"><p><b>Versi interaktifnya ada di beranda.</b> Gratis dan berjalan di ponsel.</p><a class="btn" href="${c[0]}">${c[1]}</a></div>`
+    : alat ? `<div class="cta"><p><b>Lebih cepat dengan versi interaktif.</b> Gratis, tanpa login, berjalan di ponsel.</p><a class="btn" href="./#alat-${alat}">Buka alatnya</a></div>`
+      : `<div class="cta"><p><b>Alat bantu otomotif lainnya</b> tersedia gratis di beranda.</p><a class="btn" href="./">Buka beranda</a></div>`;
+  return bungkus({
+    meta: metaSeo({ url, ttl, desk, terbit, bagian: BAGIAN[file] || 'Alat hitung motor' }), ld,
+    isiBody: `<main class="w">
+<nav class="bc" aria-label="Jejak halaman"><a href="./">Beranda</a> › ${e(judul)}</nav>
+<h1>${e(judul)}</h1>
+${bylineHtml()}
+${toc}
+${badan}
+${faqHtml}
+${cta}
+<h2>Panduan lainnya</h2><ul class="l">${lain}</ul>
+</main>`
+  });
 }
 for (const p of PAGES) fs.writeFileSync(path.join(root, p[0]), halaman(p));
+
+/* tentang.html: AboutPage + penulis + dua sekolah, daftar semua panduan dari PAGES */
+function tentang() {
+  const url = BASE + 'tentang.html', ttl = 'Tentang Pakar1501 dan Aplikasi KBM Praktik TBSM', desk = 'Pakar1501 oleh Kang Nono, guru Teknik Sepeda Motor, dan aplikasi KBM Praktik TBSM untuk LKPD, UKK, CBT, dan PKL di SMKS Darul Fatwa dan SMKS Medina Bandung.';
+  if (ttl.length > 60 || desk.length > 160) throw new Error('tentang.html: judul atau deskripsi terlalu panjang');
+  const sekolah = SEK.map((s, i) => ({ '@type': 'HighSchool', '@id': BASE + (i ? '#medina' : '#df'), name: s[0], address: s[1], identifier: { '@type': 'PropertyValue', propertyID: 'NPSN', value: NPSN[s[0]] } }));
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'AboutPage', '@id': url + '#halaman', name: ttl, description: desk, url, inLanguage: 'id', dateModified: TGL, isPartOf: { '@type': 'WebSite', '@id': SITUS_ID, name: 'Pakar1501', url: BASE }, about: [{ '@id': PERSON_ID }, { '@id': BASE + '#df' }, { '@id': BASE + '#medina' }], primaryImageOfPage: GAMBAR },
+    crumbs('Tentang', url), PENULIS, ORG, ...sekolah] };
+  const sek = SEK.map((s, i) => `<h3>${e(s[0])}</h3>\n<address>${e(s[1])}<br>NPSN ${NPSN[s[0]]}</address>\n<p><a href="./?s=${i ? 'medina' : 'df'}#masuk">Masuk sebagai warga ${e(s[0])}</a></p>`).join('\n');
+  return bungkus({
+    meta: metaSeo({ url, ttl, desk, tipe: 'website' }), ld,
+    isiBody: `<main class="w">
+<nav class="bc" aria-label="Jejak halaman"><a href="./">Beranda</a> › Tentang</nav>
+<h1>Tentang Pakar1501 dan KBM Praktik TBSM</h1>
+<p>Pakar1501 adalah situs alat bantu dan panduan motor gratis buatan Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor di SMKS Darul Fatwa dan SMKS Medina Bandung. Di dalamnya ada aplikasi KBM Praktik TBSM, yaitu pembelajaran dan penilaian praktik Program Keahlian Teknik Sepeda Motor. Aplikasi dapat dipasang di ponsel.</p>
+<p><a href="./#masuk">Masuk ke aplikasi</a> (akun diberikan oleh sekolah) atau <a href="./">buka beranda dengan alat bantu otomotif gratis</a>.</p>
+<h2 id="fitur">Fitur</h2>
+<ul>
+<li>LKPD praktik kelas X, XI, dan XII dengan foto bukti.</li>
+<li>Latihan dan penilaian Uji Kompetensi Keahlian (UKK).</li>
+<li>Bank soal, latihan soal, dan CBT Online.</li>
+<li>Rekap nilai dan kompetensi siswa dengan ekspor Excel dan PDF.</li>
+<li>Praktik Kerja Lapangan: penempatan, absensi, jurnal, monitoring, dan nilai.</li>
+<li>Absensi barcode, observasi pembelajaran, administrasi akademik, serta tracer alumni.</li>
+</ul>
+<h2 id="panduan">Panduan dan alat bantu gratis</h2>
+<ul>${PAGES.map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('')}</ul>
+<h2 id="sekolah">Sekolah</h2>
+${sek}
+</main>`
+  });
+}
+fs.writeFileSync(path.join(root, 'tentang.html'), tentang());
+
+/* 404.html: GitHub Pages memakainya untuk alamat yang tidak ada. Tautan absolut karena bisa tampil di kedalaman alamat apa pun; noindex agar tidak masuk indeks */
+function halaman404() {
+  const ttl = 'Halaman tidak ditemukan' + BRAND;
+  const meta = `<title>${e(ttl)}</title>\n<meta name="description" content="Halaman yang Anda cari tidak ada. Buka beranda Pakar1501 atau pilih salah satu panduan dan alat bantu motor berikut.">\n<meta name="robots" content="noindex,follow">`;
+  const ik = `<meta name="theme-color" content="#0B6B3A">\n<link rel="icon" href="${BASE}assets/logo.jpg">`;
+  const lis = PAGES.map((x) => `<li><a href="${BASE}${x[0]}">${e(x[1])}</a></li>`).join('');
+  const html = bungkus({ meta, ld: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Halaman tidak ditemukan', url: BASE }, ikonHtml: ik,
+    isiBody: `<main class="w"><h1>Halaman tidak ditemukan</h1><p>Alamat yang Anda buka tidak ada atau sudah dipindah. Mulai dari <a href="${BASE}">beranda Pakar1501</a>, atau pilih panduan berikut.</p><ul class="l">${lis}</ul><p><a class="btn" href="${BASE}">Ke beranda</a></p></main>` });
+  return html.replace(/href="(\.\/|tentang\.html|sitemap\.xml)"/g, (m, h) => `href="${BASE}${h === './' ? '' : h}"`);
+}
+fs.writeFileSync(path.join(root, '404.html'), halaman404());
+
+/* sitemap.xml: beranda, tentang, semua panduan (404.html sengaja tidak ada) */
 const urls = [BASE, BASE + 'tentang.html', ...PAGES.map((p) => BASE + p[0])];
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => ` <url><loc>${u}</loc><lastmod>${TGL}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-console.log('Dibuat: ' + PAGES.map((p) => p[0]).join(', ') + ' dan sitemap.xml');
+
+/* index.html: kepala SEO, JSON-LD (penulis, FAQ, daftar panduan, halaman) dan isi <noscript> disamakan dengan data di atas. Aman dijalankan berulang */
+function patchIndex() {
+  const fp = path.join(root, 'index.html');
+  let h = fs.readFileSync(fp, 'utf8');
+  const ttl = 'Pakar1501: Injeksi, Motor Listrik, dan Kalkulator Motor';
+  const desk = 'Bedah injeksi, motor listrik, ABS, dan fitur pintar motor, plus kalkulator cc, cek aki, dan rasio gir. Gratis, bareng Kang Nono, guru Teknik Sepeda Motor.';
+  if (ttl.length > 60 || desk.length > 160) throw new Error('index.html: judul atau deskripsi terlalu panjang');
+  if (!/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/.test(h)) throw new Error('index.html: blok judul sampai JSON-LD tidak ditemukan');
+  h = h.replace(/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/, metaSeo({ url: BASE, ttl, desk, tipe: 'website' }) + '\n');
+  const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(h);
+  const j = JSON.parse(m[1]);
+  const g = j['@graph'].filter((x) => !['Person', 'Organization', 'FAQPage', 'WebPage'].includes(x['@type']));
+  const web = g.find((x) => x['@type'] === 'WebSite'); Object.assign(web, { description: desk, publisher: { '@id': ORG_ID }, author: { '@id': PERSON_ID } });
+  const app = g.find((x) => x['@type'] === 'WebApplication'); Object.assign(app, { image: OG, author: { '@id': PERSON_ID }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' } });
+  const kol = g.find((x) => x['@type'] === 'CollectionPage'); kol.mainEntity.itemListElement = PAGES.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[1], url: BASE + x[0] }));
+  g.push({ '@type': 'WebPage', '@id': BASE + '#beranda', url: BASE, name: ttl, description: desk, inLanguage: 'id', isPartOf: { '@id': SITUS_ID }, about: { '@id': PERSON_ID }, primaryImageOfPage: GAMBAR, dateModified: TGL, author: { '@id': PERSON_ID } },
+    { '@type': 'FAQPage', '@id': BASE + '#faq', mainEntity: FAQ.map((x) => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } })) },
+    PENULIS, ORG);
+  j['@graph'] = g;
+  h = h.replace(m[0], () => `<script type="application/ld+json">${JSON.stringify(j)}</script>`);
+  const ul = '<ul>' + PAGES.map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('') + '<li><a href="tentang.html">Tentang aplikasi dan sekolah</a></li></ul>';
+  if (!/(<noscript><main[^>]*><h1>[^<]*<\/h1><p>[\s\S]*?<\/p>)<ul>[\s\S]*?<\/ul>/.test(h)) throw new Error('index.html: isi noscript tidak ditemukan');
+  h = h.replace(/(<noscript><main[^>]*><h1>[^<]*<\/h1><p>[\s\S]*?<\/p>)<ul>[\s\S]*?<\/ul>/, (a, b) => b + ul);
+  fs.writeFileSync(fp, h);
+}
+patchIndex();
+console.log('Dibuat: ' + PAGES.map((p) => p[0]).join(', ') + ', tentang.html, 404.html, sitemap.xml dan kepala SEO index.html');

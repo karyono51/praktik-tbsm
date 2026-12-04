@@ -42,7 +42,7 @@ Semua data ada di bagian atas `js/publik.js`: `TOOLS` (nama, deskripsi, kata kun
 - Uji: `node tools/uji-publik.mjs`.
 
 ## SEO
-- Data di `js/publik.js` (TOOLS, PAGES, FAQ, SV, G, KM, SP, TIPS) adalah satu sumber. Setelah mengubahnya jalankan `node tools/bangun-seo.mjs` untuk membuat ulang 9 halaman statis dan `sitemap.xml`, lalu commit hasilnya.
+- Data di `js/publik.js` (TOOLS, PAGES, FAQ, SV, G, KM, SP, TIPS) adalah satu sumber. Setelah mengubahnya jalankan `node tools/bangun-seo.mjs` untuk membuat ulang 10 halaman statis (termasuk Teknologi motor terbaru dari `TEK`), `tentang.html`, `404.html`, `sitemap.xml`, serta kepala SEO, JSON-LD, dan `<noscript>` di `index.html`, lalu commit hasilnya.
 - Setelah deploy, di Search Console: kirim ulang `sitemap.xml`, lalu Inspeksi URL tiap halaman baru dan Minta pengindeksan. Pasang tautan ke halaman panduan dari situs atau media sosial sekolah.
 - Data terstruktur FAQ sengaja tidak dipasang: Google hanya menampilkannya untuk situs tertentu. Jawaban FAQ tetap terbaca sebagai teks di beranda.
 - Bila alamat situs berganti, ubah juga `BASE` di `tools/bangun-seo.mjs`.

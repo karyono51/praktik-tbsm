@@ -10,10 +10,29 @@
 :root[data-tp-label=sembunyi] .akd-ctx{display:none}
 /* judul menu: satu ukuran untuk Akademik, PKL, dan menu lain */
 .akd-head h2{font-size:22px}
-#tp-panel{position:fixed;inset:0;z-index:1100;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
-.tp-box{width:min(100%,560px);max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:var(--surface);border-radius:22px 22px 0 0}
-.tp-atas{display:flex;justify-content:space-between;align-items:center}
-.tp-grup>span{display:block;margin-bottom:4px;font-size:13px;color:var(--muted)}
+#tp-panel{position:fixed;inset:0;z-index:1100;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.28)}
+.tp-box{position:relative;width:min(100%,560px);max-height:min(82vh,680px);max-height:min(82dvh,680px);display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -14px 40px -12px rgba(0,0,0,.4);overflow:hidden;animation:bpup .2s ease-out}
+.tp-box:focus{outline:none}
+.tp-grip{display:block;flex:none;width:36px;height:4px;margin:8px auto 0;border-radius:99px;background:var(--line)}
+.tp-atas{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px 10px;border-bottom:1px solid var(--line)}
+.tp-atas b{font-size:15px}.tp-atas small{display:block;margin-top:1px;font-size:12px;color:var(--muted)}
+.tp-isi{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 16px 8px}
+.tp-sek{padding:12px 0 2px}.tp-sek+.tp-sek{border-top:1px solid var(--line)}
+.tp-sek h3{margin:0 0 8px;font-size:12px;font-weight:650;letter-spacing:.02em;color:var(--muted)}
+.tp-grup{margin-bottom:14px}
+.tp-grup>span{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.tp-d{font-style:normal;font-size:11px;font-weight:650;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.tp-d[hidden]{display:none}
+.tp-grup small{display:block;margin-top:5px;font-size:12px;color:var(--muted)}
 .tp-pil{display:flex;gap:6px}
-.tp-pil button{flex:1;min-height:42px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:600}
+.tp-pil button{flex:1;min-height:44px;padding:0 6px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .tp-pil button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--onc)}
+.tp-pil button:focus-visible,.tp-kaki .btn:focus-visible,.tp-atas .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tp-kaki{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}
+.tp-kaki .note{margin:0;font-size:12px;text-align:right}
+.tp-kaki .btn[disabled]{opacity:.45;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){.tp-box{animation:none}}
+@media(min-width:720px){#tp-panel{align-items:center}.tp-box{border-radius:22px;border-bottom:1px solid var(--line)}.tp-grip{display:none}}
+/* tema gelap paksa (Pengaturan > Tampilan > Warna > Gelap): sama dengan blok media di app.css dan absensi.js. Tema terang paksa memakai data-theme="light" yang sudah ada. */
+:root[data-theme=dark]{--bg:#0B130F;--surface:#121C17;--ink:#E7F0EA;--muted:#9DB0A5;--line:#22322A;--accent:#3DD68C;--accent-soft:#12301F;--deep:#0A2A19;--red:#FF6B76;--ok:#3DD68C;--ok-bg:#112B1D;--bad:#FF7B84;--bad-bg:#2D1417;--warn:#FBBF24;--warn-bg:#2A2008;--onc:#06150D;--sh:none;--abinfo:#7DB2FF;--abinfo-bg:#12233D;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}

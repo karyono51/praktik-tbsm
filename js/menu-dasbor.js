@@ -4,7 +4,8 @@
    mengikuti aturan aslinya; baris yang belum dikenal otomatis masuk kelompok "Lainnya".
    Fitur: judul kelompok selebar laci (tinggi 44 px) dengan jumlah isi dan panah; kelompok default tertutup kecuali yang berisi
    menu aktif; kelompok yang dibuka manual diingat di perangkat; blok "Terakhir dibuka" (maks 3); Keluar selalu terlihat;
-   fokus keyboard terkunci di dalam laci saat terbuka. */
+   subjudul kelompok (nama menu di dalamnya) saat tertutup; Cari menu mengenali kata lain (MENU_KATA),
+   semua kata harus cocok, Enter membuka hasil pertama; tombol Buka semua/Tutup semua; fokus keyboard terkunci di dalam laci saat terbuka. */
 (function(){
  var st=document.createElement('style');st.textContent=
   '#drawer .sbody>.chip.grp{margin-top:10px}'+
@@ -17,7 +18,12 @@
   '#drawer .chip.grp::after{content:"";flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 0 0 4px;transition:transform .15s}'+
   '#drawer .chip.grp[aria-expanded="true"]::after{transform:rotate(225deg);margin-top:3px}'+
   '#drawer .chip.grp.rec{cursor:default;min-height:30px;padding:4px 6px;background:transparent;margin-top:6px}#drawer .chip.grp.rec::after{display:none}'+
-  '#drawer .mn-cari input{width:100%;box-sizing:border-box;min-height:44px;font-size:16px}'+
+  '#drawer .chip.grp .gt{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25}#drawer .chip.grp .gl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+  '#drawer .chip.grp .gs{display:block;margin-top:1px;font-size:11.5px;font-weight:500;opacity:.72;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#drawer .chip.grp[aria-expanded="true"] .gs{display:none}'+
+  '#drawer .chip.grp .gn{flex:none}#drawer .chip.grp:focus-visible,#drawer .mn-semua:focus-visible{outline:2px solid var(--accent);outline-offset:2px}'+
+  '#drawer .mn-cari{display:flex;gap:8px;align-items:center}#drawer .mn-cari input{flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;font-size:16px}'+
+  '#drawer .mn-semua{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--accent);font:inherit;font-size:12.5px;font-weight:650;cursor:pointer}'+
+  '#drawer .mn-n{margin:2px 4px 0;font-size:12px;color:var(--muted)}'+
   '#drawer .sbody.mencari>.chip,#drawer .sbody.mencari>.grpbox:not(.mn-hasil){display:none}'+
   '@media(prefers-reduced-motion:reduce){#drawer .chip.grp::after{transition:none}}';
  document.head.appendChild(st);
@@ -79,8 +85,13 @@
     var tab=typeof S!=='undefined'?S.tab:'',k=g.key||g.label;
     var hasCur=o.rows.some(function(r){return r.getAttribute('aria-current')==='page'})||(!!tab&&((g.keys&&g.keys.indexOf(tab)>-1)||(g.post&&g.post.indexOf(tab)>-1)));
     var open=hasCur?!sessionClosed[k]:!!pin[k];
-    var l=document.createElement('div');l.className='chip grp';l.innerHTML=icon(g.ic)+'<span>'+g.label+'</span><span class="gn" aria-hidden="true">'+o.rows.length+'</span>';
-    l.setAttribute('role','button');l.setAttribute('tabindex','0');l.setAttribute('aria-expanded',String(open));
+    /* subjudul: nama menu di dalam kelompok (tampil saat tertutup), supaya orang tahu isinya tanpa membuka */
+    var nama=o.rows.map(function(r){var b=r.querySelector('b');return b?String(b.textContent||'').trim():''}).filter(Boolean),
+     ringkas=nama.slice(0,3).join(', ')+(nama.length>3?', ...':'');
+    var l=document.createElement('div');l.className='chip grp';
+    l.innerHTML=icon(g.ic)+'<span class="gt"><span class="gl">'+esc(g.label)+'</span>'+(ringkas?'<small class="gs">'+esc(ringkas)+'</small>':'')+'</span><span class="gn" aria-hidden="true">'+o.rows.length+'</span>';
+    box.id='gb-'+String(k).toLowerCase().replace(/[^a-z0-9]+/g,'-');box.setAttribute('role','group');box.setAttribute('aria-label',g.label);
+    l.setAttribute('role','button');l.setAttribute('tabindex','0');l.setAttribute('aria-expanded',String(open));l.setAttribute('aria-controls',box.id);
     l.setAttribute('aria-label',g.label+', '+o.rows.length+' menu');box.hidden=!open;
     var flip=function(){
      box.hidden=!box.hidden;var on=!box.hidden;l.setAttribute('aria-expanded',String(on));
@@ -102,22 +113,33 @@
   sb.setAttribute('data-tidy','1');
  }
  /* Cari menu: menyaring baris yang memang tersedia untuk peran aktif (nama, keterangan, dan nama kelompok). */
+ /* kata lain per menu (MENU_KATA di menu-peta.js); menu per kelas dikenali dari awalannya */
+ function kata(id){
+  id=String(id||'');
+  var k=typeof MENU_KATA!=='undefined'&&MENU_KATA[id]||'';
+  if(id.indexOf('lkpd:')===0)k+=' lkpd lembar kerja praktik kelas';
+  if(id.indexOf('kelas:')===0)k+=' ukk uji kompetensi keahlian kelas';
+  return k;
+ }
  function saring(sb,q){
-  q=String(q||'').toLowerCase().trim();
+  var kt=String(q||'').toLowerCase().trim().split(/\s+/).filter(Boolean);
   var asli=sb.querySelector('.mn-hasil');if(!asli)return;
-  asli.textContent='';sb.classList.toggle('mencari',!!q);asli.hidden=!q;
-  if(!q)return;
+  asli.textContent='';sb.classList.toggle('mencari',kt.length>0);asli.hidden=!kt.length;
+  if(!kt.length)return;
   var lihat={},n=0,label='';
   [].forEach.call(sb.children,function(c){
-   if(c.classList.contains('grp'))label=c.textContent;
+   if(c.classList.contains('grp')){var gl=c.querySelector('.gl');label=gl?gl.textContent:c.textContent}
    if(!c.classList.contains('grpbox')||c===asli)return;
    [].forEach.call(c.querySelectorAll('.srow'),function(r){
     var id=r.dataset.v;
-    if(lihat[id]||(label+' '+r.textContent).toLowerCase().indexOf(q)<0)return;
+    if(lihat[id])return;
+    var tx=(label+' '+r.textContent+' '+kata(id)).toLowerCase();
+    if(!kt.every(function(w){return tx.indexOf(w)>-1}))return;
     lihat[id]=1;n++;asli.appendChild(r.cloneNode(true));
    });
   });
-  if(!n){var p=document.createElement('p');p.className='note';p.textContent='Menu tidak ditemukan. Coba kata lain, misalnya "nilai" atau "ujian".';asli.appendChild(p)}
+  if(!n){var p=document.createElement('p');p.className='note';p.textContent='Menu tidak ditemukan. Coba kata lain, misalnya "nilai", "ujian", atau "sandi".';asli.appendChild(p)}
+  else{var c=document.createElement('p');c.className='mn-n';c.textContent=n+' menu ditemukan';asli.insertBefore(c,asli.firstChild)}
  }
  function pasangCari(sb){
   if(sb.querySelectorAll('.srow').length<9)return;
@@ -125,7 +147,27 @@
   w.innerHTML='<input type="search" placeholder="Cari menu" aria-label="Cari menu" autocomplete="off" enterkeyhint="search">';
   var h=document.createElement('div');h.className='grpbox mn-hasil';h.hidden=true;h.setAttribute('aria-live','polite');
   var first=sb.querySelector('.grpbox');sb.insertBefore(w,first);sb.insertBefore(h,first);
-  w.firstChild.addEventListener('input',function(){saring(sb,this.value)});
+  var inp=w.firstChild;
+  inp.addEventListener('input',function(){saring(sb,this.value)});
+  inp.addEventListener('keydown',function(e){
+   if(e.key==='Enter'){var r=h.querySelector('.srow');if(r){e.preventDefault();r.click()}}
+   else if(e.key==='Escape'&&this.value){e.preventDefault();e.stopPropagation();this.value='';saring(sb,'')}
+  });
+  /* Buka semua / Tutup semua: hanya mengubah tampilan sekarang (tidak disimpan), untuk melihat seluruh isi laci sekali pandang */
+  var heads=[].slice.call(sb.querySelectorAll('.chip.grp[aria-controls]'));
+  if(heads.length>=4){
+   var tb=document.createElement('button');tb.type='button';tb.className='mn-semua';
+   var semuaBuka=function(){return heads.every(function(x){return x.getAttribute('aria-expanded')==='true'})};
+   var sinkron=function(){tb.textContent=semuaBuka()?'Tutup semua':'Buka semua'};
+   tb.addEventListener('click',function(){
+    var buka=!semuaBuka();
+    heads.forEach(function(x){var bx=document.getElementById(x.getAttribute('aria-controls'));if(bx){bx.hidden=!buka;x.setAttribute('aria-expanded',String(buka))}});
+    sinkron();
+   });
+   sb.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.chip.grp'))setTimeout(sinkron,0)});
+   sb.addEventListener('keyup',function(e){if(e.key==='Enter'||e.key===' ')sinkron()});
+   sinkron();w.appendChild(tb);
+  }
  }
  var _r=render;
  render=function(){_r.apply(this,arguments);try{tidy()}catch(e){}};

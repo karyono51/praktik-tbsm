@@ -80,6 +80,7 @@ function bkLabel(s){var l=typeof s.l==='function'?s.l():s.l;return l||'Kembali'}
 function bkFormulir(s){try{return typeof s.f==='function'?!!s.f():!!s.f}catch(e){return false}}
 function bkBack(){
  if(!S.user)return;
+ if(document.getElementById('tp-panel')&&typeof tpTutup==='function'){tpTutup();return}
  if(document.querySelector('.ui-ov')){var x=document.querySelector('.ui-ov [data-u="x"]');if(x)x.click();return}
  if(bkUjian()){toast('Tombol kembali dinonaktifkan selama ujian. Selesaikan dan kirim dulu.');return}
  if(V.mode==='exam'){var bk=document.querySelector('[data-act="back"]');if(leaveExam(bk||null))render();return}

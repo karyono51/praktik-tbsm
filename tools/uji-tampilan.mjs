@@ -1,0 +1,31 @@
+/* Uji panel Tampilan (js/tampilan.js, css/tampilan.css): node tools/uji-tampilan.mjs. Perilaku di peramban diuji terpisah dengan Chromium. */
+import fs from 'node:fs'; import vm from 'node:vm';
+const r = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+let gagal = 0;
+const T = (n, c) => { console.log((c ? '  ok   ' : '  GAGAL ') + n); if (!c) gagal++; };
+/* DOM sekecil mungkin: hanya yang dipakai saat skrip dimuat */
+const attrs = {}, store = {};
+const ctx = { document: { documentElement: { setAttribute: (k, v) => { attrs[k] = v; }, removeAttribute: (k) => { delete attrs[k]; } }, querySelectorAll: () => [], querySelector: () => null, addEventListener() {}, body: {}, getElementById: () => null }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } } };
+vm.createContext(ctx);
+vm.runInContext(r('js/tampilan.js') + ';this.__tp={TP_SET,TP_BAWAAN,TP_GRUP,TP_KET,tpNilai,tpUbah,tpIsi,tpBanyakUbah}', ctx);
+const t = ctx.__tp;
+T('setiap setelan punya bawaan yang termasuk pilihannya', t.TP_SET.every((x) => x[2].some((p) => p[0] === t.TP_BAWAAN[x[0]])));
+T('setiap setelan masuk satu kelompok panel dan punya keterangan', t.TP_SET.every((x) => t.TP_GRUP.filter((g) => g[1].includes(x[0])).length === 1 && t.TP_KET[x[0]]));
+T('kelompok hanya menyebut setelan yang ada', t.TP_GRUP.every((g) => g[1].every((k) => t.TP_SET.some((x) => x[0] === k))));
+T('ada setelan Warna aplikasi: ikut perangkat, terang, gelap', JSON.stringify(t.TP_SET[0][2].map((p) => p[0])) === '["ikut","terang","gelap"]' && t.TP_BAWAAN.tema === 'ikut');
+T('bawaan: tema ikut, tidak ada atribut data-theme', attrs['data-tp-tema'] === 'ikut' && !('data-theme' in attrs));
+t.tpUbah('tema', 'gelap'); T('gelap: data-theme=dark, tersimpan', attrs['data-theme'] === 'dark' && JSON.parse(store.tbsm_tampilan).tema === 'gelap');
+t.tpUbah('tema', 'terang'); T('terang: data-theme=light', attrs['data-theme'] === 'light');
+t.tpUbah('tema', 'ikut'); T('ikut perangkat: data-theme dihapus', !('data-theme' in attrs));
+store.tbsm_tampilan = JSON.stringify({ tema: 'ungu', huruf: 'besar', sudut: 5 });
+T('nilai tak dikenal kembali ke bawaan, nilai sah dipakai', t.tpNilai().tema === 'ikut' && t.tpNilai().huruf === 'besar' && t.tpNilai().sudut === 'normal');
+T('jumlah setelan yang diubah dihitung dari bawaan', t.tpBanyakUbah() === 1);
+const h = t.tpIsi();
+T('panel: dialog bernama, tiga kelompok, tombol Kembalikan aktif saat ada perubahan, penanda diubah', /aria-labelledby="tp-jd"/.test(h) && (h.match(/<section class="tp-sek"/g) || []).length === 3 && !/data-tp="reset" disabled/.test(h) && /data-d="huruf">diubah/.test(h) && /data-d="tema" hidden/.test(h));
+t.tpUbah('', ''); T('panel: tanpa perubahan, Kembalikan nonaktif', /data-tp="reset" disabled/.test(t.tpIsi()) && t.tpBanyakUbah() === 0);
+const idx = r('index.html'), css = r('css/tampilan.css'), back = r('js/back.js');
+T('index.html memasang tema lebih awal, sebelum stylesheet pertama', idx.indexOf('tbsm_tampilan') > 0 && idx.indexOf('tbsm_tampilan') < idx.indexOf('<link rel="stylesheet"'));
+T('css: tema gelap paksa memakai variabel yang sama dengan app.css', /:root\[data-theme=dark\]\{[^}]*--bg:#0B130F[^}]*--accent:#3DD68C/.test(css) && /prefers-color-scheme:dark\)\{:root:not\(\[data-theme=light\]\)\{--bg:#0B130F/.test(r('css/app.css')));
+T('css: panel di tengah di layar lebar, fokus keyboard terlihat, target sentuh 44px', /min-width:720px/.test(css) && /\.tp-pil button:focus-visible/.test(css) && /min-height:44px/.test(css));
+T('tombol Back HP menutup panel Tampilan lebih dulu', /getElementById\('tp-panel'\)&&typeof tpTutup==='function'\)\{tpTutup\(\)/.test(back));
+process.exit(gagal ? 1 : 0);
