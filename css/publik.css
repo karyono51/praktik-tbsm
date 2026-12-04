@@ -247,7 +247,7 @@ body:has(.pb-pribadi){background:#F6F7F8}
 body:has(.pb-lgw:not(.out)){overflow:hidden}
 .pb-lgw{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;font-family:'Manrope',var(--f);color:var(--ink);overflow:visible}
 .pb-lgs{position:absolute;inset:0;background:rgba(10,14,22,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:pbf .25s ease-out}
-.pb-mdl{position:relative;width:min(100%,380px);padding:22px 20px 20px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:0 30px 80px -24px rgba(8,12,24,.55);transform-origin:50% 60%;animation:pbpop .42s cubic-bezier(.2,.9,.25,1.15)}
+.pb-mdl{position:relative;max-height:100%;overflow-y:auto;width:min(100%,380px);padding:22px 20px 20px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:0 30px 80px -24px rgba(8,12,24,.55);transform-origin:50% 60%;animation:pbpop .42s cubic-bezier(.2,.9,.25,1.15)}
 .pb-mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 .pb-mh h2{margin:0;font:400 30px/1.1 var(--pf);letter-spacing:-.02em}
 .pb-mx{flex:none;width:40px;height:40px;margin-right:-6px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--muted);transition:background .15s,transform .2s}
@@ -273,7 +273,7 @@ body:has(.pb-lgw:not(.out)){overflow:hidden}
 @keyframes pbfo{to{opacity:0}}
 @keyframes pbshake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
 @keyframes pbspin{to{transform:rotate(360deg)}}
-@media(max-width:480px){.pb-lgw{align-items:end;padding:0}.pb-mdl{width:100%;border-radius:26px 26px 0 0;border-bottom:0;padding-bottom:calc(24px + env(safe-area-inset-bottom));animation-name:pbup}.pb-lgw.out .pb-mdl{animation-name:pbdn}}
+@media(max-width:480px){.pb-lgw{padding:12px}.pb-mdl{padding:18px 16px 16px}}
 @keyframes pbup{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
 @keyframes pbdn{to{opacity:0;transform:translateY(60px)}}
 @media(prefers-reduced-motion:reduce){.pb-lgs,.pb-mdl,.pb-lf label.f,.pb-lf .btn,.pb-lf .err,.pb-mdl.shake,.pb-lgw.out .pb-lgs,.pb-lgw.out .pb-mdl{animation-duration:.01ms!important;animation-delay:0s!important}.pb-lf .btn.load::after{animation-duration:1.4s!important}}

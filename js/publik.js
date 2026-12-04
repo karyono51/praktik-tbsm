@@ -156,9 +156,11 @@ function tekHtml(){
 }
 /* form masuk di beranda profil utama (tanpa ?s=): popup ringkas (email + sandi), memakai penangan submit login yang sama dengan layar masuk lama.
    P.lg: 0 tertutup, 1 baru dibuka (beranimasi), 2 terbuka (render ulang, mis. setelah galat, tanpa animasi masuk ulang) */
+function vvStyle(){var v=window.visualViewport;return v?' style="top:'+Math.round(v.offsetTop)+'px;height:'+Math.round(v.height)+'px;bottom:auto"':''}
+function fitLg(){var w=document.querySelector('.pb-lgw'),v=window.visualViewport;if(!w||!v)return;w.style.top=Math.round(v.offsetTop)+'px';w.style.height=Math.round(v.height)+'px';w.style.bottom='auto'}
 function loginModal(){
  var c=!!(window.Cloud&&Cloud.on),an=P.lg===1;P.lg=2;
- return '<div class="pb-lgw pb-pribadi'+(an?'':' still')+'"><div class="pb-lgs" data-pb="lgx"></div><div class="pb-mdl'+(A.err?' shake':'')+'" role="dialog" aria-modal="true" aria-labelledby="pb-lgt"><div class="pb-mh"><h2 id="pb-lgt">Masuk</h2><button type="button" class="pb-mx" data-pb="lgx" aria-label="Tutup">'+svg(IC.x,20)+'</button></div>'+
+ return '<div class="pb-lgw pb-pribadi'+(an?'':' still')+'"'+vvStyle()+'><div class="pb-lgs"></div><div class="pb-mdl'+(A.err?' shake':'')+'" role="dialog" aria-modal="true" aria-labelledby="pb-lgt"><div class="pb-mh"><h2 id="pb-lgt">Masuk</h2><button type="button" class="pb-mx" data-pb="lgx" aria-label="Tutup">'+svg(IC.x,20)+'</button></div>'+
   '<form class="pb-lf" id="pb-login" data-form="login"><label class="f">'+(c?'Email':'Username atau email')+'<input name="id" '+(c?'type="email" inputmode="email" ':'')+'value="'+esc(P.id||'')+'" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label><label class="f">Kata sandi<input name="pw" type="password" required autocomplete="current-password"></label>'+(A.err?'<p class="err" role="alert">'+esc(A.err)+'</p>':'')+'<button class="btn primary" type="submit"><span>Masuk</span></button></form></div></div>';
 }
 function profilHtml(){
@@ -291,6 +293,7 @@ document.addEventListener('pointerup',lepas);document.addEventListener('pointerc
 window.addEventListener('scroll',fab,{passive:true});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&P.lg&&!S.user){tutupLgNav();return}if(e.key==='Escape'&&P.tool&&!S.user){if(history.state&&history.state.sheet==='pb')history.back();else tutup()}});
 window.addEventListener('popstate',function(){if(P.lg&&!(history.state&&history.state.sheet==='pl'))tutupLg();if(P.tool&&!(history.state&&history.state.sheet==='pb'))tutup()});
+if(window.visualViewport){window.visualViewport.addEventListener('resize',fitLg);window.visualViewport.addEventListener('scroll',fitLg)}
 window.addEventListener('hashchange',function(){if(!S.user){render();window.scrollTo(0,0)}});
 /* animasi masuk beranda pribadi: bagian muncul bertahap saat digulir (dilewati bila pengguna meminta gerak dikurangi) */
 var AN={t:0};

@@ -86,7 +86,7 @@ const T = ctx.__pb;
   b = ctx.viewLogin(); ok(b.includes('pb-mdl shake') && b.includes('role="alert"') && b.includes('Email atau kata sandi salah'), 'galat login tampil di dalam popup dengan animasi getar');
   ctx.A.err = ''; T.P.lg = 0; T.P.bf = 0;
   ok(css.includes('.pb-lgw') && css.includes('@keyframes pbpop') && css.includes('@keyframes pbshake') && css.includes('.pb-lgw.out') && !css.includes('.pb-pribadi .pb-lg'), 'css popup: animasi buka, tutup, getar; gaya form lama dibuang');
-  ok(js.includes("data-pb=\"lgx\"") && js.includes('function bukaLg') && js.includes('function tutupLg') && /Escape'&&P\.lg/.test(js), 'popup bisa ditutup lewat scrim, tombol X, dan Esc'); }
+  ok(js.includes("data-pb=\"lgx\"") && js.includes('function bukaLg') && js.includes('function tutupLg') && /Escape'&&P\.lg/.test(js), 'popup ditutup lewat tombol X dan Esc (ketuk latar tidak menutup); posisi mengikuti area di atas keyboard'); }
 const hit = (tab, v) => { Object.keys(inputs).forEach((k) => delete inputs[k]); for (const k in v) inputs[k] = { value: v[k] }; T.P.tab = tab; T.hitung(); return els['pb-out'].innerHTML; };
 ok(/124,9 cc/.test(hit('cc', { b: '52,4', s: '57,9', n: '1' })), 'cc: bore 52,4 x stroke 57,9 = 124,9 cc');
 ok(/10,38 : 1/.test(hit('kr', { vs: '124,8', vc: '13,3' })), 'rasio kompresi (124,8+13,3)/13,3 = 10,38 : 1');
