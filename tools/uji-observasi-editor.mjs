@@ -58,7 +58,7 @@ const asli = () => run("OBE.BASE.filter(function(b){return b.k==='tegangan'})[0]
 T('8 lembar terdaftar', run('OBU.lembar.length') === 8);
 T('BASE menyimpan 8 lembar', run('OBE.BASE.length') === 8);
 T('lembar X dan XI dapat diedit', run("obeBolehEdit('tegangan')&&obeBolehEdit('cvt11')"));
-T('lembar XII tidak dapat diedit', run("!obeBolehEdit('vario')&&!obeBolehEdit('cvt')&&!obeBolehEdit('rem')&&!obeBolehEdit('bodi')"));
+T('lembar XII (Observasi 1-4) dapat diedit', run("obeBolehEdit('vario')&&obeBolehEdit('cvt')&&obeBolehEdit('rem')&&obeBolehEdit('bodi')"));
 T('status awal Bawaan', run("obeStatus('tegangan')") === 'Bawaan');
 T('lembar bawaan tidak berubah oleh refaktor (ID u1..u9)', lb('tegangan').flat.map((i) => i.id).join() === 'u1,u2,u3,u4,u5,u6,u7,u8,u9');
 const judul0 = lb('tegangan').judul, unit0 = run("OBU.meta.unit.tegangan");
@@ -66,7 +66,7 @@ const judul0 = lb('tegangan').judul, unit0 = run("OBU.meta.unit.tegangan");
 /* ---- 2. Buka daftar dan edit ---- */
 klik({ obe: 'daftar' });
 T('daftar tampil', /Kelola lembar observasi/.test(html()) && /Observasi X-1/.test(html()) && /Observasi XI-1/.test(html()));
-T('daftar: lembar XII tidak punya tombol edit', !/data-k="vario"/.test(html()));
+T('daftar: lembar XII punya tombol edit', /data-k="vario"/.test(html()) && /data-tk="XII"/.test(html()));
 T('daftar memuat tombol lembar baru X dan XI', /data-tk="X"/.test(html()) && /data-tk="XI"/.test(html()));
 klik({ obe: 'edit', k: 'tegangan' });
 T('layar edit tampil', st().layar === 'edit' && /Edit lembar/.test(html()) && /data-obef="at"/.test(html()));
@@ -258,7 +258,8 @@ klik({ obe: 'tutup' }); await tunggu();
 
 /* ---- 11. Izin dan batas kelas ---- */
 toasts.length = 0; run("OBE.st=null"); run("obeBukaEdit('vario')");
-T('lembar XII ditolak dibuka', toasts.some((m) => /tidak dapat diubah/.test(m)) && !st());
+T('lembar XII dapat dibuka di editor', st() && st().layar === 'edit' && st().tk === 'XII' && st().k === 'vario');
+run('obeTutup(true)'); toasts.length = 0; run('OBE.st=null');
 run('can=function(){return false}'); klik({ obe: 'daftar' });
 T('tanpa izin observasi editor tidak terbuka', !st() && toasts.some((m) => /izin/.test(m)));
 run('can=function(){return true}');
@@ -268,7 +269,7 @@ T('daftar observasi memuat tombol Kelola lembar', /data-obe="daftar">Kelola lemb
 const tab = run("uoTabEditor({S:{kelas:'XI',obs:{mode:'pasangan',lembar:'cvt11'}}})");
 T('editor unit XI: Edit lembar ini dan Buat lembar baru', /data-obe="unit-edit"/.test(tab) && /data-obe="unit-baru"/.test(tab) && /<\/section>$/.test(tab));
 T('editor unit tanpa observasi: hanya buat lembar baru', !/unit-edit/.test(run("uoTabEditor({S:{kelas:'XI',obs:{mode:'tanpa',lembar:''}}})")) && /unit-baru/.test(run("uoTabEditor({S:{kelas:'XI',obs:{mode:'tanpa',lembar:''}}})")));
-T('editor unit XII tidak diberi tombol', run("uoTabEditor({S:{kelas:'XII',obs:{mode:'pasangan',lembar:'cvt'}}})") === '<section class="card">tab</section>');
+T('editor unit XII diberi tombol Edit lembar ini', /data-obe="unit-edit"/.test(run("uoTabEditor({S:{kelas:'XII',obs:{mode:'pasangan',lembar:'cvt'}}})")));
 /* alur dari editor unit: buat lembar baru lalu pilih otomatis */
 run("UKS.ed.S.obs={mode:'tanpa',lembar:''}");
 klik({ obe: 'unit-baru' });
@@ -295,11 +296,55 @@ run('S.lkpdModules.push(__rusak)'); run('lkRefreshModules()');
 T('dokumen rusak diabaikan tanpa error', !lb('rusak') && !!lb('tegangan') && !!lb('awan1'));
 ctx.__rusak2 = { id: 'OBSUKK-tegangan', jenis: 'obsukk', k: 'tegangan', tk: 'X', g: [{ g: 'A', t: [] }] };
 ctx.__simpan = run('S.lkpdModules.length');
-T('lembar XII tak bisa ditimpa lewat dokumen (tk bukan X/XI)', (() => {
-  ctx.__xii = { id: 'OBSUKK-vario', jenis: 'obsukk', k: 'vario', tk: 'XII', nama: 'x', judul: 'x', g: [{ g: 'A', t: [[1, 'a', '', 'u1'], [2, 'b', '', 'u2'], [3, 'c', '', 'u3']] }] };
+T('dokumen dengan tingkat tidak dikenal (XIII) diabaikan', (() => {
+  ctx.__xii = { id: 'OBSUKK-vario', jenis: 'obsukk', k: 'vario', tk: 'XIII', nama: 'x', judul: 'x', g: [{ g: 'A', t: [[1, 'a', '', 'u1'], [2, 'b', '', 'u2'], [3, 'c', '', 'u3']] }] };
   run('S.lkpdModules.push(__xii)'); run('lkRefreshModules()');
   return lb('vario').flat.length === 26;
 })());
+
+
+/* ---- 13b. Lembar XII dapat diedit dan dikembalikan ---- */
+run("S.lkpdModules=S.lkpdModules.filter(function(d){return d.id!=='OBSUKK-vario'});lkRefreshModules()");
+run("OBE.st=null;obeBukaEdit('cvt',{dari:'daftar'})");
+T('XII: editor cvt terbuka', st() && st().tk === 'XII' && st().g.reduce((n, g) => n + g.items.length, 0) === 19);
+run("OBE.st.g[0].items[0].t='APD lengkap dan sesuai';OBE.st.g[1].items.push({id:'n'+(OBE.st.nid++),t:'Aspek tambahan XII',d:''})");
+T('XII: simpan berhasil', run('obeStore(OBE.st)') === '');
+T('XII: teks berubah, ID aspek lama tetap, aspek baru ada', lb('cvt').flat[0].t === 'APD lengkap dan sesuai' && lb('cvt').flat[0].id === 'u1' && lb('cvt').flat.length === 20);
+T('XII: status Diubah', run("obeStatus('cvt')") === 'Diubah');
+run("OBE.st=null");
+klik({ obe: 'edit', k: 'cvt' }); klik({ obe: 'reset' }); await Promise.resolve(); await Promise.resolve();
+T('XII: kembalikan bawaan', lb('cvt').flat.length === 19 && lb('cvt').flat[0].t !== 'APD lengkap dan sesuai' && run("obeStatus('cvt')") === 'Bawaan');
+klik({ obe: 'tutup' }); await tunggu();
+
+/* ---- 13c. Kriteria penilaian ---- */
+T('kriteria bawaan 61/75/91', run('OBU_KRI.join()') === '61,75,91' && run('obuKat(75)') === 'Kompeten' && run('obuKat(74)') === 'Cukup Kompeten');
+T('obuKriOk menolak batas tidak sah', run('obuKriOk([70,60,90])') !== '' && run('obuKriOk([0,50,90])') !== '' && run('obuKriOk([60,75,101])') !== '' && run('obuKriOk([60.5,75,90])') !== '' && run('obuKriOk([60,75,91])') === '');
+klik({ obe: 'daftar' });
+T('daftar memuat kartu Kriteria penilaian', /Kriteria penilaian/.test(html()) && /data-obe="kriteria"/.test(html()) && /Atur kriteria/.test(html()));
+klik({ obe: 'kriteria' });
+T('layar kriteria terbuka dengan tiga isian', st().layar === 'kriteria' && (html().match(/data-obek=/g) || []).length === 3);
+ketik({ obek: '0' }, '70'); ketik({ obek: '1' }, '60'); toasts.length = 0; klik({ obe: 'kri-simpan' });
+T('kriteria urutan salah ditolak', toasts.some((m) => /naik/.test(m)) && run('OBU_KRI.join()') === '61,75,91');
+ketik({ obek: '1' }, '80'); ketik({ obek: '2' }, '95'); klik({ obe: 'kri-simpan' });
+T('kriteria tersimpan dan berlaku', run('OBU_KRI.join()') === '70,80,95' && run('obuKat(79)') === 'Cukup Kompeten' && run('obuKat(80)') === 'Kompeten' && run('OBU_LVL[2].min') === 70 && run('OBU_LVL[2].max') === 79 && run('OBU_LVL[1].ket') === '<70');
+T('dokumen kriteria ada dan tidak tampil di LKPD', run("S.lkpdModules.some(function(d){return d.id==='OBSUKK-kriteria'&&d.kri.join()==='70,80,95'})") && run("LKPD_MODULES.every(function(m){return m.jenis!=='obsukk'})"));
+T('dokumen kriteria bukan lembar', run("!OBU.lb.kriteria&&OBU.lembar.every(function(L){return L.k!=='kriteria'})"));
+run('lkRefreshModules()');
+T('kriteria bertahan setelah muat ulang modul', run('OBU_KRI.join()') === '70,80,95');
+run("var __lama={v:2,nilai:{},lvl:{}};obuLb('cvt').flat.forEach(function(i){__lama.nilai[i.id]=65;__lama.lvl[i.id]=2})");
+T('observasi lama tanpa kr: nilai 65 skala 2 sah', run("obuHitung(__lama,'cvt').done") === 19 && run("obuHitung(__lama,'cvt').nilai") === 65);
+run("var __draf=Object.assign({sel:'x'},__lama)");
+T('draf baru: nilai 65 skala 2 tidak sah di 70-79', run("obuHitung(__draf,'cvt').done") === 0);
+run("var __baru=Object.assign({kr:[70,80,95]},__lama)");
+T('payload ber-kr memakai snapshot-nya', run("obuHitung(__baru,'cvt').done") === 0);
+run("can=function(n){return n!=='kkm'}");
+klik({ obe: 'daftar' }); T('bukan admin: tombol Lihat kriteria', /Lihat kriteria/.test(html()));
+klik({ obe: 'kriteria' }); toasts.length = 0; klik({ obe: 'kri-reset' }); await tunggu(); klik({ obe: 'kri-simpan' });
+T('bukan admin: tidak dapat menyimpan', run('OBU_KRI.join()') === '70,80,95' && toasts.some((m) => /admin/.test(m)));
+run('can=function(){return true}');
+klik({ obe: 'daftar' }); klik({ obe: 'kriteria' }); klik({ obe: 'kri-reset' }); await tunggu();
+T('kembalikan kriteria bawaan', run('OBU_KRI.join()') === '61,75,91' && run('obuKat(61)') === 'Cukup Kompeten');
+klik({ obe: 'tutup' }); await tunggu();
 
 /* ---- 14. Berkas ---- */
 const idx = baca('index.html'), sw = baca('service-worker.js');

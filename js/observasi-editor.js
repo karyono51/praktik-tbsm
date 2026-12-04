@@ -1,9 +1,11 @@
-/* observasi-editor.js: editor lembar Observasi UKK kelas X dan XI untuk guru dan admin. Dimuat setelah ukk-observasi.js dan ukk-kelola.js.
+/* observasi-editor.js: editor lembar Observasi UKK kelas X, XI, dan XII (Observasi 1-4) serta pengaturan kriteria penilaian, untuk guru dan admin. Dimuat setelah ukk-observasi.js dan ukk-kelola.js.
    FUNGSI
      - Mengubah nama lembar, judul tugas, alokasi waktu, tipe kendaraan/alat, bagian (judul, urutan), dan aspek (teks, petunjuk, urutan).
      - Membuat lembar baru (standar 4 bagian A-D, atau salinan lembar setingkat) untuk unit buatan sendiri; lembar baru dapat dipilih di tab Observasi pada Edit isi unit.
      - Mengembalikan lembar bawaan (UKK-X-1 dan UKK-XI-1) ke isi asli. Lembar buatan sendiri dapat dihapus bila tidak dipakai unit (diarsipkan: observasi lama tetap terbaca).
-     - Lembar kelas XII (Observasi 1-4) tidak dapat diubah di sini.
+     - Lembar kelas XII (Observasi 1-4) kini dapat diubah dan dikembalikan ke bawaan seperti lembar X dan XI. ID aspek tetap, jadi nilai observasi lama tidak bergeser.
+     - Kriteria penilaian: tiga batas bawah (Cukup Kompeten, Kompeten, Sangat Kompeten; bawaan 61, 75, 91) disimpan di dokumen OBSUKK-kriteria (k:'kriteria', kri:[a,b,c]); hanya yang berizin kkm (admin) yang dapat mengubahnya.
+       Observasi baru menyimpan salinan batas (payload.kr); rentang nilai aspek observasi lama tetap memakai batas saat dibuat.
    BATAS: 1-8 bagian, 3-60 aspek, teks aspek maks. 200 dan petunjuk maks. 300 karakter.
    PENYIMPANAN
      - Dokumen lembar ikut koleksi lkpd_modules (penanda jenis:'obsukk', id 'OBSUKK-<kode lembar>', status draft agar tidak terbaca siswa), sehingga sinkronisasi Appwrite,
@@ -12,7 +14,7 @@
      - Aspek punya ID tetap (id di t[3]); nomor tampil selalu berurutan menurut posisi. Dengan begitu nilai observasi lama tetap menempel pada aspek yang sama
        walau urutan atau nomor berubah. Aspek baru memakai ID baru dari penghitung nid yang tidak pernah dipakai ulang.
      - Draf otomatis di perangkat (localStorage tbsm-obs-editor-draft:<kode>). */
-var OBE={MAXG:8,MAXI:60,MINI:3,MAXN:80,MAXJ:180,MAXT:200,MAXD:300,MAXU:120,MAXBYTES:120*1024,DKEY:'tbsm-obs-editor-draft',TK:['X','XI'],st:null,timer:null,BASE:null,UNIT0:null};
+var OBE={MAXG:8,MAXI:60,MINI:3,MAXN:80,MAXJ:180,MAXT:200,MAXD:300,MAXU:120,MAXBYTES:120*1024,DKEY:'tbsm-obs-editor-draft',TK:['X','XI','XII'],st:null,timer:null,BASE:null,UNIT0:null};
 (function(){var st=document.createElement('style');st.textContent=
 '.obe-ov{position:fixed;inset:0;z-index:1000;background:var(--bg,#fff);overflow:auto;-webkit-overflow-scrolling:touch}'+
 '.obe-box{max-width:720px;margin:0 auto;padding:14px 14px 90px;display:grid;gap:10px}'+
@@ -56,6 +58,7 @@ function obeDariDoc(d){
 /* Pasang bawaan + timpaan ke OBU.lembar dan OBU.lb. Dipanggil setiap lkRefreshModules. */
 function obeTerap(){
  var map={},order=[],arsip=[];
+ var kd=obeDocOf('kriteria');obuKriSet(kd&&!kd.reset&&!obuKriOk(kd.kri)?kd.kri:OBU_KRI0);
  OBE.BASE.forEach(function(b){map[b.k]=obeCp(b);order.push(b.k)});
  obeDocs().sort(function(a,b){return (a.cts||0)-(b.cts||0)}).forEach(function(d){
   if(d.reset)return;
@@ -178,13 +181,42 @@ function obeGambar(keep){
  var st=OBE.st;if(!st){var o0=obeEl();if(o0)o0.remove();return}
  var ov=obeEl(),y=ov?ov.scrollTop:0;
  if(!ov){ov=document.createElement('div');ov.id='obe-ov';ov.className='obe-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Editor lembar observasi UKK');document.body.appendChild(ov);document.body.style.overflow='hidden'}
- ov.innerHTML=st.layar==='daftar'?obeDaftarHtml():st.layar==='baru'?obeBaruHtml(st):obeEditHtml(st);
+ ov.innerHTML=st.layar==='daftar'?obeDaftarHtml():st.layar==='baru'?obeBaruHtml(st):st.layar==='kriteria'?obeKriHtml(st):obeEditHtml(st);
  ov.scrollTop=keep?y:0;
  if(st.fokus){var f=ov.querySelector(st.fokus);st.fokus=null;if(f){try{f.focus({preventScroll:false})}catch(e){f.focus()}}}
 }
+/* ---------- Kriteria penilaian ---------- */
+function obeKriPrev(b){
+ var e=obuKriOk(b);if(e)return '<span class="obe-bad">'+esc(e)+'</span>';
+ var r=[['1 Belum Kompeten','0-'+(b[0]-1)],['2 Cukup Kompeten',b[0]+'-'+(b[1]-1)],['3 Kompeten',b[1]+'-'+(b[2]-1)],['4 Sangat Kompeten',b[2]+'-100']];
+ return r.map(function(x){return '<div class="row sb"><span>'+esc(x[0])+'</span><b class="mono">'+x[1]+'</b></div>'}).join('');
+}
+function obeKriHtml(st){
+ var adm=can('kkm'),b=st.kri,dis=adm?'':' disabled';
+ function f(i,lb){return '<label class="f">'+lb+'<input type="number" inputmode="numeric" min="1" max="100" step="1" data-obek="'+i+'" value="'+(b[i]||'')+'"'+dis+'></label>'}
+ return '<div class="obe-box"><div class="row sb"><div><span class="label">Observasi UKK</span><h2>Kriteria penilaian</h2></div><button type="button" class="btn small" data-obe="daftar">‹ Daftar</button></div>'+
+  '<section class="card" style="display:grid;gap:10px"><p class="note">Tiga batas bawah nilai. Skala 1 (Belum Kompeten) mulai dari 0 sampai satu di bawah batas Cukup Kompeten; skala 4 sampai 100.</p>'+
+  f(0,'Batas bawah Cukup Kompeten (bawaan 61)')+f(1,'Batas bawah Kompeten (bawaan 75)')+f(2,'Batas bawah Sangat Kompeten (bawaan 91)')+
+  '<div class="card" id="obek-prev" style="display:grid;gap:4px">'+obeKriPrev(b)+'</div>'+
+  '<p class="note">Berlaku untuk observasi yang disimpan sesudahnya, kesimpulan akhir, dan Nilai Akhir UKK (batas remedial = batas Cukup Kompeten). Nilai aspek observasi lama tetap dinilai dengan kriteria saat dibuat. Dipakai bersama oleh semua sekolah.</p>'+
+  (adm?'<div class="lks-acts"><button type="button" class="btn primary" data-obe="kri-simpan">Simpan kriteria</button><button type="button" class="btn" data-obe="kri-reset">Kembalikan bawaan</button></div>':'<p class="note">Hanya admin yang dapat mengubah kriteria.</p>')+
+  '</section></div>';
+}
+function obeKriSimpan(reset){
+ var st=OBE.st;if(!st||st.layar!=='kriteria')return;
+ if(!can('kkm')){toast('Hanya admin yang dapat mengubah kriteria');return}
+ var b=reset?OBU_KRI0.slice():st.kri.map(Number),e=obuKriOk(b);
+ if(e){toast(e);return}
+ var old=obeDocOf('kriteria');
+ obeSimpanDoc({id:'OBSUKK-kriteria',jenis:'obsukk',k:'kriteria',tk:'XII',nama:'Kriteria penilaian UKK',judul:'Kriteria penilaian UKK',waktu:'1 Menit',unit:'',title:'Kriteria penilaian UKK',kelas:'XII',fase:'F',duration:1,status:'draft',active:false,nid:0,cts:(old&&old.cts)||Date.now(),kri:b,reset:!!reset,g:[]});
+ obeFlush();
+ st.kri=OBU_KRI.slice();obeGambar(true);
+ toast(reset?'Kriteria dikembalikan ke bawaan':'Kriteria tersimpan');
+}
 function obeDaftarHtml(){
  var h='<div class="obe-box"><div class="row sb"><div><span class="label">Observasi UKK</span><h2>Kelola lembar observasi</h2></div><button type="button" class="btn small" data-obe="tutup">Tutup</button></div>'+
-  '<p class="note">Lembar kelas X dan XI dapat diubah atau dibuat baru. Lembar dipakai bersama oleh semua sekolah. Lembar baru dipilih di Edit isi unit, tab Observasi. Lembar kelas XII (Observasi 1-4) tidak dapat diubah di sini.</p>';
+  '<p class="note">Lembar kelas X, XI, dan XII dapat diubah atau dibuat baru. Lembar dipakai bersama oleh semua sekolah. Lembar baru dipilih di Edit isi unit, tab Observasi. Judul tugas, alokasi waktu, dan tipe kendaraan di PDF mengikuti unit UKK yang terhubung.</p>'+
+  '<section class="card" style="display:grid;gap:6px"><div class="row sb"><b>Kriteria penilaian</b><span class="pill '+(OBU_KRI.join()===OBU_KRI0.join()?'plain':'ok')+'">'+(OBU_KRI.join()===OBU_KRI0.join()?'Bawaan':'Diubah')+'</span></div><p class="note">'+obuKriTeks(0)+'</p><div class="lks-acts"><button type="button" class="btn small primary" data-obe="kriteria">'+(can('kkm')?'Atur kriteria':'Lihat kriteria')+'</button></div></section>';
  OBE.TK.forEach(function(tk){
   var L=OBU.lembar.filter(function(x){return x.tk===tk});
   h+='<h3>Kelas '+tk+'</h3>';
@@ -298,16 +330,19 @@ document.addEventListener('click',function(e){
   if(st&&st.layar==='edit'&&obeSnap(st)!==st.snap){obeTanya('Kembali ke daftar tanpa menyimpan?\nPerubahan tetap ada sebagai draf di perangkat ini.',function(){obeDraftSimpan();OBE.st={layar:'daftar',fokus:null,rec:null};obeGambar(false)});return}
   OBE.st={layar:'daftar',fokus:null,rec:null};obeGambar(false);return}
  if(a==='edit'){if(obeCekBuka())obeBukaEdit(k,{dari:'daftar'});return}
- if(a==='baru'){if(obeCekBuka())obeBuka('baru',{tk:b.dataset.tk==='XI'?'XI':'X',src:'',dari:'daftar'});return}
+ if(a==='baru'){if(obeCekBuka())obeBuka('baru',{tk:OBE.TK.indexOf(b.dataset.tk)>-1?b.dataset.tk:'X',src:'',dari:'daftar'});return}
  if(a==='unit-edit'){if(!obeCekBuka()||typeof UKS==='undefined'||!UKS.ed)return;obeBukaEdit(UKS.ed.S.obs&&UKS.ed.S.obs.lembar,{dari:'unit'});return}
  if(a==='unit-baru'){
   if(!obeCekBuka()||typeof UKS==='undefined'||!UKS.ed)return;
-  var kl=UKS.ed.S.kelas;if(OBE.TK.indexOf(kl)<0){toast('Editor lembar tersedia untuk unit kelas X dan XI');return}
+  var kl=UKS.ed.S.kelas;if(OBE.TK.indexOf(kl)<0){toast('Editor lembar tersedia untuk unit kelas X, XI, dan XII');return}
   obeBuka('baru',{tk:kl,kunciTk:true,src:'',dari:'unit',onSave:function(kb){
    if(typeof UKS!=='undefined'&&UKS.ed){var o=UKS.ed.S.obs||{};UKS.ed.S.obs={mode:o.mode&&o.mode!=='tanpa'?o.mode:'pasangan',lembar:kb};if(typeof ukeRe==='function')ukeRe()}
   }});return}
+ if(a==='kriteria'){if(!obeCekBuka())return;OBE.st={layar:'kriteria',fokus:null,rec:null,kri:OBU_KRI.slice(),dari:'daftar'};obeGambar(false);return}
  if(a==='tutup'){obeTutup();return}
  if(!st)return;
+ if(a==='kri-simpan'){obeKriSimpan(false);return}
+ if(a==='kri-reset'){obeTanya('Kembalikan kriteria ke bawaan (61, 75, 91)?\nObservasi yang sudah tersimpan tetap memakai kriteria saat dibuat.',function(){obeKriSimpan(true)},true);return}
  if(a==='mulai'){
   var src=st.src&&OBU.lb[st.src]&&OBU.lb[st.src].tk===st.tk?OBU.lb[st.src]:null,kb=obeKodeBaru(),dasar;
   if(src){dasar=obeDariLembar(src,null);dasar.nama=src.nama+' (salinan)';dasar.nid=Math.max(dasar.nid,obeNidMin(src))}
@@ -354,6 +389,10 @@ document.addEventListener('click',function(e){
   obeDraftTunda();obeGambar(true);return}
 });
 document.addEventListener('input',function(e){
+ var t0=e.target,s0=OBE.st;
+ if(t0&&t0.dataset&&t0.dataset.obek!==undefined&&s0&&s0.layar==='kriteria'){
+  s0.kri[+t0.dataset.obek]=t0.value===''?0:Number(t0.value);
+  var pv=document.getElementById('obek-prev');if(pv)pv.innerHTML=obeKriPrev(s0.kri);return}
  var t=e.target,st=OBE.st;if(!t||!t.dataset||t.dataset.obef===undefined||!st||st.layar!=='edit')return;
  var f=t.dataset.obef,gi=+t.dataset.gi,ii=+t.dataset.ii,g=st.g[gi];
  if(f==='nama')st.nama=t.value;else if(f==='judul')st.judul=t.value;else if(f==='unit')st.unit=t.value;
@@ -366,7 +405,7 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('change',function(e){
  var t=e.target,st=OBE.st;if(!t||!t.dataset||t.dataset.obef===undefined||!st||st.layar!=='baru')return;
- if(t.dataset.obef==='b-tk'){st.tk=t.value==='XI'?'XI':'X';st.src='';obeGambar(true)}
+ if(t.dataset.obef==='b-tk'){st.tk=OBE.TK.indexOf(t.value)>-1?t.value:'X';st.src='';obeGambar(true)}
  else if(t.dataset.obef==='b-src')st.src=t.value;
 });
 document.addEventListener('keydown',function(e){
@@ -394,7 +433,7 @@ document.addEventListener('keydown',function(e){
    var s=d.S;if(!s||OBE.TK.indexOf(s.kelas)<0||!can('observasi'))return h;
    var o=s.obs||{},bisa=o.mode!=='tanpa'&&o.lembar&&obeBolehEdit(o.lembar);
    var tb='<div class="lks-acts">'+(bisa?'<button type="button" class="btn small" data-obe="unit-edit">Edit lembar ini</button>':'')+'<button type="button" class="btn small" data-obe="unit-baru">+ Buat lembar baru</button></div>'+
-    '<p class="note">Lembar kelas X dan XI dapat disusun sendiri. Perubahan lembar berlaku untuk semua unit dan sekolah yang memakainya.</p>';
+    '<p class="note">Lembar kelas X, XI, dan XII dapat disusun sendiri. Perubahan lembar berlaku untuk semua unit dan sekolah yang memakainya.</p>';
    var q=h.lastIndexOf('</section>');return q<0?h+tb:h.slice(0,q)+tb+h.slice(q);
   }catch(e){return h}
  };

@@ -1,3 +1,7 @@
+## Observasi UKK: edit lembar kelas XII dan kriteria penilaian
+- Lembar Observasi 1-4 (kelas XII) kini dapat diedit dan dikembalikan ke bawaan lewat Kelola lembar; lembar baru kelas XII juga bisa dibuat.
+- Kartu **Kriteria penilaian** di Kelola lembar: batas Cukup/Kompeten/Sangat Kompeten (bawaan 61/75/91) dapat diatur admin. Observasi baru menyimpan salinan batas (`payload.kr`) sehingga observasi lama tidak bergeser. Berkas: `js/observasi-ukk.js`, `js/observasi-editor.js`, `js/ukk-akhir.js`, `docs-OBSERVASI-UKK.md`.
+
 ## Observasi UKK: unduh lembar kosong (PDF)
 - Tombol **Lembar kosong** di daftar Observasi UKK: PDF lembar observasi tanpa data (satu lembar atau semua lembar tingkat itu) untuk dicetak dan diisi tangan. Mengikuti sekolah aktif (nama, tahun, kota tanda tangan). `obuPdf` dipecah menjadi `obuPdfLembar` dan `obuPdfFooter`; PDF observasi tersimpan tidak berubah. Berkas: `js/observasi-ukk.js`, `docs-OBSERVASI-UKK.md`.
 

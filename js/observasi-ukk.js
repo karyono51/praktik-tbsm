@@ -122,17 +122,45 @@ ICO['observasi-ukk']=ICO.observasi;
 obsTipe=function(r){return r&&r.tipe==='ukk'?'ukk':(r&&r.tipe==='siswa'?'siswa':'guru')};
 
 /* Kriteria kesimpulan akhir dan nilai konversi: 91-100 Sangat Kompeten, 75-90 Kompeten, 61-74 Cukup Kompeten, di bawah 61 Belum Kompeten. */
-function obuKat(n){n=+n||0;return n>=91?'Sangat Kompeten':n>=75?'Kompeten':n>=61?'Cukup Kompeten':'Belum Kompeten'}
+/* Batas bawah Cukup Kompeten, Kompeten, dan Sangat Kompeten. Bawaan 61, 75, 91; admin dapat mengubahnya di Kelola lembar > Kriteria penilaian (js/observasi-editor.js). */
+var OBU_KRI0=[61,75,91],OBU_KRI=OBU_KRI0.slice();
+function obuKat(n,kr){n=+n||0;kr=kr||OBU_KRI;return n>=kr[2]?'Sangat Kompeten':n>=kr[1]?'Kompeten':n>=kr[0]?'Cukup Kompeten':'Belum Kompeten'}
 function obuPill(k){return k==='Sangat Kompeten'?'ok sk':k==='Kompeten'?'ok':k==='Cukup Kompeten'?'warn':'bad'}
 /* Skala per aspek: 1 Belum Kompeten (<61), 2 Cukup Kompeten (61-74), 3 Kompeten (75-90), 4 Sangat Kompeten (91-100).
    Penguji memilih skala lalu mengisi nilai dalam rentangnya. Nilai akhir = jumlah nilai semua aspek / N. Payload v:2 (nilai + lvl). Data lama (tanpa v) = Kompeten/Belum Kompeten. */
 var OBU_LVL=[null,{k:'Belum Kompeten',min:0,max:60,ket:'<61'},{k:'Cukup Kompeten',min:61,max:74,ket:'61-74'},{k:'Kompeten',min:75,max:90,ket:'75-90'},{k:'Sangat Kompeten',min:91,max:100,ket:'91-100'}];
-function obuValid(l,v){var L=OBU_LVL[l];return !!L&&typeof v==='number'&&isFinite(v)&&v===Math.floor(v)&&v>=L.min&&v<=L.max}
+function obuRange(l,kr){if(!kr)return OBU_LVL[l];var r=[null,{min:0,max:kr[0]-1},{min:kr[0],max:kr[1]-1},{min:kr[1],max:kr[2]-1},{min:kr[2],max:100}];return r[l]||null}
+/* Mengembalikan pesan galat, atau '' bila tiga batas sah (bilangan bulat, 1 <= a < b < c <= 100). */
+function obuKriOk(b){
+ if(!Array.isArray(b)||b.length!==3)return 'Isi ketiga batas.';
+ for(var i=0;i<3;i++)if(typeof b[i]!=='number'||!isFinite(b[i])||b[i]!==Math.floor(b[i]))return 'Batas harus bilangan bulat.';
+ if(b[0]<1)return 'Batas Cukup Kompeten minimal 1.';
+ if(!(b[0]<b[1]&&b[1]<b[2]))return 'Urutan batas harus naik: Cukup < Kompeten < Sangat Kompeten.';
+ if(b[2]>100)return 'Batas Sangat Kompeten maksimal 100.';
+ return '';
+}
+/* Pasang batas ke OBU_LVL (diubah di tempat agar semua rujukan ikut). */
+function obuKriSet(b){
+ if(obuKriOk(b))b=OBU_KRI0;
+ OBU_KRI=b.slice();
+ OBU_LVL[1]={k:'Belum Kompeten',min:0,max:b[0]-1,ket:'<'+b[0]};
+ OBU_LVL[2]={k:'Cukup Kompeten',min:b[0],max:b[1]-1,ket:b[0]+'-'+(b[1]-1)};
+ OBU_LVL[3]={k:'Kompeten',min:b[1],max:b[2]-1,ket:b[1]+'-'+(b[2]-1)};
+ OBU_LVL[4]={k:'Sangat Kompeten',min:b[2],max:100,ket:b[2]+'-100'};
+}
+/* mode 0: "Belum Kompeten (<61) | Cukup ..."; mode 1: bernomor skala untuk layar (HTML). */
+function obuKriTeks(mode){
+ return [1,2,3,4].map(function(i){var L=OBU_LVL[i];return (mode?i+' ':'')+L.k+' ('+(i===1&&mode?'&lt;'+OBU_KRI[0]:L.ket)+')'}).join(mode?', ':' | ');
+}
+function obuKriKes(){return OBU_KRI[2]+'-100 Sangat Kompeten, '+OBU_KRI[1]+'-'+(OBU_KRI[2]-1)+' Kompeten, '+OBU_KRI[0]+'-'+(OBU_KRI[1]-1)+' Cukup Kompeten, di bawah '+OBU_KRI[0]+' Belum Kompeten'}
+function obuValid(l,v,kr){var L=obuRange(l,kr);return !!L&&typeof v==='number'&&isFinite(v)&&v===Math.floor(v)&&v>=L.min&&v<=L.max}
 function obuKet(l){var L=OBU_LVL[l];return L?L.k+': '+L.ket:'Pilih 1-4 sesuai kriteria'}
 function obuHitung(src,lk){
  var F=obuLb(lk).flat,n=F.length,done=0,sum=0,kom=0,nl=(src&&src.nilai)||{},lv=(src&&src.lvl)||{},v2=!!src&&src.v===2;
+ /* Rentang aspek memakai kriteria saat observasi disimpan (payload.kr; tanpa kr = bawaan 61/75/91). Draf form (punya `sel`) memakai kriteria berlaku. */
+ var kr=v2?(src.kr||(src.sel!==undefined?null:OBU_KRI0)):null;
  F.forEach(function(i){var v=nl[i.id];
-  if(v2){if(obuValid(lv[i.id],v)){done++;sum+=v}}
+  if(v2){if(obuValid(lv[i.id],v,kr)){done++;sum+=v}}
   else if(v===1||v===0){done++;if(v===1)kom++}
  });
  var nilai=v2?(done?Math.round(sum/n):0):Math.round(kom/n*100),hasil=obuKat(nilai);
@@ -162,7 +190,7 @@ function obuLembarTampil(){
 function obuBaru(){return {id:'',lembar:OU.lembar,sel:'',nama:'',nis:'',kelas:obuTingkat(obuRbPilih())||(KELAS.XII?'XII':Object.keys(KELAS)[0]),tanggal:ymd(Date.now()),penguji:(S.user&&S.user.nama)||'',v:2,nilai:{},lvl:{},cat:{},catatan:''}}
 function obuDraftDari(r){
  var p=obsPay(r),sel=(r.guruId&&S.users.some(function(u){return u.id===r.guruId}))?r.guruId:'__lain';
- return {id:r.id,lembar:obuKey(r),sel:sel,nama:sel==='__lain'?r.guru:'',nis:p.nis||'',kelas:r.kelas||Object.keys(KELAS)[0],tanggal:r.tanggal||ymd(Date.now()),penguji:p.penguji||r.pengamat||'',v:2,lama:p.v!==2,nilai:p.v===2?p.nilai:{},lvl:p.v===2?(p.lvl||{}):{},cat:p.cat,catatan:p.catatan||''};
+ return {id:r.id,lembar:obuKey(r),sel:sel,nama:sel==='__lain'?r.guru:'',nis:p.nis||'',kelas:r.kelas||Object.keys(KELAS)[0],tanggal:r.tanggal||ymd(Date.now()),penguji:p.penguji||r.pengamat||'',v:2,lama:p.v!==2,krLama:p.v===2&&(p.kr||OBU_KRI0).join()!==OBU_KRI.join(),nilai:p.v===2?p.nilai:{},lvl:p.v===2?(p.lvl||{}):{},cat:p.cat,catatan:p.catatan||''};
 }
 
 /* ---- Tampilan ---- */
@@ -221,9 +249,9 @@ function obuFormView(){
   (d.sel==='__lain'?'<label class="f">Nama siswa (manual)<input data-obu="nama" maxlength="120" value="'+esc(d.nama)+'"></label>':'')+
   '<div class="two"><label class="f">NIS<input data-obu="nis" maxlength="30" value="'+esc(d.nis)+'"></label><label class="f">Kelas<select data-obu="kelas">'+kopt+'</select></label></div>'+
   '<div class="two"><label class="f">Tanggal<input type="date" data-obu="tanggal" value="'+esc(d.tanggal)+'"></label><label class="f">Penguji<input data-obu="penguji" maxlength="120" value="'+esc(d.penguji)+'"></label></div></form>'+
-  (d.lama?'<p class="note">Observasi ini dibuat dengan format lama (Kompeten / Belum Kompeten). Isi ulang setiap aspek dengan skala 1-4 sebelum menyimpan.</p>':'')+'<p class="note">Pilih skala 1-4 untuk setiap aspek, lalu isi nilai sesuai rentangnya: 1 Belum Kompeten (&lt;61), 2 Cukup Kompeten (61-74), 3 Kompeten (75-90), 4 Sangat Kompeten (91-100). Isi keterangan bila perlu.</p>'+items+
+  (d.krLama?'<p class="note">Kriteria penilaian berubah sejak observasi ini dibuat. Nilai aspek di luar rentang baru perlu diisi ulang sebelum menyimpan.</p>':'')+(d.lama?'<p class="note">Observasi ini dibuat dengan format lama (Kompeten / Belum Kompeten). Isi ulang setiap aspek dengan skala 1-4 sebelum menyimpan.</p>':'')+'<p class="note">Pilih skala 1-4 untuk setiap aspek, lalu isi nilai sesuai rentangnya: '+obuKriTeks(1)+'. Isi keterangan bila perlu.</p>'+items+
   '<div class="card"><div class="row sb"><span class="note">Terisi</span><b class="mono"><span id="obuprog">'+h.done+'</span> / '+h.n+'</b></div><div class="row sb"><span class="note">Jumlah / N · nilai</span><b class="mono" id="obunilai">'+obuRingkas(h)+'</b></div>'+
-  '<p class="note">Nilai akhir = jumlah nilai semua aspek dibagi '+h.n+' (dibulatkan). Kesimpulan: 91-100 Sangat Kompeten, 75-90 Kompeten, 61-74 Cukup Kompeten, di bawah 61 Belum Kompeten.</p></div>'+
+  '<p class="note">Nilai akhir = jumlah nilai semua aspek dibagi '+h.n+' (dibulatkan). Kesimpulan: '+obuKriKes()+'.</p></div>'+
   '<div class="card"><label class="f">Catatan penguji<textarea data-obu="catatan" maxlength="800">'+esc(d.catatan)+'</textarea></label></div>'+
   '<div class="obu-bar" role="region" aria-label="Ringkasan dan simpan"><div class="obu-bar-in"><div class="obu-stat"><b class="mono"><span id="obuprog2">'+h.done+'</span> / '+h.n+' terisi</b><span class="note" id="obunilai2">'+esc(obuBarTxt(h))+'</span></div>'+
    '<div class="obu-bar-btns"><button type="button" class="btn" id="obunext" data-act="obu-next"'+(h.done>=h.n?' hidden':'')+'>Belum diisi</button><button type="button" class="btn primary" data-act="obu-save">Simpan</button></div></div></div>';
@@ -271,7 +299,7 @@ function obuSave(){
  if(!d.tanggal){toast('Isi tanggal observasi');return}
  if(h.done<h.n){var ms=LB.flat.filter(function(i){return !obuValid(d.lvl[i.id],d.nilai[i.id])})[0];toast('Aspek '+(ms?ms.no:'')+' belum lengkap: pilih skala 1-4 dan isi nilai sesuai rentang ('+h.done+' dari '+h.n+' terisi)');obuKeBelum();return}
  var penguji=String(d.penguji||'').trim()||S.user.nama;
- var payload=JSON.stringify({v:2,nis:String(d.nis||'').trim(),penguji:penguji,nilai:d.nilai,lvl:d.lvl,cat:d.cat,catatan:String(d.catatan||'').trim(),kode:uoMeta(LB.k,uoSek(gid)).kode,lembar:LB.k});
+ var payload=JSON.stringify({v:2,nis:String(d.nis||'').trim(),penguji:penguji,nilai:d.nilai,lvl:d.lvl,kr:OBU_KRI.slice(),cat:d.cat,catatan:String(d.catatan||'').trim(),kode:uoMeta(LB.k,uoSek(gid)).kode,lembar:LB.k});
  var f={tipe:'ukk',guruId:gid,guru:nama.slice(0,120),mapel:uoMeta(LB.k,uoSek(gid)).judul.slice(0,120),kelas:(KELAS[kelas]?kelas:Object.keys(KELAS)[0]),tanggal:d.tanggal,skor:h.nilai,kategori:h.hasil,payload:payload,pengamat:penguji.slice(0,120)};
  S.observasi=S.observasi||[];
  var rec=d.id?S.observasi.find(function(x){return x.id===d.id}):null;
@@ -350,7 +378,7 @@ function obuPdfLembar(doc,r,kosong,lk){
  y=doc.lastAutoTable.finalY+5;
  /* Ringkasan dan catatan */
  if(y>H-30){doc.addPage();y=20}
- if(h.v2){doc.setFont('helvetica','normal').setFontSize(8).setTextColor(90).text('Rentang nilai: Belum Kompeten (<61) | Cukup Kompeten (61-74) | Kompeten (75-90) | Sangat Kompeten (91-100)',14,y+2);y+=6}
+ if(h.v2){doc.setFont('helvetica','normal').setFontSize(8).setTextColor(90).text('Rentang nilai: '+obuKriTeks(0),14,y+2);y+=6}
  doc.setFont('helvetica','normal').setFontSize(9).setTextColor(0).text(kosong?'Jumlah nilai ………… / '+h.n+' aspek = …………. Kesimpulan: ………………………………….':(h.v2?'Jumlah nilai '+h.sum+' / '+h.n+' aspek = '+r.skor:'Kompeten '+h.kom+' dari '+h.n+' aspek = '+r.skor)+'. Kesimpulan: '+kat.toUpperCase()+'.',14,y+3);
  if(p.catatan){var lines=doc.splitTextToSize('Catatan: '+p.catatan,W-28);doc.text(lines,14,y+9);y+=lines.length*4.5}
  y+=14;
@@ -393,7 +421,7 @@ function obuXls(){
   var L=all.filter(function(r){return obuKey(r)===LB.k});if(!L.length)return;
   var F=LB.flat,head=['No','Tanggal','Nama siswa','NIS','Kelas','Penguji'].concat(F.map(function(i){return i.no+'. '+i.t})).concat(['Jumlah nilai','Nilai','Hasil','Catatan']);
   var aoa=[head].concat(L.map(function(r,i){var p=obsPay(r),h=obuHitung(p,LB.k);
-   return [i+1,r.tanggal,r.guru,p.nis||'',r.kelas,p.penguji||r.pengamat||''].concat(F.map(function(it){var v=p.nilai[it.id];return h.v2?(obuValid((p.lvl||{})[it.id],v)?v:''):(v===1?'K':v===0?'BK':'')})).concat([h.v2?h.sum:'',r.skor,obuKat(r.skor),p.catatan||''])}));
+   return [i+1,r.tanggal,r.guru,p.nis||'',r.kelas,p.penguji||r.pengamat||''].concat(F.map(function(it){var v=p.nilai[it.id];return h.v2?(obuValid((p.lvl||{})[it.id],v,p.kr||OBU_KRI0)?v:''):(v===1?'K':v===0?'BK':'')})).concat([h.v2?h.sum:'',r.skor,obuKat(r.skor),p.catatan||''])}));
   sheets.push([LB.nama.replace(/[\\\/?*\[\]:\u00b7]/g,'').replace(/\s+/g,' ').slice(0,31),aoa,head.map(function(x,i){return i===2?24:i<6?14:i<6+F.length?10:i===6+F.length+3?36:14})]);
  });
  if(!sheets.length)return;
@@ -444,7 +472,7 @@ function obuRekapXls(){
  var dist={};R.forEach(function(o){if(o.n)dist[o.kat]=(dist[o.kat]||0)+1});
  var n=R.length,avg=n?Math.round(R.reduce(function(t,o){return t+o.avg},0)/n):0;
  var info=[['Rekap Nilai Observasi UKK'],['Tahun pelajaran',m.tahun],['Satuan pendidikan',m.satuan],['Kompetensi keahlian',m.konsentrasi],['Kode',m.kode],['Kelas',kel||'Semua kelas'],['Jumlah siswa',n],['Jumlah observasi',L.length],['Rata-rata nilai siswa',n?avg:''],[],
-  ['Kesimpulan (berdasarkan rata-rata siswa)','Jumlah siswa'],['Sangat Kompeten (91-100)',dist['Sangat Kompeten']||0],['Kompeten (75-90)',dist['Kompeten']||0],['Cukup Kompeten (61-74)',dist['Cukup Kompeten']||0],['Belum Kompeten (<61)',dist['Belum Kompeten']||0],[],
+  ['Kesimpulan (berdasarkan rata-rata siswa)','Jumlah siswa'],['Sangat Kompeten ('+OBU_LVL[4].ket+')',dist['Sangat Kompeten']||0],['Kompeten ('+OBU_LVL[3].ket+')',dist['Kompeten']||0],['Cukup Kompeten ('+OBU_LVL[2].ket+')',dist['Cukup Kompeten']||0],['Belum Kompeten ('+OBU_LVL[1].ket+')',dist['Belum Kompeten']||0],[],
   ['Rata-rata per lembar','Rata-rata','Jumlah siswa']].concat(OBU.lembar.map(function(x,i){var xs=R.filter(function(o){return o.per[x.k]});return [nm[i],xs.length?Math.round(xs.reduce(function(t,o){return t+o.per[x.k].nilai},0)/xs.length):'',xs.length]}))
   .concat([[],['Catatan','Nilai akhir tiap observasi = jumlah nilai semua aspek / N. Rata-rata siswa = rata-rata nilai lembar yang sudah dinilai (observasi terbaru per lembar).'],['Penguji 1','Nama akun yang mengisi observasi'],['Penguji 2',m.penguji2]]);
  book([['Rekap Nilai',rek,[5,26,14,10,24,24,24,24,12,11,16]],['Daftar Observasi',dft,[5,12,26,14,10,24,44,22,14,12,14,8,16,36]],['Ringkasan',info,[40,22,14]]],'Rekap_Nilai_Observasi_UKK'+(kel?'_'+slug(kel):''));

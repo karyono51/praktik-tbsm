@@ -24,7 +24,7 @@ function uaData(kel){
   var daftar=uoPasangan(s.kelas,uoSek((S.users||[]).some(function(u){return u.id===s.key})?s.key:''),s);
   s.pas=daftar.map(function(p){
    var u=s.unit[p.u],o=s.obs[p.o],nil=(u!=null&&o!=null)?Math.round(wU*u/100+wO*o/100):null;
-   return {p:p,u:u,o:o,nilai:nil,kat:nil!=null?obuKat(nil):'',remedial:nil!=null&&nil<61}});
+   return {p:p,u:u,o:o,nilai:nil,kat:nil!=null?obuKat(nil):'',remedial:nil!=null&&nil<OBU_KRI[0]}});
   var lk=s.pas.filter(function(x){return x.nilai!=null});
   s.avgU=uaRata(s.pas.map(function(x){return x.u}));s.avgO=uaRata(s.pas.map(function(x){return x.o}));
   s.akhir=uaRata(lk.map(function(x){return x.nilai}));s.kat=s.akhir!=null?obuKat(s.akhir):'';
@@ -62,7 +62,7 @@ function uaXls(){
   K.forEach(function(u){var x=s.pas.filter(function(y){return y.p.u===u})[0];r=r.concat(x?[x.u!=null?x.u:'',x.o!=null?x.o:'',x.nilai!=null?x.nilai:'',x.kat]:['','','',''])});
   return r.concat([s.avgU!=null?s.avgU:'',s.avgO!=null?s.avgO:'',s.akhir!=null?s.akhir:'',s.kat,s.lengkap?'Lengkap':'Sementara',s.pas.filter(function(x){return x.remedial}).map(function(x){return x.p.u}).join(', ')])}));
  var info=[['Rekap Nilai Akhir UKK'],['Kelas',UA.kel||'Semua kelas'],['Bobot unit (%)',wU],['Bobot observasi (%)',wO],['Jumlah siswa',R.length],[],
-  ['Kesimpulan','Rentang nilai'],['Sangat Kompeten','91-100'],['Kompeten','75-90'],['Cukup Kompeten','61-74'],['Belum Kompeten','<61 (remedial: ulang unit dan observasi pasangan)']];
+  ['Kesimpulan','Rentang nilai'],['Sangat Kompeten',OBU_LVL[4].ket],['Kompeten',OBU_LVL[3].ket],['Cukup Kompeten',OBU_LVL[2].ket],['Belum Kompeten',OBU_LVL[1].ket+' (remedial: ulang unit dan observasi pasangan)']];
  book([['Nilai Akhir',rows,[5,26,8].concat(K.reduce(function(a){return a.concat([8,12,14,16])},[])).concat([14,18,12,18,11,14])],['Info',info,[34,48]]],'Nilai_Akhir_UKK')}
 document.addEventListener('change',function(e){
  var t=e.target;if(!t)return;
