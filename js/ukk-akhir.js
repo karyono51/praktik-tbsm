@@ -3,7 +3,7 @@
    Nilai pasangan = bobot unit x nilai unit + bobot observasi x nilai observasi (bawaan 40 : 60, bisa diubah admin di halaman ini).
    Nilai akhir  = rata-rata nilai pasangan yang sudah lengkap; "lengkap" bila keempat pasangan lengkap, selain itu "sementara".
    Kesimpulan   = tabel konversi (91-100 Sangat Kompeten, 75-90 Kompeten, 61-74 Cukup Kompeten, <61 Belum Kompeten).
-   Remedial     = pasangan di bawah 61 mengulang unit dan observasinya; hasil terbaru otomatis menggantikan yang lama. */
+   Remedial     = pasangan di bawah 61 mengulang unit dan observasinya; nilai unit memakai hasil terbaik, jadi hasil remedial yang lebih tinggi otomatis menggantikan yang lama. */
 var UA={kel:''};
 function uaBobot(){var w=parseInt(localStorage.getItem('tbsm-ukk-bobot'),10);return isFinite(w)&&w>=0&&w<=100?w:40}
 function uaKey(id,nama){
@@ -15,7 +15,7 @@ function uaData(kel){
  var M={},wU=uaBobot(),wO=100-wU;
  function ambil(k,nama,kelas){return M[k]||(M[k]={key:k,nama:nama,kelas:kelas,unit:{},obs:{}})}
  schHasilList(S.results||[]).filter(function(r){return uoDipakai(r.jobId)&&r.tipe==='Penilaian'&&(!kel||r.kelas===kel)})
-  .sort(function(a,b){return a.ts-b.ts}).forEach(function(r){var o=ambil(uaKey(r.sid,r.siswa),r.siswa,r.kelas);o.unit[r.jobId]=+r.score||0});
+  .sort(function(a,b){return a.ts-b.ts}).forEach(function(r){var o=ambil(uaKey(r.sid,r.siswa),r.siswa,r.kelas);var v=+r.score||0;if(o.unit[r.jobId]==null||v>o.unit[r.jobId])o.unit[r.jobId]=v});
  obuRekapData(kel).forEach(function(x){
   var k=(S.users||[]).some(function(u){return u.id===x.key})?x.key:uaKey('',x.nama),o=ambil(k,x.nama,x.kelas);
   Object.keys(x.per).forEach(function(l){o.obs[l]=x.per[l].nilai})});
@@ -45,7 +45,7 @@ function viewNilaiAkhirUkk(){
    '<div class="row sb"><span class="note">Rata-rata unit</span><b class="mono">'+(s.avgU!=null?s.avgU:'-')+'</b></div>'+
    '<div class="row sb"><span class="note">Rata-rata observasi</span><b class="mono">'+(s.avgO!=null?s.avgO:'-')+'</b></div>'+
    '<div class="row sb"><span class="note"><b>Nilai akhir</b> ('+(s.lengkap?s.pas.length+' unit lengkap':'sementara')+')</span><b class="mono">'+(s.akhir!=null?s.akhir:'-')+'</b></div></article>'}).join('');
- return '<div class="row sb"><div><h2>Rekap Nilai Akhir UKK</h2><p class="note">Nilai unit dan observasi terbaru tiap siswa. Nilai remedial otomatis menggantikan nilai lama.</p></div></div>'+
+ return '<div class="row sb"><div><h2>Rekap Nilai Akhir UKK</h2><p class="note">Nilai unit terbaik dan observasi terbaru tiap siswa. Nilai remedial yang lebih tinggi otomatis menggantikan nilai lama.</p></div></div>'+
   '<label class="f">Kelas<select id="uakel">'+kopt+'</select></label>'+
   '<div class="card"><span class="label">Bobot nilai pasangan</span><div class="row sb"><label class="f grow">Unit UKK (%)<input type="number" id="uabobot" min="0" max="100" step="1" value="'+wU+'"'+(adm?'':' disabled')+'></label><div><span class="label">Observasi (%)</span><b class="mono" id="uawo">'+wO+'</b></div></div>'+
   '<p class="note">'+(adm?'Observasi otomatis = 100 dikurangi bobot unit.':'Bobot hanya dapat diubah admin.')+'</p></div>'+

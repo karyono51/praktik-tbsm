@@ -12,8 +12,11 @@ const L=[R('a','s1',60,1),R('b','s1',80,2),R('c','s1',70,3),R('d','s2',90,1),R('
 const o=ukkTerbaik(L,j);
 ok(o.filter(r=>r.tipe==='Penilaian').length===2,'satu data Penilaian per siswa');
 ok(o.find(r=>r.sid==='s1'&&r.tipe==='Penilaian').score===80,'siswa 1 memakai nilai terbesar');
-ok(o.some(r=>r.tipe==='Latihan'),'Latihan tidak disentuh');
-ok(ukkTerbaik(L,jl).length===5,'mode Latihan tidak digabung');
+ok(o.filter(r=>r.tipe==='Latihan').length===1,'Latihan ikut dipilih terbaiknya');
+const L2=[R('p','s1',40,1,'Latihan'),R('q','s1',70,2,'Latihan'),R('r','s1',55,3,'Latihan'),R('s','s1',90,4)];
+const o2=ukkTerbaik(L2,jl);
+ok(o2.filter(r=>r.tipe==='Latihan').length===1&&o2.find(r=>r.tipe==='Latihan').score===70,'mode Latihan: satu data terbaik per siswa');
+ok(o2.find(r=>r.tipe==='Penilaian').score===90,'Latihan dan Penilaian dihitung terpisah');
 ok(!/ukkGabungTerbaik/.test(act+src),'tidak ada lagi penimpaan oleh siswa');
 ok(/col==='hasil'&&!isStaff\(\)&&\/not authorized/.test(core),'update hasil ditolak server tidak menahan sinkron siswa');
 const pwa=fs.readFileSync(new URL('../js/pwa.js',import.meta.url),'utf8');

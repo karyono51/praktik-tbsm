@@ -1,3 +1,9 @@
+## UKK: Latihan dan Ujian hanya menyimpan hasil terbaik
+- `js/ukk-kelola.js`: `ukkTerbaik` kini berlaku untuk mode Latihan maupun Ujian: satu data terbaik per siswa per unit, dihitung terpisah untuk tipe Latihan dan Penilaian (nilai sama: yang terbaru). Daftar hasil, rata-rata, dan ekspor Excel unit memakai data itu.
+- `ukkGabungAdmin` (Tata Kelola UKK > Gabungkan nilai terbaik) kini menggabungkan percobaan ganda Latihan dan Ujian; percobaan lain dihapus dan jumlah percobaan dicatat pada data yang tersisa (kesempatan ujian tetap benar).
+- `js/ukk-akhir.js`: nilai unit pada Nilai Akhir UKK memakai hasil terbaik (sebelumnya terbaru). Observasi tetap memakai yang terbaru.
+- Siswa tetap hanya boleh membuat data hasil (izin server), jadi data ganda baru terhapus fisik saat admin menjalankan Gabungkan nilai terbaik.
+
 ## Koreksi guru: lembar kerja dan lembar observasi UKK kelas XII (UKK-1 sampai UKK-4)
 - `js/data.js`: aspek dan standar 48 butir diganti sesuai berkas koreksi (Lembar_Kerja_UKK_Kelas_XII_Koreksi.xlsx). Aspek kini berawalan "Memeriksa" (UKK-4: sebagian "Merangkai dan memeriksa"). Nilai antara dua angka ditulis dengan tanda "–".
 - `js/ukk-aturan.js`: baterai 12,3-12,8 V; oli mesin 0,8 L dan oli transmisi 0,12 L (tanpa 0,9 L / 0,14 L, kini butir campuran: angka dan kondisi oli); tekanan bahan bakar hanya 294 kPa dan tidak bocor (syarat aliran 98 cm3 dihapus); kampas rem depan (UKK-3-2) kini berangka, batas servis min. 2 mm.

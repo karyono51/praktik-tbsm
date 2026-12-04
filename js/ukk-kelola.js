@@ -67,27 +67,27 @@ function ukkTampil(j){return !j.cfg||j.cfg.tampil!==false}
 function ukkCoba(r){try{var d=JSON.parse(r.payload||'{}');return Math.max(1,parseInt(d.coba,10)||1)}catch(e){return 1}}
 function ukkCobaSet(r,n){var d={};try{d=JSON.parse(r.payload||'{}')||{}}catch(e){}d.coba=n;r.payload=JSON.stringify(d)}
 function ukkPakai(j){var id=S.user?S.user.id:'',un=S.user?S.user.username:'';return visibleResults().filter(function(r){return r.jobId===j.id&&r.sid===id&&r.tipe==='Penilaian'&&unAngka(r.oleh)===unAngka(un)}).reduce(function(t,r){return t+ukkCoba(r)},0)}
-/* UKK mode Ujian: nilai yang berlaku = nilai terbesar tiap siswa. Siswa hanya boleh MEMBUAT data hasil (izin server: Update dan Delete hanya guru/admin),
+/* UKK mode Latihan maupun Ujian: nilai yang berlaku = nilai terbesar tiap siswa, dihitung terpisah untuk Latihan dan untuk Ujian (Penilaian). Siswa hanya boleh MEMBUAT data hasil (izin server: Update dan Delete hanya guru/admin),
    jadi tiap percobaan tersimpan sebagai data sendiri; daftar, rata-rata, dan ekspor memakai satu data terbaik per siswa per unit (ukkTerbaik).
    Penggabungan fisik ke satu data dilakukan admin lewat Tata Kelola UKK > Gabungkan nilai terbaik (ukkGabungAdmin). */
 function ukkTerbaik(list,j){
- if(!j||!j.cfg||j.cfg.mode!=='ujian')return list;
+ if(!j)return list;
  var best={},out=[];
  list.forEach(function(r){
-  if(r.tipe!=='Penilaian'){out.push(r);return}
-  var k=(r.sid||r.siswa||'')+'|'+r.jobId,o=best[k];
+  if(r.tipe!=='Penilaian'&&r.tipe!=='Latihan'){out.push(r);return}
+  var k=(r.sid||r.siswa||'')+'|'+r.jobId+'|'+r.tipe,o=best[k];
   if(!o||(Number(r.score)||0)>(Number(o.score)||0)||((Number(r.score)||0)===(Number(o.score)||0)&&r.ts>o.ts))best[k]=r;
  });
  Object.keys(best).forEach(function(k){out.push(best[k])});
  return out.sort(function(x,y){return x.ts-y.ts});
 }
-/* Admin: gabungkan percobaan ganda UKK ujian menjadi SATU data terbaik per siswa per unit (data lain dihapus di server dan di perangkat ini) */
+/* Admin: gabungkan percobaan ganda UKK (Latihan dan Ujian, masing-masing) menjadi SATU data terbaik per siswa per unit (data lain dihapus di server dan di perangkat ini) */
 async function ukkGabungAdmin(){
  if(!can('hapus')){toast('Hanya admin yang dapat menggabungkan data');return}
  var grup={};
  S.results.forEach(function(r){
-  var j=ukkJobBy(r.jobId);if(!j||!j.ukk||!j.cfg||j.cfg.mode!=='ujian'||r.tipe!=='Penilaian'||!r.sid)return;
-  (grup[r.sid+'|'+r.jobId]=grup[r.sid+'|'+r.jobId]||[]).push(r)});
+  var j=ukkJobBy(r.jobId);if(!j||!j.ukk||(r.tipe!=='Penilaian'&&r.tipe!=='Latihan')||!r.sid)return;
+  var gk=r.sid+'|'+r.jobId+'|'+r.tipe;(grup[gk]=grup[gk]||[]).push(r)});
  var ganda=Object.keys(grup).filter(function(k){return grup[k].length>1});
  if(!ganda.length){toast('Tidak ada data ganda untuk digabung');return}
  var hapus=ganda.reduce(function(t,k){return t+grup[k].length-1},0);
