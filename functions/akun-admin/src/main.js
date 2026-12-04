@@ -3,6 +3,7 @@
    tetapi fungsi ini hanya melayani pemanggil berlabel "admin". */
 import { Client, Users, Databases, ID, Query } from 'node-appwrite';
 import { cbtHandle, CBT_AKSI } from './cbt.js';   /* salinan functions/cbt/src/main.js, dibuat oleh tools/gabung-cbt.mjs (paket gratis: maks 2 fungsi) */
+import { maHandle, MA_AKSI } from './modul-ajar.js';   /* modul ajar guru di Neon; berkas mandiri, tidak ikut tertimpa gabung-cbt */
 
 export default async ({ req, res, error }) => {
   try {
@@ -23,6 +24,8 @@ export default async ({ req, res, error }) => {
     if (CBT_AKSI.has(body.action)) return cbtHandle({ req, res, error, body });
 
     const caller = await users.get(callerId);
+    /* Aksi modul ajar (maSimpan, maBaca, maDaftar, maHapus): guru dan admin, data milik pemanggil sendiri di Neon (docs-MODUL-AJAR.md). */
+    if (MA_AKSI.has(body.action)) return maHandle({ res, error, body, callerId, caller });
     /* WAJIB_VERIF=1: aksi claim dan profil hanya untuk email yang sudah terverifikasi (lihat docs-VERIFIKASI-EMAIL.md). Bawaan mati. */
     const tolakVerif = process.env.WAJIB_VERIF === '1' && caller.emailVerification !== true;
 

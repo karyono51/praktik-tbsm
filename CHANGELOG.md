@@ -1,3 +1,9 @@
+## Modul Ajar: sinkron ke Neon, ekspor/impor JSON
+- Isian modul ajar kini tersimpan juga di Neon (tabel `modul_ajar`, dibuat otomatis) lewat fungsi `akun-admin`: aksi `maSimpan`, `maBaca`, `maDaftar`, `maHapus`; hanya guru dan admin, tiap pengguna hanya miliknya. Berkas mandiri `functions/akun-admin/src/modul-ajar.js` (tidak tertimpa `gabung-cbt`); `main.js` hanya menambah satu `import` dan satu `if`.
+- Klien: ambil dari server saat dibuka, kirim 1,5 detik setelah mengetik, penguncian versi (409) dengan pilihan pakai server atau timpa, status di bilah atas, tetap jalan offline atau tanpa Neon. Data lokal versi sebelumnya (tanpa penanda sinkron) tidak ditimpa diam-diam.
+- **Ekspor modul ini / semua** dan **Impor JSON** (`tbsm-modul-ajar`); semua isian dari impor, server, dan penyimpanan dirapikan (`rapikan`) agar jenis data salah tidak merusak tampilan.
+- Berkas: `neon-modul-ajar.sql`, `tools/uji-modul-ajar-sinkron.mjs` (33 uji), `functions/akun-admin.tar.gz` dibangun ulang. Tanpa variabel atau scope baru.
+
 ## Modul Ajar per LKPD dari Matriks LKPD (Permendikdasmen 1/2026, Pembelajaran Mendalam)
 - Tombol **Modul ajar** di Peta LKPD (kartu dan tabel). Lembar 5 langkah: Identifikasi, Desain, Pengalaman (per pertemuan: awal, memahami, mengaplikasi, merefleksi, penutup, dengan prinsip), Asesmen, Periksa dan cetak. Data matriks (kode, TP, elemen CP, kelas, JP, SKKNI, jumlah pertemuan dari JP per pertemuan kelas) terisi otomatis; isi awal mengikuti jenis LKPD.
 - Daftar periksa: tiga komponen wajib (tujuan, langkah, penilaian) dan empat anjuran. Cetak/simpan PDF, salin teks, setel ulang. Simpan di `localStorage` per perangkat; belum ke Appwrite.
