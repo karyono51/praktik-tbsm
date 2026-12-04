@@ -19,7 +19,7 @@ function boot(opt = {}) {
     ICO: { chev: '' }, NAVTABS: [], NAVPERM: {}, V: { mode: 'list' }, svg: () => '',
     S: { tab: 'alumni', user: { id: 'u1', nama: 'Pak Guru', sekolah: 'MEDINA' } },
     CFG: { DB: 'tbsm' }, Appwrite: { ID: { unique: () => 'id' + (ctx._n = (ctx._n || 0) + 1) } }, _n: 0,
-    can: (p) => (peran === 'admin' ? true : p === 'nilai'), actRole: () => peran,
+    can: (p) => (peran === 'admin' ? true : p === 'nilai'), actRole: () => peran, isLihat: () => peran === 'kepsek' || peran === 'pengawassek',
     schKode: () => 'MEDINA', schLintas: () => false, schNama: () => 'SMKS Medina Bandung',
     esc: (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
     toast: (m) => log.toast.push(m), uid: () => 'loc' + (ctx._n = (ctx._n || 0) + 1),

@@ -1,4 +1,4 @@
-/* kepsek.js: peran Kepala Sekolah (hanya-lihat). Dimuat paling akhir.
+/* kepsek.js: peran Kepala Sekolah dan Pengawas Sekolah (hanya-lihat, lewat isLihat() di core.js). Dimuat paling akhir.
    - Daftar peran: Admin, Kepala Sekolah, Guru, Siswa. Akun boleh berperan ganda (mis. Kepala Sekolah + Guru).
    - Bisa melihat data sekolahnya: rekap nilai dan analisis, riwayat latihan, hasil CBT Online, observasi, Akademik.
    - Tidak bisa mengubah apa pun selama peran aktifnya Kepala Sekolah: semua penulisan ke Appwrite (dokumen dan fungsi)
@@ -6,11 +6,11 @@
    - Syarat di Appwrite: akun Kepala Sekolah diberi label `guru` (agar boleh MEMBACA koleksi). Lihat docs-KEPSEK.md. */
 (function(){
  if(typeof PERAN==='undefined'||typeof PERM==='undefined')return;
- var MSG='Peran Kepala Sekolah hanya dapat melihat data.';
+ var MSG='Peran ini hanya dapat melihat data.';
  PERAN.kepsek='Kepala Sekolah';
  PERM.kepsek=['nilai','observasi','observasi-semua','akademik'];
  URUT=['admin','kepsek','guru','siswa'];
- function kp(){try{return !!S.user&&actRole()==='kepsek'}catch(e){return false}}
+ function kp(){return typeof isLihat==='function'&&isLihat()}
  function tolak(){var e=new Error(MSG);e.code=403;return e}
 
  /* 1. Penulisan dokumen ke Appwrite */

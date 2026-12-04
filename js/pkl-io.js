@@ -25,7 +25,7 @@ function pkoUrutTN(a,b){return pkTempatNama(a.tempatId).localeCompare(pkTempatNa
 function pkoAsc(a,b){return String(a.tanggal).localeCompare(String(b.tanggal))||(a.ts||0)-(b.ts||0)}
 function pkoStatusTeks(s){return {aktif:'Aktif',selesai:'Selesai',dibatalkan:'Dibatalkan'}[s||'aktif']||String(s)}
 function pkoPeserta(u){return typeof pkPeserta==='function'?pkPeserta(u):true}
-function pkoKepsek(){return typeof actRole==='function'&&actRole()==='kepsek'}
+function pkoKepsek(){return typeof isLihat==='function'&&isLihat()}
 function pkoTulis(sheets,nama){
  var bk=XLSX.utils.book_new();
  sheets.forEach(function(s){var ws=XLSX.utils.aoa_to_sheet(s[1]);ws['!cols']=(s[2]||[]).map(function(w){return {wch:w}});XLSX.utils.book_append_sheet(bk,ws,s[0])});
@@ -333,7 +333,7 @@ function pkoRujukan(){
 }
 function pkoTemplate(tab){
  if(!needX())return;
- if(pkoKepsek()){toast('Peran Kepala Sekolah hanya dapat melihat data.');return}
+ if(pkoKepsek()){toast('Peran ini hanya dapat melihat data.');return}
  var sp=pkoSpec(tab),tp=pkTP(),sheets;
  if(tab==='tugas'){
   sheets=[[sp.sheet,[['Nama siswa','NIS/Username','Kelas','Tempat PKL','Kota tempat','Guru pembimbing','Instruktur','Mulai','Selesai','Status'],['(CONTOH) Ahmad Fauzi','2603.0390','XII','PT Mitra Otomotif Sejahtera','Bandung','Bapak Guru','Bapak Dedi','2026-07-01','2027-06-30','Aktif']],[28,16,10,30,16,24,22,12,12,12]]].concat(pkoRujukan());

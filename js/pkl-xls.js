@@ -158,7 +158,7 @@ async function pkxTerapkan(items){
 }
 async function pkxImpor(file){
  if(!file)return;
- if(typeof actRole==='function'&&actRole()==='kepsek'||!isStaff()){toast('Hanya Guru atau Admin yang dapat mengimpor data PKL.');return}
+ if(typeof isLihat==='function'&&isLihat()||!isStaff()){toast('Hanya Guru atau Admin yang dapat mengimpor data PKL.');return}
  if(PKX.busy)return;
  if(!needX())return;
  if(PK.loading||!PK.loaded){toast('Data PKL masih dimuat. Coba lagi sebentar.');return}
@@ -236,7 +236,7 @@ function pkxTemplate(){
 
 /* ---------- Tombol dan peristiwa ---------- */
 function pkxBar(){
- var lihat=typeof actRole==='function'&&actRole()==='kepsek';
+ var lihat=typeof isLihat==='function'&&isLihat();
  return '<div class="row" style="gap:6px;flex-wrap:wrap">'+(lihat?'':'<label class="btn small" style="cursor:pointer">Impor Excel<input type="file" accept=".xlsx,.xls,.csv" data-pkximp hidden></label><button type="button" class="btn small" data-act="pkl-tpl-tempat">Template</button>')+
   '<button type="button" class="btn small" data-act="pkl-xls-tempat">Ekspor Excel</button><button type="button" class="btn small" data-act="pkl-pdf-tab" data-v="tempat">Cetak PDF</button></div>';
 }
@@ -244,7 +244,7 @@ document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-act^="pkl-"]');if(!b||!S.user)return;
  var a=b.dataset.act;
  if(a==='pkl-xls-tempat')pkxEkspor();
- else if(a==='pkl-tpl-tempat'){if(typeof actRole==='function'&&actRole()==='kepsek'){toast('Peran Kepala Sekolah hanya dapat melihat data.');return}pkxTemplate()}
+ else if(a==='pkl-tpl-tempat'){if(typeof isLihat==='function'&&isLihat()){toast('Peran ini hanya dapat melihat data.');return}pkxTemplate()}
 });
 document.addEventListener('change',function(e){
  var t=e.target;if(!t||!t.dataset||t.dataset.pkximp===undefined||!S.user)return;

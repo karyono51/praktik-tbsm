@@ -41,7 +41,7 @@ function boot(opt = {}) {
     document: { addEventListener(t, f) { (hs[t] = hs[t] || []).push(f); }, getElementById: () => null, querySelector: () => null, createElement: el, head: el(), body: el() },
     window: { addEventListener() {}, XLSX, jspdf: { jsPDF: JsPDF } }, ICO: { chev: '', camera: '' }, NAVTABS: [], svg: () => '',
     S: { tab: 'pkl', user: me, users: USERS.concat(opt.users || []) }, CFG: { DB: 'tbsm' }, Appwrite: { Query: { equal: (k, v) => 'equal:' + k + ':' + v } },
-    hasRole: (u, r) => String(u.peran).split(',').includes(r), actRole: () => peran, isStaff: () => peran !== 'siswa',
+    hasRole: (u, r) => String(u.peran).split(',').includes(r), actRole: () => peran, isLihat: () => peran === 'kepsek' || peran === 'pengawassek', isStaff: () => peran !== 'siswa',
     schKode: () => 'MEDINA', schAkunOk: () => true, schEf: () => ({ nama: 'SMKS Medina', alamat: 'Bandung', program: 'TSM' }),
     akNis: (u) => { const n = String((u && (u.username || String(u.email || '').split('@')[0])) || '').trim(); if (/^\d{8}$/.test(n)) return n.slice(0, 4) + '.' + n.slice(4); return /^[\d.]+$/.test(n) ? n : ''; },
     esc: (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),

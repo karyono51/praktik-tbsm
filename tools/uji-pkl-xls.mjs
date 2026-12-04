@@ -34,7 +34,7 @@ function boot(opt = {}) {
     document: { addEventListener(t, f) { (hs[t] = hs[t] || []).push(f); }, getElementById: () => null, querySelector: () => null, createElement: el, head: el(), body: el() },
     window: { addEventListener() {}, XLSX }, ICO: { chev: '', camera: '' }, NAVTABS: [], svg: () => '',
     S: { tab: 'pkl', user: me, users: USERS.slice() }, CFG: { DB: 'tbsm' }, Appwrite: { Query: { equal: (k, v) => 'equal:' + k + ':' + v } },
-    hasRole: (u, r) => String(u.peran).split(',').includes(r), actRole: () => peran, isStaff: () => peran !== 'siswa',
+    hasRole: (u, r) => String(u.peran).split(',').includes(r), actRole: () => peran, isLihat: () => peran === 'kepsek' || peran === 'pengawassek', isStaff: () => peran !== 'siswa',
     schKode: () => 'MEDINA', schAkunOk: () => true,
     esc: (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
     toast: (m) => log.toast.push(m), uid: () => 'loc' + (ctx._n = (ctx._n || 0) + 1), _n: 0, ymd: () => '2026-11-26',

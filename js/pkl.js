@@ -879,7 +879,7 @@ function pkJudulHtml(){
  var tab=pkTabs().filter(function(x){return x[0]===PK.tab})[0]||PK_TABS[0];
  function pil(t,n){return '<span class="pill'+(n?' plain':'')+'">'+esc(t)+'</span>'}
  return '<div class="pk-judul"><div class="sechead akd-head"><span class="ico">'+pkIkon(staf?tab[0]:'saya',18)+'</span><div class="grow"><div class="akd-crumb">Praktik Kerja Lapangan</div><h2>'+(staf?tab[1]:'PKL saya')+'</h2></div></div>'+
-  '<div class="row akd-ctx">'+pil('Tahun ajaran '+y+'/'+(y+1)+(PK_SEMESTER[kd]?' · Semester '+pkSemesterTeks(kd):''))+(sk?pil(sk,1):'')+pil('Kelas XII',1)+(actRole()==='kepsek'?pil('Hanya lihat',1):'')+'</div></div>';
+  '<div class="row akd-ctx">'+pil('Tahun ajaran '+y+'/'+(y+1)+(PK_SEMESTER[kd]?' · Semester '+pkSemesterTeks(kd):''))+(sk?pil(sk,1):'')+pil('Kelas XII',1)+(isLihat()?pil('Hanya lihat',1):'')+'</div></div>';
 }
 function viewPkl(){
  if(!PK.loaded&&!PK.loading)setTimeout(pkLoad,0);
@@ -937,7 +937,7 @@ function pkZoom(id){
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-act^="pkl-"]');if(!b||!S.user)return;
  var a=b.dataset.act,k=b.dataset.k,v=b.dataset.v;
- if(actRole()==='kepsek'&&['pkl-new','pkl-edit','pkl-del','pkl-save','pkl-absen'].indexOf(a)>-1){toast('Peran Kepala Sekolah hanya dapat melihat data.');return}
+ if(isLihat()&&['pkl-new','pkl-edit','pkl-del','pkl-save','pkl-absen'].indexOf(a)>-1){toast('Peran ini hanya dapat melihat data.');return}
  if(a==='pkl-tab'){PK.tab=v;render()}
  else if(a==='pkl-new')pkFormBuka(k);
  else if(a==='pkl-edit')pkFormBuka(k,v);
@@ -993,7 +993,7 @@ document.addEventListener('change',function(e){
  }else if(t.dataset.pklfotoj!==undefined&&t.files&&t.files[0]){
   pkCompress(t.files[0],function(u){if(!u){PK.msg='Foto gagal diproses. Coba lagi.';render();return}PK.f.foto=u;PK.msg='';render()});
  }else if(t.dataset.pkft!==undefined){PK.ft=t.value;render()}
- else if(t.dataset.pkcek!==undefined){if(actRole()==='kepsek'){toast('Peran Kepala Sekolah hanya dapat melihat data.');t.checked=!t.checked;return}pkCekToggle(t.dataset.pkcek,t.dataset.i,t.checked)}
+ else if(t.dataset.pkcek!==undefined){if(isLihat()){toast('Peran ini hanya dapat melihat data.');t.checked=!t.checked;return}pkCekToggle(t.dataset.pkcek,t.dataset.i,t.checked)}
  else if(false)pkCekToggle(t.dataset.pkcek,t.dataset.i,t.checked);
 });
 

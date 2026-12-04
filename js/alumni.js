@@ -93,7 +93,7 @@ if(typeof NAVTABS!=='undefined'&&NAVTABS.indexOf('alumni')<0)NAVTABS.push('alumn
 if(typeof NAVPERM!=='undefined')NAVPERM.alumni='nilai';
 
 function alLihat(){return !!S.user&&can('nilai')}
-function alTulis(){return alLihat()&&actRole()!=='kepsek'}
+function alTulis(){return alLihat()&&!isLihat()}
 function alAdmin(){return !!S.user&&can('hapus')}
 function alSek(){return (typeof schKode==='function'&&schKode())||String((S.user&&S.user.sekolah)||'').toUpperCase().replace('ALL','')||''}
 function alNisn(x){return String(x==null?'':x).replace(/\D/g,'')}
