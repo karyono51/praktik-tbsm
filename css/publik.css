@@ -206,3 +206,39 @@ body:has(.pb-pribadi){background:#F6F7F8}
 .pb-pribadi.an .pb-foto.in img{animation:pbz 1.6s cubic-bezier(.2,.7,.2,1) backwards}
 @supports (animation-timeline:scroll()){.pb-pribadi .pb-top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;animation:pbs linear both;animation-timeline:scroll(root)}}
 @media(prefers-reduced-motion:reduce){.pb-pribadi .pb-hero::after,.pb-pribadi .pb-hero h1,.pb-pribadi .pb-hero p,.pb-pribadi .pb-cta .pb-w,.pb-pribadi .pb-cta .pb-more,.pb-pribadi .pb-more svg,.pb-pribadi .pb-top::after{animation:none}.pb-pribadi.an .rv{opacity:1}.pb-pribadi.an .rv.in,.pb-pribadi.an .pb-foto.in img{animation:none}.pb-pribadi .pb-w,.pb-pribadi .pb-w:hover{transition:none;transform:none}}
+
+/* ---- poles Pakar1501 (v2): bilah atas tidak terpotong di HP kecil, jarak hero rapat, aksen lebih hidup ---- */
+.pb-pribadi .pb-topin{gap:8px}
+.pb-pribadi .pb-topb{flex:0 1 auto;min-width:0}
+.pb-pribadi .pb-tn{flex:none;margin-left:auto;gap:0}
+.pb-pribadi .pb-tn button{padding:0 9px;font-size:13.5px}
+.pb-pribadi .pb-top .btn.primary{flex:none;min-height:38px;padding:0 16px;font-size:14px;white-space:nowrap}
+.pb-pribadi .pb-top{border-bottom:1px solid var(--line);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+@media(max-width:340px){.pb-pribadi .pb-tn button{padding:0 6px;font-size:13px}.pb-pribadi .pb-topb{font-size:17px}}
+/* hero: pil kecil di atas judul, judul bergradasi tinta ke indigo, bintik halus di latar */
+.pb-pribadi .pb-hero{padding:28px 2px 8px}
+.pb-pribadi .pb-hero::before{display:inline-flex;align-items:center;gap:8px;position:static;width:auto;height:auto;margin:0 0 18px;padding:6px 12px 6px 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--muted);font:700 11.5px/1 'Manrope',var(--f);letter-spacing:.08em;text-transform:uppercase;content:"● Teknologi motor · gratis"}
+.pb-pribadi .pb-hero h1{background:linear-gradient(100deg,var(--ink) 48%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;padding-bottom:.08em}
+.pb-pribadi .pb-hero{background-image:radial-gradient(var(--line) 1px,transparent 1.2px);background-size:18px 18px;-webkit-mask-image:none;mask-image:none}
+.pb-pribadi .pb-hero p{font-size:16px;line-height:1.65}
+.pb-pribadi .pb-pts{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:20px 0 0;padding:0}
+.pb-pribadi .pb-pts li{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:700}
+.pb-pribadi .pb-cta{margin-top:24px;gap:10px}
+.pb-pribadi .pb-w{justify-content:center;box-shadow:0 14px 28px -16px var(--ink)}
+.pb-pribadi .pb-more{align-self:stretch;justify-content:center;background:var(--surface)}
+@media(min-width:560px){.pb-pribadi .pb-more{align-self:center}.pb-pribadi .pb-cta{flex-direction:row}}
+/* jarak antarbagian lebih rapat dan penanda aksen pada judul bagian */
+.pb-pribadi .pb-h{margin-top:36px;padding-top:30px;position:relative}
+.pb-pribadi .pb-h::before{content:"";position:absolute;left:0;top:-1px;width:44px;height:2px;background:var(--accent)}
+/* topik teknologi: nomor urut serif, kartu terasa saat disentuh */
+.pb-pribadi .pb-tkl{counter-reset:tk}
+.pb-pribadi .pb-tk{position:relative;counter-increment:tk;padding:22px 8px 22px 46px;border-radius:14px;transition:background .2s}
+.pb-pribadi .pb-tk::before{content:counter(tk,decimal-leading-zero);position:absolute;left:8px;top:23px;font:italic 400 15px/1.6 var(--pf);color:var(--accent)}
+.pb-pribadi .pb-tk:hover{background:var(--surface)}
+.pb-pribadi .pb-tkc{scroll-snap-type:x proximity}.pb-pribadi .pb-tkc button{scroll-snap-align:start}
+.pb-pribadi .pb-tkc button[aria-pressed=true]{box-shadow:0 8px 18px -10px var(--ink)}
+.pb-pribadi .pb-tk .bn{background:var(--accent-soft)}
+@media(prefers-reduced-motion:reduce){.pb-pribadi .pb-tk{transition:none}}
+.pb-pribadi{overflow-x:clip}
+.pb-pribadi .pb-pts{gap:6px;flex-wrap:nowrap}
+.pb-pribadi .pb-pts li{padding:6px 10px;font-size:12px;gap:4px;white-space:nowrap}
