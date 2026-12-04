@@ -243,7 +243,37 @@ body:has(.pb-pribadi){background:#F6F7F8}
 .pb-pribadi .pb-pts{gap:6px;flex-wrap:nowrap}
 .pb-pribadi .pb-pts li{padding:6px 10px;font-size:12px;gap:4px;white-space:nowrap}
 
-/* ---- form masuk di beranda profil utama ---- */
-.pb-pribadi .pb-lg{display:flex;flex-direction:column;gap:12px;margin:0 2px;padding:18px;border-radius:14px;box-shadow:none}
-.pb-pribadi .pb-lg .btn{min-height:48px;border-radius:99px;background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
-.pb-pribadi .pb-lg input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* ---- popup masuk di beranda profil utama ---- */
+body:has(.pb-lgw:not(.out)){overflow:hidden}
+.pb-lgw{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;font-family:'Manrope',var(--f);color:var(--ink);overflow:visible}
+.pb-lgs{position:absolute;inset:0;background:rgba(10,14,22,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:pbf .25s ease-out}
+.pb-mdl{position:relative;width:min(100%,380px);padding:22px 20px 20px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:0 30px 80px -24px rgba(8,12,24,.55);transform-origin:50% 60%;animation:pbpop .42s cubic-bezier(.2,.9,.25,1.15)}
+.pb-mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.pb-mh h2{margin:0;font:400 30px/1.1 var(--pf);letter-spacing:-.02em}
+.pb-mx{flex:none;width:40px;height:40px;margin-right:-6px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--muted);transition:background .15s,transform .2s}
+.pb-mx:hover{background:var(--bg);color:var(--ink)}.pb-mx:active{transform:scale(.9)}
+.pb-lf{display:flex;flex-direction:column;gap:14px}
+.pb-lf label.f{font-size:13px;font-weight:600;color:var(--muted);animation:pbrv .45s cubic-bezier(.2,.7,.2,1) backwards}
+.pb-lf label.f:nth-child(1){animation-delay:.12s}.pb-lf label.f:nth-child(2){animation-delay:.18s}
+.pb-lf input{min-height:48px;border-radius:12px;background:var(--bg);font-size:16px}
+.pb-lf input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.pb-lf .err{margin:0;animation:pbrv .3s ease-out}
+.pb-lf .btn{position:relative;min-height:50px;margin-top:2px;border-radius:99px;background:var(--ink);border-color:var(--ink);color:var(--bg);font-size:15px;font-weight:700;animation:pbrv .45s cubic-bezier(.2,.7,.2,1) .24s backwards;transition:transform .15s,opacity .2s}
+.pb-lf .btn:hover:not(:disabled){filter:none;opacity:.92}.pb-lf .btn:active{transform:scale(.97)}
+.pb-lf .btn.load{pointer-events:none;opacity:.8}.pb-lf .btn.load span{visibility:hidden}
+.pb-lf .btn.load::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:pbspin .7s linear infinite}
+.pb-mdl button:focus-visible,.pb-lf .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pb-mdl.shake{animation:pbshake .45s cubic-bezier(.36,.07,.19,.97)}
+.pb-lgw.still .pb-lgs,.pb-lgw.still .pb-mdl,.pb-lgw.still .pb-lf label.f,.pb-lgw.still .pb-lf .btn{animation:none}
+.pb-lgw.still .pb-mdl.shake{animation:pbshake .45s cubic-bezier(.36,.07,.19,.97)}
+.pb-lgw.out .pb-lgs{animation:pbfo .22s ease-in forwards}
+.pb-lgw.out .pb-mdl{animation:pbpo .22s ease-in forwards}
+@keyframes pbpop{from{opacity:0;transform:translateY(26px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes pbpo{to{opacity:0;transform:translateY(14px) scale(.95)}}
+@keyframes pbfo{to{opacity:0}}
+@keyframes pbshake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+@keyframes pbspin{to{transform:rotate(360deg)}}
+@media(max-width:480px){.pb-lgw{align-items:end;padding:0}.pb-mdl{width:100%;border-radius:26px 26px 0 0;border-bottom:0;padding-bottom:calc(24px + env(safe-area-inset-bottom));animation-name:pbup}.pb-lgw.out .pb-mdl{animation-name:pbdn}}
+@keyframes pbup{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+@keyframes pbdn{to{opacity:0;transform:translateY(60px)}}
+@media(prefers-reduced-motion:reduce){.pb-lgs,.pb-mdl,.pb-lf label.f,.pb-lf .btn,.pb-lf .err,.pb-mdl.shake,.pb-lgw.out .pb-lgs,.pb-lgw.out .pb-mdl{animation-duration:.01ms!important;animation-delay:0s!important}.pb-lf .btn.load::after{animation-duration:1.4s!important}}

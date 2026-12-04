@@ -2,7 +2,7 @@
    Isinya alat bantu otomotif yang berguna untuk siapa saja dan berjalan penuh di perangkat (tanpa server, tanpa data pengguna).
    Memakai viewLogin() yang sudah ada sebagai layar masuk; dimuat sebelum rute.js. Lembar alat memakai state {sheet:'pb'} agar tombol back HP menutup lembar (back.js mengabaikannya). */
 (function(){
-var P={tool:'',tab:'cc',q:'',g:0,kc:0,on:{}};
+var P={tool:'',tab:'cc',q:'',g:0,kc:0,on:{},lg:0,id:''};
 var IC={
  kalk:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
  siap:'<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="M9 12l2 2 4-4"/>',
@@ -154,10 +154,12 @@ function tekHtml(){
  var C=[['','Semua'],['injeksi','Injeksi'],['listrik','Listrik'],['keselamatan','Keselamatan'],['pintar','Pintar']];
  return '<h2 class="pb-h" id="teknologi">Bedah teknologinya<small>Semuanya berpusat pada komputer dan sensor yang mengatur kerja motor. Ini yang paling mengubah cara kerja bengkel, dan apa yang perlu kamu tahu.</small></h2><div class="pb-tkc" role="group" aria-label="Saring teknologi">'+C.map(function(c,i){return '<button type="button" data-pb="tkf" data-v="'+c[0]+'" aria-pressed="'+(i===0)+'">'+c[1]+'</button>'}).join('')+'</div><div class="pb-tkl">'+TEK.map(function(t){return '<article class="pb-tk" data-c="'+t[0]+'"><h3>'+t[1]+'</h3><p>'+t[2]+'</p><p class="bn"><b>Buat bengkel:</b> '+t[3]+'</p></article>'}).join('')+'</div><p class="note">Ringkasan umum. Fitur beda-beda tiap model dan tahun, dan belum tentu memuat rilis paling baru. Untuk yang pasti, cek buku manual atau dealer resmi.</p>';
 }
-/* form masuk di beranda profil utama (tanpa ?s=): memakai penangan submit login yang sama dengan layar masuk lama */
-function loginHtml(){
- var c=!!(window.Cloud&&Cloud.on);
- return '<h2 class="pb-h" id="pb-masuk">Masuk<small>Untuk guru, siswa, penguji eksternal UKK, dan pengawas sekolah.</small></h2><form class="card pb-lg" id="pb-login" data-form="login"><label class="f">'+(c?'Email':'Username atau email')+'<input name="id" '+(c?'type="email" ':'')+'required autocomplete="username"></label><label class="f">Kata sandi<input name="pw" type="password" required autocomplete="current-password"></label>'+(A.err?'<p class="err" role="alert">'+esc(A.err)+'</p>':'')+'<button class="btn primary" type="submit">Masuk</button></form>';
+/* form masuk di beranda profil utama (tanpa ?s=): popup ringkas (email + sandi), memakai penangan submit login yang sama dengan layar masuk lama.
+   P.lg: 0 tertutup, 1 baru dibuka (beranimasi), 2 terbuka (render ulang, mis. setelah galat, tanpa animasi masuk ulang) */
+function loginModal(){
+ var c=!!(window.Cloud&&Cloud.on),an=P.lg===1;P.lg=2;
+ return '<div class="pb-lgw pb-pribadi'+(an?'':' still')+'"><div class="pb-lgs" data-pb="lgx"></div><div class="pb-mdl'+(A.err?' shake':'')+'" role="dialog" aria-modal="true" aria-labelledby="pb-lgt"><div class="pb-mh"><h2 id="pb-lgt">Masuk</h2><button type="button" class="pb-mx" data-pb="lgx" aria-label="Tutup">'+svg(IC.x,20)+'</button></div>'+
+  '<form class="pb-lf" id="pb-login" data-form="login"><label class="f">'+(c?'Email':'Username atau email')+'<input name="id" '+(c?'type="email" inputmode="email" ':'')+'value="'+esc(P.id||'')+'" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label><label class="f">Kata sandi<input name="pw" type="password" required autocomplete="current-password"></label>'+(A.err?'<p class="err" role="alert">'+esc(A.err)+'</p>':'')+'<button class="btn primary" type="submit"><span>Masuk</span></button></form></div></div>';
 }
 function profilHtml(){
  var fokus=['Praktik','Penilaian kompetensi','Alat bantu bengkel'].map(function(x){return '<li>'+x+'</li>'}).join('');
@@ -184,8 +186,8 @@ function pub(){
   '<h2 class="pb-h">Tips rawat dan hemat BBM<small>Geser untuk melihat semua. Praktis untuk sehari-hari.</small></h2><ul class="pb-tips">'+TIPS.map(function(x,i){return '<li><em>'+(i+1)+'</em><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join('')+'</ul>'+
   '<h2 class="pb-h">Panduan lengkap<small>Bisa dibaca tanpa login</small></h2><ul class="pb-nav">'+PAGES.map(function(x){return '<li><a href="'+x[0]+'"><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+svg(IC.panah,18)+'</a></li>'}).join('')+'</ul>'+
   '<h2 class="pb-h">Pertanyaan umum</h2><div class="pb-faq">'+FAQ.map(function(x){return '<details class="pb-fq" name="pb-faq"><summary><span>'+x[0]+'</span><i class="pb-pl" aria-hidden="true"></i></summary><p>'+x[1]+'</p></details>'}).join('')+'</div>'+
-  (k?'<h2 class="pb-h">Sekolah</h2>'+sek:loginHtml()+profilHtml())+'</main>'+
-  '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button>'+pasang+'<a class="btn small" href="tentang.html">Tentang aplikasi</a></div><p class="note">'+(k?'© 2026 '+k.nama+' | supported by @pakar1501':'© 2026 Karyono, S.T. · Pakar1501 · Kang Nono')+'</p></footer></div>'+sheet()
+  (k?'<h2 class="pb-h">Sekolah</h2>'+sek:profilHtml())+'</main>'+
+  '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button>'+pasang+'<a class="btn small" href="tentang.html">Tentang aplikasi</a></div><p class="note">'+(k?'© 2026 '+k.nama+' | supported by @pakar1501':'© 2026 Karyono, S.T. · Pakar1501 · Kang Nono')+'</p></footer></div>'+sheet()+(P.lg&&!k?loginModal():'')
 }
 
 /* ---------- pasang ke layar: viewLogin lama dipakai sebagai layar masuk ---------- */
@@ -209,6 +211,18 @@ function buka(t){
  try{history.pushState({sheet:'pb'},'')}catch(e){}
  var x=document.querySelector('.pb-x');if(x)x.focus();
 }
+function bukaLg(){
+ if(P.lg)return;P.lg=1;P.id='';
+ var app=document.getElementById('app');if(!app)return;app.insertAdjacentHTML('beforeend',loginModal());
+ try{history.pushState({sheet:'pl'},'')}catch(e){}
+ var i=document.querySelector('#pb-login input');if(i)setTimeout(function(){try{i.focus({preventScroll:true})}catch(e){}},280);
+}
+function tutupLg(){
+ if(!P.lg)return;P.lg=0;
+ var w=document.querySelector('.pb-lgw');if(!w)return;
+ w.classList.add('out');setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w)},220);
+}
+function tutupLgNav(){if(history.state&&history.state.sheet==='pl')history.back();else tutupLg()}
 function cocok(t,q){var i=-1;while((i=t.indexOf(q,i+1))>-1){if(i===0||!/[a-z0-9]/.test(t.charAt(i-1)))return true}return false}
 function cari(q){
  q=String(q||'').toLowerCase().trim();var n=0,h='';
@@ -237,7 +251,8 @@ function bagi(){
 document.addEventListener('click',function(e){
  if(S.user)return;var b=e.target.closest('[data-pb]');if(!b)return;
  var a=b.dataset.pb,v=b.dataset.v;
- if(a==='masuk'){var lf=document.getElementById('pb-login');if(lf&&!P.tool){var rm0=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;lf.scrollIntoView({behavior:rm0?'auto':'smooth',block:'center'});var fi=lf.querySelector('input');if(fi)setTimeout(function(){try{fi.focus({preventScroll:true})}catch(e){}},450)}else location.hash='masuk'}
+ if(a==='masuk'){if(document.querySelector('.pb.pb-pribadi')){if(P.tool)tutup();bukaLg()}else location.hash='masuk'}
+ else if(a==='lgx')tutupLgNav()
  else if(a==='beranda'){history.replaceState(history.state,'',location.pathname+location.search);render();window.scrollTo(0,0)}
  else if(a==='tool')buka(v);
  else if(a==='tkf'){Array.prototype.forEach.call(document.querySelectorAll('.pb-tkc button'),function(x){x.setAttribute('aria-pressed',String(x===b))});Array.prototype.forEach.call(document.querySelectorAll('.pb-tk'),function(t){t.hidden=!!v&&(' '+t.dataset.c+' ').indexOf(' '+v+' ')<0})}
@@ -274,18 +289,20 @@ document.addEventListener('pointermove',function(e){if(!dr)return;dr.d=Math.max(
 function lepas(){if(!dr)return;var d=dr.d,sh=dr.s;dr=null;if(d>90){if(history.state&&history.state.sheet==='pb')history.back();else tutup()}else{sh.style.transform=''}}
 document.addEventListener('pointerup',lepas);document.addEventListener('pointercancel',lepas);
 window.addEventListener('scroll',fab,{passive:true});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&P.tool&&!S.user){if(history.state&&history.state.sheet==='pb')history.back();else tutup()}});
-window.addEventListener('popstate',function(){if(P.tool&&!(history.state&&history.state.sheet==='pb'))tutup()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&P.lg&&!S.user){tutupLgNav();return}if(e.key==='Escape'&&P.tool&&!S.user){if(history.state&&history.state.sheet==='pb')history.back();else tutup()}});
+window.addEventListener('popstate',function(){if(P.lg&&!(history.state&&history.state.sheet==='pl'))tutupLg();if(P.tool&&!(history.state&&history.state.sheet==='pb'))tutup()});
 window.addEventListener('hashchange',function(){if(!S.user){render();window.scrollTo(0,0)}});
 /* animasi masuk beranda pribadi: bagian muncul bertahap saat digulir (dilewati bila pengguna meminta gerak dikurangi) */
 var AN={t:0};
-document.addEventListener('submit',function(e){if(e.target&&e.target.getAttribute&&e.target.getAttribute('id')==='pb-login')P.bf=1},true);
+document.addEventListener('submit',function(e){var f=e.target;if(!f||!f.getAttribute||f.getAttribute('id')!=='pb-login')return;P.bf=1;var i=f.querySelector('[name=id]');P.id=i?i.value:'';var b=f.querySelector('button[type=submit]');if(b){b.classList.add('load');b.setAttribute('aria-busy','true')}},true);
+/* setelah berhasil masuk: bersihkan keadaan popup dan email yang tersisa */
+if(window.MutationObserver)new MutationObserver(function(){if(S.user&&(P.lg||P.id)){P.lg=0;P.id=''}}).observe(document.body,{childList:true,subtree:true});
 function anim(){
  var r=document.querySelector('.pb-pribadi');if(!r||r.getAttribute('data-an'))return;
  r.setAttribute('data-an','1');if(P.bf)return;
  if(!('IntersectionObserver' in window)||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
  try{
-  var l=r.querySelectorAll('.pb-h,.pb-tkc,.pb-tk,.pb-find,.pb-gj,.pb-nav,.pb-faq details,.pb-prof>*,.pb-lg,.pb-pribadi .note');if(!l.length)return;
+  var l=r.querySelectorAll('.pb-h,.pb-tkc,.pb-tk,.pb-find,.pb-gj,.pb-nav,.pb-faq details,.pb-prof>*,.pb-pribadi .note');if(!l.length)return;
   var io=new IntersectionObserver(function(en){var n=0;en.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;e.style.setProperty('--d',Math.min(n++,5)*70+'ms');e.classList.add('in');io.unobserve(e)})},{rootMargin:'0px 0px -6% 0px',threshold:.06});
   r.classList.add('an');
   for(var i=0;i<l.length;i++){l[i].classList.add('rv');io.observe(l[i])}

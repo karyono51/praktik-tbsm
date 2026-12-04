@@ -74,6 +74,19 @@ ok(ctx.viewLogin().includes('login'), 'galat login tetap di layar login');
 const jalan = (tab, v) => { Object.keys(inputs).forEach((k) => delete inputs[k]); for (const k in v) inputs[k] = { value: v[k] }; vm.runInContext(`P.tab='${tab}'`, ctx); };
 vm.runInContext(js.replace('(function(){', 'var __pb=(function(){').replace(/\}\)\(\);\s*$/, 'return {P:P,hitung:hitung,bodyKalk:bodyKalk,bodySiap:bodySiap,bodyGejala:bodyGejala,listKamus:listKamus,konvAll:konvAll,isi:isi,tabAwal:tabAwal,KV:KV,TOOLS:TOOLS,PAGES:PAGES,FAQ:FAQ}})();'), ctx);
 const T = ctx.__pb;
+/* popup masuk (beranda pribadi): tanpa subjudul peran, form ringkas, animasi, galat tampil di dalam popup */
+{ ctx.A.err = ''; ctx.location.hash = ''; T.P.lg = 0; T.P.id = '';
+  let b = ctx.viewLogin();
+  ok(!b.includes('Untuk guru, siswa') && !b.includes('id="pb-login"') && !b.includes('class="pb-mdl'), 'beranda pribadi: tidak ada form login di halaman dan subjudul peran dihapus; popup tertutup di awal');
+  T.P.lg = 1; b = ctx.viewLogin();
+  ok(b.includes('class="pb-mdl') && b.includes('id="pb-login"') && b.includes('data-form="login"') && b.includes('role="dialog"') && b.includes('aria-modal="true"') && !b.includes('Untuk guru, siswa') && !b.includes('penguji eksternal'), 'popup masuk terbuka: dialog dengan form login, tanpa subjudul peran');
+  ok((b.slice(b.indexOf('class="pb-mdl')).match(/<input /g) || []).length === 2 && b.includes('name="id"') && b.includes('name="pw"') && b.includes('type="password"'), 'popup masuk ringkas: hanya kolom email dan kata sandi');
+  ok(T.P.lg === 2 && !ctx.viewLogin().includes('class="pb-lgw pb-pribadi"'), 'render ulang popup: tidak beranimasi masuk lagi (class still)');
+  ctx.A.err = 'Email atau kata sandi salah'; T.P.bf = 1; /* bf: penanda form beranda dikirim, seperti saat submit sungguhan */
+  b = ctx.viewLogin(); ok(b.includes('pb-mdl shake') && b.includes('role="alert"') && b.includes('Email atau kata sandi salah'), 'galat login tampil di dalam popup dengan animasi getar');
+  ctx.A.err = ''; T.P.lg = 0; T.P.bf = 0;
+  ok(css.includes('.pb-lgw') && css.includes('@keyframes pbpop') && css.includes('@keyframes pbshake') && css.includes('.pb-lgw.out') && !css.includes('.pb-pribadi .pb-lg'), 'css popup: animasi buka, tutup, getar; gaya form lama dibuang');
+  ok(js.includes("data-pb=\"lgx\"") && js.includes('function bukaLg') && js.includes('function tutupLg') && /Escape'&&P\.lg/.test(js), 'popup bisa ditutup lewat scrim, tombol X, dan Esc'); }
 const hit = (tab, v) => { Object.keys(inputs).forEach((k) => delete inputs[k]); for (const k in v) inputs[k] = { value: v[k] }; T.P.tab = tab; T.hitung(); return els['pb-out'].innerHTML; };
 ok(/124,9 cc/.test(hit('cc', { b: '52,4', s: '57,9', n: '1' })), 'cc: bore 52,4 x stroke 57,9 = 124,9 cc');
 ok(/10,38 : 1/.test(hit('kr', { vs: '124,8', vc: '13,3' })), 'rasio kompresi (124,8+13,3)/13,3 = 10,38 : 1');

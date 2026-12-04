@@ -1,3 +1,9 @@
+## Login beranda: popup ringkas dengan animasi
+- Form login tidak lagi tertanam di halaman beranda (tanpa `?s=`). Tombol **Masuk** di bilah atas membuka popup: sheet dari bawah di HP, kartu di tengah di layar lebar, dengan latar buram, animasi muncul/tutup, dan getar saat gagal.
+- Subjudul "Untuk guru, siswa, penguji eksternal UKK, dan pengawas sekolah." dihapus.
+- Isi popup hanya Email, Kata sandi (tombol Lihat), dan Masuk. Tutup lewat tombol X, ketuk latar, Esc, atau tombol Kembali. Galat tampil di dalam popup, email tetap terisi, tombol menampilkan indikator saat memproses. Animasi dihormati `prefers-reduced-motion`.
+- Berkas: `js/publik.js`, `css/publik.css`, `tools/uji-publik.mjs` (202 uji). Tautan `#masuk` dan mode `?s=` tidak berubah.
+
 ## Modul Ajar: sinkron ke Neon, ekspor/impor JSON
 - Isian modul ajar kini tersimpan juga di Neon (tabel `modul_ajar`, dibuat otomatis) lewat fungsi `akun-admin`: aksi `maSimpan`, `maBaca`, `maDaftar`, `maHapus`; hanya guru dan admin, tiap pengguna hanya miliknya. Berkas mandiri `functions/akun-admin/src/modul-ajar.js` (tidak tertimpa `gabung-cbt`); `main.js` hanya menambah satu `import` dan satu `if`.
 - Klien: ambil dari server saat dibuka, kirim 1,5 detik setelah mengetik, penguncian versi (409) dengan pilihan pakai server atau timpa, status di bilah atas, tetap jalan offline atau tanpa Neon. Data lokal versi sebelumnya (tanpa penanda sinkron) tidak ditimpa diam-diam.
