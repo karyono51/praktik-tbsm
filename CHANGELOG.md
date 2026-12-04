@@ -1,3 +1,6 @@
+## Observasi UKK: unduh lembar kosong (PDF)
+- Tombol **Lembar kosong** di daftar Observasi UKK: PDF lembar observasi tanpa data (satu lembar atau semua lembar tingkat itu) untuk dicetak dan diisi tangan. Mengikuti sekolah aktif (nama, tahun, kota tanda tangan). `obuPdf` dipecah menjadi `obuPdfLembar` dan `obuPdfFooter`; PDF observasi tersimpan tidak berubah. Berkas: `js/observasi-ukk.js`, `docs-OBSERVASI-UKK.md`.
+
 ## Menu dan Pengaturan dirapikan; panel Tampilan memakai tema terang/gelap
 - Pengelompokan: "Pengaturan" lama menjadi **Sistem dan acuan** (acuan, akun, hapus nilai, log audit, sinkronisasi), dan "Akun dan aplikasi" menjadi **Pengaturan** (Tampilan, ganti sandi, segarkan, perbarui) berikon roda gigi. Key `sys` dan `app` tidak berubah.
 - Laci menu: kelompok tertutup menampilkan subjudul nama menunya, tombol **Buka semua / Tutup semua**, `aria-controls` dan `role="group"`. Cari menu mengenali kata lain (`MENU_KATA`: "password", "tema gelap", "magang"), semua kata harus cocok, Enter membuka hasil pertama, Esc mengosongkan, jumlah hasil ditulis.

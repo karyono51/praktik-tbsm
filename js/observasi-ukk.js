@@ -194,7 +194,7 @@ function obuListView(){
  return '<div class="row sb"><div><h2>Observasi UKK</h2><p class="note">Lembar observasi praktik uji kompetensi keahlian. Hanya untuk Admin dan Guru.</p></div></div>'+  '<label class="f">Rombel / Kelas<select id="oburb"><option value="">Pilih rombel / kelas dulu</option>'+obuRbOpsi().map(function(o){return '<option value="'+esc(o.key)+'"'+(OU.rb===o.key?' selected':'')+'>'+esc(o.nama)+(o.tingkat&&o.tingkat!=='-'&&o.nama!=='Kelas '+o.tingkat?' · Kelas '+esc(o.tingkat):'')+'</option>'}).join('')+'</select></label>'+(!rbOp?'<p class="note">Pilih rombel / kelas terlebih dahulu untuk melihat lembar dan membuat observasi.</p>':'<label class="f">Lembar observasi<select id="obulb">'+lbTampil.map(function(L){return '<option value="'+L.k+'"'+(OU.lembar===L.k?' selected':'')+'>'+esc(L.nama)+'</option>'}).join('')+'</select></label>')+
   (rbOp&&obuTingkat(rbOp)&&!OBU.lembar.some(function(x){return x.tk===obuTingkat(rbOp)})?'<p class="note">Belum ada lembar observasi khusus tingkat '+esc(obuTingkat(rbOp))+'; semua lembar ditampilkan.</p>':'')+(rbOp?'<p class="note">Menampilkan observasi UKK '+esc(rbOp.nama)+(obuTingkat(rbOp)?' (tingkat '+esc(obuTingkat(rbOp))+')':'')+'.</p>':'')+(rbOp?obuInfoCard(OU.lembar)+
   '<div class="stats"><div class="card"><span class="label">Observasi</span><b class="mono">'+L.length+'</b></div><div class="card"><span class="label">Kompeten ke atas</span><b class="mono">'+kom+'</b></div><div class="card"><span class="label">Rata-rata</span><b class="mono">'+avg+'</b></div></div>'+
-  '<div class="row obu-act" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn small primary" data-act="obu-new">+ Observasi baru</button>'+(L.length?'<button type="button" class="btn small" data-act="obu-rekap">Rekap nilai</button><details class="obu-exp"><summary class="btn small">Ekspor</summary><div class="obu-exp-menu"><button type="button" class="btn small" data-act="obu-rekapxls">Rekap nilai (Excel)</button><button type="button" class="btn small" data-act="obu-xls">Rincian aspek (Excel)</button></div></details>':'')+'</div>'+
+  '<div class="row obu-act" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn small primary" data-act="obu-new">+ Observasi baru</button><details class="obu-exp"><summary class="btn small">Lembar kosong</summary><div class="obu-exp-menu"><button type="button" class="btn small" data-act="obu-kosong" data-v="satu">Lembar ini (PDF)</button>'+(lbTampil.length>1?'<button type="button" class="btn small" data-act="obu-kosong" data-v="semua">Semua lembar tingkat ini (PDF)</button>':'')+'</div></details>'+(L.length?'<button type="button" class="btn small" data-act="obu-rekap">Rekap nilai</button><details class="obu-exp"><summary class="btn small">Ekspor</summary><div class="obu-exp-menu"><button type="button" class="btn small" data-act="obu-rekapxls">Rekap nilai (Excel)</button><button type="button" class="btn small" data-act="obu-xls">Rincian aspek (Excel)</button></div></details>':'')+'</div>'+
   (L.length>3?'<label class="f">Cari<input id="obuq" type="search" value="'+esc(OU.q)+'" placeholder="Nama siswa, kelas, penguji"></label>':'')+
   '<div class="jobs">'+(cards||'<div class="card"><p class="muted">'+(L.length?'Tidak ada observasi yang cocok.':'Belum ada observasi. Ketuk <b>+ Observasi baru</b> untuk mulai.')+'</p></div>')+'</div>':'')+
   '<p class="note">'+(admin?'Admin melihat semua observasi.':'Anda hanya melihat observasi yang Anda isi sendiri.')+' '+(Cloud.on?'Data tersinkron ke Appwrite.':'Data tersimpan di peramban ini.')+'</p>';
@@ -294,8 +294,28 @@ function obuTglPanjang(t){
    Penguji 1 = nama akun yang mengisi (login), Penguji 2 = Tim AHASS. */
 function obuPdf(id){
  var r=(S.observasi||[]).find(function(x){return x.id===id});if(!r||r.tipe!=='ukk'||!needP())return;
- var p=obsPay(r),lk=obuKey(r),LB=obuLb(lk),h=obuHitung(p,lk),m=uoMeta(lk,uoSek(r.guruId)),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
- var tempat=m.tempat,tgl=obuTglPanjang(r.tanggal),paket='P'+String(m.paket),pg1=p.penguji||r.pengamat||'',pg2=m.penguji2,kat=obuKat(r.skor);
+ var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),lk=obuKey(r),m=obuPdfLembar(doc,r,false,lk);
+ obuPdfFooter(doc,m);
+ doc.save('Observasi_UKK_'+lk+'_'+slug(r.guru||'siswa')+'_'+r.tanggal+'.pdf');
+}
+/* Lembar kosong untuk dicetak (tanpa data tersimpan): satu atau beberapa lembar dalam satu PDF, tiap lembar mulai di halaman baru. */
+function obuPdfKosong(ks){
+ if(!needP())return;
+ ks=(ks||[]).filter(function(k){return OBU.lb[k]});if(!ks.length)return;
+ var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),m;
+ ks.forEach(function(k,i){if(i)doc.addPage();m=obuPdfLembar(doc,{id:'',guru:'',kelas:'',tanggal:'',skor:0,tipe:'ukk'},true,k)});
+ obuPdfFooter(doc,m);
+ doc.save('Lembar_Observasi_UKK_Kosong_'+(ks.length>1?'semua_lembar':ks[0])+'.pdf');
+}
+function obuPdfFooter(doc,m){
+ var W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),paket='P'+String(m.paket),np=doc.getNumberOfPages();
+ for(var pg=1;pg<=np;pg++){doc.setPage(pg);doc.setFont('helvetica','normal').setFontSize(8).setTextColor(0);
+  doc.text(paket+'-'+m.tahun,14,H-8);doc.text('Hak Cipta pada Kemendikdasmen',W/2,H-8,{align:'center'});doc.text('PP. '+pg+'/'+np,W-14,H-8,{align:'right'})}
+}
+function obuPdfLembar(doc,r,kosong,lk){
+ var p=kosong?{v:2,nilai:{},lvl:{},cat:{},nis:'',catatan:'',penguji:''}:obsPay(r),LB=obuLb(lk),h=obuHitung(p,lk),m=uoMeta(lk,kosong?'':uoSek(r.guruId)),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+ var DOT='……………………………';
+ var tempat=m.tempat,tgl=kosong?'……………………… 20….':obuTglPanjang(r.tanggal),paket='P'+String(m.paket),pg1=p.penguji||r.pengamat||'',pg2=m.penguji2,kat=obuKat(r.skor);
  /* Kop */
  doc.setLineWidth(.3).rect(14,10,44,9);
  doc.setFont('helvetica','normal').setFontSize(9).text('RAHASIA',36,16,{align:'center'});
@@ -309,7 +329,7 @@ function obuPdf(id){
  /* Identitas */
  doc.autoTable({startY:70,theme:'plain',styles:{fontSize:10,cellPadding:1,textColor:0},columnStyles:{0:{cellWidth:48}},body:[
   ['Satuan Pendidikan',': '+m.satuan],['Kompetensi Keahlian',': '+m.konsentrasi],['Kode',': '+m.kode],['Alokasi Waktu',': '+m.waktu],['Bentuk',': '+m.bentuk],
-  ['Tipe kendaraan',': '+m.kendaraan],['Judul tugas',': '+m.judul],['Nama Peserta',': '+(r.guru||'………………………………')],['Kelas',': '+r.kelas],['Tanggal',': '+tgl]]});
+  ['Tipe kendaraan',': '+m.kendaraan],['Judul tugas',': '+m.judul],['Nama Peserta',': '+(r.guru||DOT)],['Kelas',': '+(r.kelas||(kosong?'………………':''))],['Tanggal',': '+tgl]]});
  var y=doc.lastAutoTable.finalY+4;
  doc.setFontSize(10).text('Nomor Peserta (NIS)',14,y+4);
  var nis=String(p.nis||'').toUpperCase().replace(/\s/g,''),bx=62,bw=6.5;
@@ -331,7 +351,7 @@ function obuPdf(id){
  /* Ringkasan dan catatan */
  if(y>H-30){doc.addPage();y=20}
  if(h.v2){doc.setFont('helvetica','normal').setFontSize(8).setTextColor(90).text('Rentang nilai: Belum Kompeten (<61) | Cukup Kompeten (61-74) | Kompeten (75-90) | Sangat Kompeten (91-100)',14,y+2);y+=6}
- doc.setFont('helvetica','normal').setFontSize(9).setTextColor(0).text((h.v2?'Jumlah nilai '+h.sum+' / '+h.n+' aspek = '+r.skor:'Kompeten '+h.kom+' dari '+h.n+' aspek = '+r.skor)+'. Kesimpulan: '+kat.toUpperCase()+'.',14,y+3);
+ doc.setFont('helvetica','normal').setFontSize(9).setTextColor(0).text(kosong?'Jumlah nilai ………… / '+h.n+' aspek = …………. Kesimpulan: ………………………………….':(h.v2?'Jumlah nilai '+h.sum+' / '+h.n+' aspek = '+r.skor:'Kompeten '+h.kom+' dari '+h.n+' aspek = '+r.skor)+'. Kesimpulan: '+kat.toUpperCase()+'.',14,y+3);
  if(p.catatan){var lines=doc.splitTextToSize('Catatan: '+p.catatan,W-28);doc.text(lines,14,y+9);y+=lines.length*4.5}
  y+=14;
  /* Pengesahan: NILAI kiri, PENGUJI kanan (Penguji 1 dan Penguji 2 berdampingan) */
@@ -339,8 +359,12 @@ function obuPdf(id){
  var bh=52,lx=14,lw=78,rx=W-14-86,rw=86,mid=rx+rw/2;
  doc.setFont('helvetica','bold').setFontSize(10).text('NILAI',lx+lw/2,y+6,{align:'center'});
  doc.rect(lx,y,lw,bh).line(lx,y+10,lx+lw,y+10);
- var pk=uoPaket(r);
- if(pk&&pk.nilai!=null){
+ var pk=kosong?null:uoPaket(r);
+ if(kosong){
+  doc.setFont('helvetica','normal').setFontSize(8).text('Nilai akhir = jumlah nilai semua aspek / '+h.n,lx+lw/2,y+20,{align:'center'});
+  doc.setFontSize(10).text('Nilai : …………………',lx+lw/2,y+30,{align:'center'});
+  doc.text('Kesimpulan : ……………………………',lx+lw/2,y+40,{align:'center'});
+ }else if(pk&&pk.nilai!=null){
   doc.setFont('helvetica','bold').setFontSize(16).text(String(pk.nilai),lx+lw/2,y+22,{align:'center'});
   doc.setFont('helvetica','normal').setFontSize(10).text(obuKat(pk.nilai),lx+lw/2,y+30,{align:'center'});
   doc.setFontSize(8).text('Nilai paket',lx+lw/2,y+39,{align:'center'});
@@ -357,14 +381,10 @@ function obuPdf(id){
  doc.text('Penguji 2',mid+rw/4,y+17,{align:'center'});doc.line(mid+4,y+38,rx+rw-4,y+38);
  doc.setFontSize(8.5);
  /* nama penguji tepat di atas garis tanda tangan; baris kedua (nama panjang) naik ke atas */
- var n1=doc.splitTextToSize(pg1||'-',rw/2-8).slice(0,2),n2=doc.splitTextToSize(pg2,rw/2-8).slice(0,2);
+ var n1=doc.splitTextToSize(pg1||(kosong?'(……………………………)':'-'),rw/2-8).slice(0,2),n2=doc.splitTextToSize(pg2,rw/2-8).slice(0,2);
  doc.text(n1,rx+rw/4,y+36.5-(n1.length-1)*4,{align:'center'});
  doc.text(n2,mid+rw/4,y+36.5-(n2.length-1)*4,{align:'center'});
- /* Footer: kiri paket-tahun pelajaran, tengah hak cipta, kanan PP. halaman/jumlah halaman */
- var np=doc.getNumberOfPages();
- for(var pg=1;pg<=np;pg++){doc.setPage(pg);doc.setFont('helvetica','normal').setFontSize(8).setTextColor(0);
-  doc.text(paket+'-'+m.tahun,14,H-8);doc.text('Hak Cipta pada Kemendikdasmen',W/2,H-8,{align:'center'});doc.text('PP. '+pg+'/'+np,W-14,H-8,{align:'right'})}
- doc.save('Observasi_UKK_'+lk+'_'+slug(r.guru||'siswa')+'_'+r.tanggal+'.pdf');
+ return m;
 }
 function obuXls(){
  if(!needX())return;var all=obuVisible().slice().sort(function(a,b){return String(a.tanggal).localeCompare(String(b.tanggal))||a.ts-b.ts});
@@ -450,6 +470,7 @@ document.addEventListener('click',function(e){
  else if(a==='obu-save'&&OU.d)obuSave();
  else if(a==='obu-del')obuDelete(v);
  else if(a==='obu-pdf')obuBusy(b,function(){obuPdf(v)});
+ else if(a==='obu-kosong'){var d3=b.closest('details.obu-exp');if(d3)d3.removeAttribute('open');obuBusy(b,function(){obuPdfKosong(v==='semua'?obuLembarTampil().map(function(x){return x.k}):[OU.lembar])})}
  else if(a==='obu-xls'){var d1=b.closest('details.obu-exp');if(d1)d1.removeAttribute('open');obuBusy(b,obuXls)}
  else if(a==='obu-next')obuKeBelum();
  else if(a==='obu-rekap'){OU.mode='rekap';render();window.scrollTo(0,0)}

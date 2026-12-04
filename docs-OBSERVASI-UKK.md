@@ -153,3 +153,9 @@ Unit UKK-X-1 dan UKK-XI-1 memiliki prasyarat praktik sebelum siswa memulai unit 
 
 **Verifikasi angka.** Supra Fit 0,05 ± 0,02 mm mengacu ke tabel setelan klep Honda (Buku Pedoman Reparasi AHASS, dikutip situs dealer). Smash 0,07 mm bersumber dari daftar sekunder (Moladin); toleransi ± 0,02 mm adalah asumsi. **Cocokkan ke buku manual Suzuki Smash sebelum dipakai untuk UKK.** Untuk mengubah angka: `js/ukk-aturan.js` (kunci `UKK-XI-3-3`, `-4`, `-6`), teks standar di `js/data.js` (unit `UKK-XI-3`), soal di `js/ukk-gerbang.js` (kunci `UKK-XI-3`), dan keterangan lembar `klep11b` di `js/observasi-ukk.js`. Standar tiap butir juga dapat diubah dari editor unit.
 - Uji: `tools/uji-ukk-xi2-xi3.mjs` (38). Uji `uji-ukk-xi1.mjs` dan `uji-observasi-editor.mjs` disesuaikan (8 unit UKK, 8 lembar bawaan).
+
+## Lembar kosong (PDF)
+- Di daftar Observasi UKK (setelah rombel dipilih), tombol **Lembar kosong** di samping **+ Observasi baru**: **Lembar ini (PDF)** atau **Semua lembar tingkat ini (PDF)** (satu PDF, tiap lembar mulai di halaman baru).
+- Format sama dengan PDF observasi (kotak RAHASIA dan Paket, 13 kotak NIS, tabel aspek, kotak NILAI dan PENGUJI, footer), tetapi nama, kelas, tanggal, nilai, kesimpulan, dan tanda tangan dikosongkan untuk diisi tangan. Tidak ada data yang disimpan.
+- Nama sekolah, kode, tahun pelajaran, dan kota tanda tangan mengikuti sekolah aktif (Darul Fatwa: Sumedang, Medina: Bandung). Penguji 2 tetap Tim AHASS.
+- Kode: `obuPdfKosong` di `js/observasi-ukk.js`; `obuPdf` dipecah menjadi `obuPdfLembar` dan `obuPdfFooter` (isi PDF observasi tersimpan tidak berubah).
