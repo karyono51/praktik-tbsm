@@ -20,7 +20,7 @@ Pilih lembar lewat kolom **Lembar observasi** di atas daftar, lalu ketuk **+ Obs
 
 ## Isi lembar
 - Identitas: nama siswa (pilih dari akun Siswa atau ketik manual), NIS, kelas, tanggal, penguji.
-- Tiap lembar terdiri dari 4 bagian (A Persiapan 4, B Proses kerja sesuai lembar, C K3 dan lingkungan 3, D Hasil dan waktu 3). Tiap aspek dinilai dengan skala **1-4** (lihat bagian Penilaian), dengan keterangan opsional. Spesifikasi (mis. 13,0-13,2 V, idle 1.700 ± 100 rpm) tampil sebagai petunjuk di bawah aspek.
+- Tiap lembar terdiri dari 4 bagian (A Persiapan 4, B Proses kerja sesuai lembar, C K3 dan lingkungan 3, D Hasil dan waktu 3). Tiap aspek dinilai dengan skala **1-4** (lihat bagian Penilaian), dengan keterangan opsional. Spesifikasi (mis. 12,3-12,8 V, idle 1.700 ± 100 rpm) tampil sebagai petunjuk di bawah aspek.
 ## Penilaian (skala 1-4)
 Untuk setiap aspek penguji memilih tombol **1-4**, lalu mengisi **nilai** sesuai rentang skala yang dipilih. Di bawah tombol tampil keterangan rentang, dan kolom nilai menolak angka di luar rentang.
 

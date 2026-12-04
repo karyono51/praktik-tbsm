@@ -9,15 +9,15 @@
      {r:[a,b]} rentang | {min:x} batas minimal | {max:x} batas maksimal | {v:x,tol:%} nilai tetap dengan toleransi | {a:[x,y],tol:%} salah satu dari beberapa nilai.
      Nilai tepat di batas dianggap Sesuai. h = petunjuk isian, tk = butir campuran. Butir tanpa aturan = tanpa angka. */
 var UKK_ATURAN={
- 'UKK-1-0':{p:[{r:[13,13.2]}],h:'Tegangan (V)'},
- 'UKK-1-1':{p:[{a:[0.8,0.9],tol:5}],h:'Volume (L)'},
- 'UKK-1-2':{p:[{a:[0.12,0.14],tol:5}],h:'Volume (L)'},
+ 'UKK-1-0':{p:[{r:[12.3,12.8]}],h:'Tegangan (V)'},
+ 'UKK-1-1':{p:[{v:0.8,tol:5}],tk:1,h:'Volume (L), level, dan kondisi oli'},
+ 'UKK-1-2':{p:[{v:0.12,tol:5}],tk:1,h:'Volume (L) dan kondisi oli'},
  'UKK-1-4':{p:[{v:0.51,tol:5}],tk:1,h:'Volume (L) dan level'},
  'UKK-1-5':{p:[{r:[0.08,0.12]},{r:[0.22,0.26]}],h:'IN; EX (mm)'},
- 'UKK-1-7':{p:[{r:[0.8,0.9]}],tk:1,h:'Celah (mm) dan tipe busi'},
+ 'UKK-1-7':{p:[{r:[0.8,0.9]}],tk:1,h:'Celah (mm) dan kondisi busi'},
  'UKK-1-8':{p:[{r:[1600,1800]}],h:'Putaran (rpm)'},
  'UKK-1-9':{p:[{r:[2,6]}],h:'Jarak main (mm)'},
- 'UKK-1-10':{p:[{v:294,tol:5},{min:98}],tk:1,h:'Tekanan (kPa); aliran (cm³/10 detik); bocor atau tidak'},
+ 'UKK-1-10':{p:[{v:294,tol:5}],tk:1,h:'Tekanan (kPa); bocor atau tidak'},
  'UKK-2-1':{p:[{min:17.5}],h:'Lebar (mm)'},
  'UKK-2-2':{p:[{min:17.3}],h:'Diameter (mm)'},
  'UKK-2-3':{p:[{min:2}],tk:1,h:'Tebal kanvas (mm) dan kondisi pegas'},
@@ -25,6 +25,7 @@ var UKK_ATURAN={
  'UKK-2-7':{p:[{min:124.7}],tk:1,h:'Panjang bebas (mm) dan kekenduran'},
  'UKK-3-0':{p:[{r:[25,35]}],tk:1,h:'Kekenduran (mm) dan kondisi sprocket'},
  'UKK-3-1':{p:[{r:[10,20]}],h:'Jarak main (mm)'},
+ 'UKK-3-2':{p:[{min:2}],h:'Tebal kampas (mm)'},
  'UKK-3-3':{p:[{min:3},{max:0.3}],h:'Tebal (mm); keolengan (mm)'},
  'UKK-3-6':{p:[{r:[20,30]}],h:'Jarak main (mm)'},
  'UKK-3-8':{p:[{r:[20,30]}],h:'Jarak main (mm)'},
