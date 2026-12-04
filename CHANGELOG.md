@@ -1,3 +1,8 @@
+## Absen selfie: cegah absen ganda, rapikan daftar harian
+- `js/absen-selfie.js`, `js/pkl.js`: ketukan Kirim berulang saat pengiriman masih berjalan kini diabaikan (`AKS.kirim`, `PK.kirim`). Sebelumnya satu siswa bisa tercatat Masuk 2-3 kali dalam menit yang sama bila jaringan lambat. Bila pengiriman gagal, muncul pesan dan siswa bisa mengirim lagi.
+- `css/absen-selfie.css`: pada daftar selfie harian, kolom nama minimal 150 px; foto turun ke baris berikutnya bila tidak muat (nama tidak lagi terpotong per kata saat ada banyak foto).
+- Data ganda yang sudah tercatat sebelumnya tidak diubah.
+
 ## Selfie dan foto bukti lewat kamera langsung (tanpa galeri ponsel)
 - `js/lkpd-drive.js`: `ldOpenCam(cb, mode)` menerima mode `'user'` untuk kamera depan (selfie, pratinjau dicerminkan); bawaan tetap kamera belakang (foto bukti). Hasil dibungkus File dengan `lastModified` saat dipotret, sehingga cek "selfie harus baru" tetap lolos. Input cadangan (`capture`) mengikuti kamera yang diminta.
 - `js/absen-selfie.js` (Absen selfie kelas) dan `js/pkl.js` (Absen PKL): tombol Ambil selfie / Ambil foto kini membuka kamera langsung di aplikasi: masuk/pulang memakai kamera depan, foto surat/bukti memakai kamera belakang. Foto tidak disimpan ke galeri, jadi tetap bisa saat memori ponsel hampir penuh. Bila kamera langsung tidak tersedia (izin ditolak, bukan https), otomatis jatuh ke aplikasi kamera perangkat seperti sebelumnya.

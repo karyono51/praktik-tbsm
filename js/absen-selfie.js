@@ -147,7 +147,9 @@ function aksFotoDipilih(inp){
   aksRenderSiswa();
  });
 }
+/* AKS.kirim: penjaga ketukan ganda. Selama pengiriman berjalan, ketukan Kirim berikutnya diabaikan (sebelumnya bisa tercatat masuk 2-3 kali). */
 function aksKirim(){
+ if(AKS.kirim)return;
  var f=AKS.f||{},me=S.user,st=aksSetSiswa(),t=pkToday(),tipe=f.tipe,hadir=tipe==='masuk'||tipe==='pulang';
  var gagal=function(m){AKS.msg=m;aksRenderSiswa()};
  if(actRole()!=='siswa')return gagal('Absen selfie hanya bisa diisi oleh siswa.');
@@ -171,7 +173,8 @@ function aksKirim(){
   var jam=pkJam();
   var o={id:uid(),sid:me.id,nama:me.nama,kelas:me.kelas||'',rb:st.rb,rn:st.rn||'',tanggal:t,jam:jam,tipe:tipe,foto:f.foto||'',cat:String(f.cat||'').trim(),lokasi:lok,
    lat:g?+g.lat.toFixed(5):null,lng:g?+g.lng.toFixed(5):null,acc:g?g.acc:null,jarak:jarak,telat:tipe==='masuk'&&aksTelat(jam,st.jamMasuk)};
-  pkPut('absenkelas',o).then(function(ok){toast(ok?'Absen '+AKS_TIPE[tipe].toLowerCase()+' tercatat.':'Absen tersimpan di perangkat, akan dikirim saat online.');aksTutup()});
+  AKS.kirim=1;
+  pkPut('absenkelas',o).then(function(ok){AKS.kirim=0;toast(ok?'Absen '+AKS_TIPE[tipe].toLowerCase()+' tercatat.':'Absen tersimpan di perangkat, akan dikirim saat online.');aksTutup()},function(e){AKS.kirim=0;toast('Absen gagal dikirim. Coba lagi.')});
  };
  if(zona&&(!AKS.gps||(AKS.gps.t&&Date.now()-AKS.gps.t>90000))){
   if(!navigator.geolocation)return gagal('Perangkat tidak mendukung lokasi.');

@@ -565,7 +565,9 @@ function pkGpsSegar(cb){
  navigator.geolocation.getCurrentPosition(function(p){PK.gps={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};PK.gpsMsg='';cb()},
   function(){PK.gps=null;PK.gpsMsg='Lokasi tidak tersedia. Aktifkan izin lokasi agar kehadiran tercatat di tempat PKL.';cb()},{enableHighAccuracy:true,timeout:12000,maximumAge:0});
 }
+/* PK.kirim: penjaga ketukan ganda (lihat aksKirim) */
 function pkAbsenKirim(){
+ if(PK.kirim)return;
  var f=PK.f||{},me=S.user,tg=pkTugasSiswa(me.id),t=pkToday(),tipe=f.tipe,hadir=tipe==='masuk'||tipe==='pulang',needFoto=pkFotoWajib(tipe);
  if(hadir&&f.foto&&!f.fotoLangsung){f.foto='';PK.msg='Ambil selfie langsung dari kamera.';return render()}
  if(actRole()!=='siswa'){PK.msg='Absen PKL hanya bisa diisi oleh siswa.';return render()}
@@ -588,7 +590,8 @@ function pkAbsenKirim(){
   }
   var o={id:uid(),sid:me.id,nama:me.nama,kelas:me.kelas||'',tanggal:t,jam:pkJam(),tipe:tipe,foto:f.foto||'',cat:String(f.cat||'').trim(),tempatId:tg.tempatId,lokasi:lok,
    lat:g?+g.lat.toFixed(5):null,lng:g?+g.lng.toFixed(5):null,acc:g?g.acc:null,jarak:jarak};
-  pkPut('absen',o).then(function(ok){PK.mode='list';PK.f=null;PK.msg='';toast(ok?'Absen '+PK_TIPE[tipe].toLowerCase()+' tercatat.':'Absen tersimpan di perangkat, akan dikirim saat online.');render()});
+  PK.kirim=1;
+  pkPut('absen',o).then(function(ok){PK.kirim=0;PK.mode='list';PK.f=null;PK.msg='';toast(ok?'Absen '+PK_TIPE[tipe].toLowerCase()+' tercatat.':'Absen tersimpan di perangkat, akan dikirim saat online.');render()},function(e){PK.kirim=0;toast('Absen gagal dikirim. Coba lagi.')});
  };
  if(cek&&(!PK.gps||(PK.gps.t&&Date.now()-PK.gps.t>90000)))return pkGpsSegar(lanjut);
  lanjut();

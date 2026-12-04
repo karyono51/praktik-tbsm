@@ -16,6 +16,7 @@
 .aks-tab th,.aks-tab td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
 .aks-tab th:first-child,.aks-tab td:first-child{text-align:left;white-space:normal;min-width:120px}
 .aks-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.aks-row>.grow{min-width:150px}
 .aks-th{width:52px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:zoom-in}
 .aks-act{display:flex;gap:6px;flex-wrap:wrap}
 /* lembar pilihan (js/bank-pilihan.js), dialog, dan toast dibuka di atas lembar absen selfie (z-index 3000); tanpa ini dropdown Rombel dan "Absen di luar zona" tampil di belakang lembar dan tidak bisa dipilih */
