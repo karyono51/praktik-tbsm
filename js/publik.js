@@ -154,6 +154,11 @@ function tekHtml(){
  var C=[['','Semua'],['injeksi','Injeksi'],['listrik','Listrik'],['keselamatan','Keselamatan'],['pintar','Pintar']];
  return '<h2 class="pb-h" id="teknologi">Bedah teknologinya<small>Semuanya berpusat pada komputer dan sensor yang mengatur kerja motor. Ini yang paling mengubah cara kerja bengkel, dan apa yang perlu kamu tahu.</small></h2><div class="pb-tkc" role="group" aria-label="Saring teknologi">'+C.map(function(c,i){return '<button type="button" data-pb="tkf" data-v="'+c[0]+'" aria-pressed="'+(i===0)+'">'+c[1]+'</button>'}).join('')+'</div><div class="pb-tkl">'+TEK.map(function(t){return '<article class="pb-tk" data-c="'+t[0]+'"><h3>'+t[1]+'</h3><p>'+t[2]+'</p><p class="bn"><b>Buat bengkel:</b> '+t[3]+'</p></article>'}).join('')+'</div><p class="note">Ringkasan umum. Fitur beda-beda tiap model dan tahun, dan belum tentu memuat rilis paling baru. Untuk yang pasti, cek buku manual atau dealer resmi.</p>';
 }
+/* form masuk di beranda profil utama (tanpa ?s=): memakai penangan submit login yang sama dengan layar masuk lama */
+function loginHtml(){
+ var c=!!(window.Cloud&&Cloud.on);
+ return '<h2 class="pb-h" id="pb-masuk">Masuk<small>Untuk guru, siswa, penguji eksternal UKK, dan pengawas sekolah.</small></h2><form class="card pb-lg" id="pb-login" data-form="login"><label class="f">'+(c?'Email':'Username atau email')+'<input name="id" '+(c?'type="email" ':'')+'required autocomplete="username"></label><label class="f">Kata sandi<input name="pw" type="password" required autocomplete="current-password"></label>'+(A.err?'<p class="err" role="alert">'+esc(A.err)+'</p>':'')+'<button class="btn primary" type="submit">Masuk</button></form>';
+}
 function profilHtml(){
  var fokus=['Praktik','Penilaian kompetensi','Alat bantu bengkel'].map(function(x){return '<li>'+x+'</li>'}).join('');
  return '<section class="pb-prof" aria-labelledby="pb-pj"><figure class="pb-foto"><img src="assets/kang-nono.jpg" width="1000" height="558" alt="Figur karikatur Kang Nono berseragam bengkel, memegang kunci T di depan mesin motor dan kotak perkakas" loading="lazy" decoding="async"></figure><header class="pb-pk"><div><h2 id="pb-pj">Kang Nono, orang di balik Pakar1501</h2><p class="role"><b>Karyono, S.T.</b>Guru Teknik Bisnis Sepeda Motor</p></div></header>'+
@@ -179,12 +184,12 @@ function pub(){
   '<h2 class="pb-h">Tips rawat dan hemat BBM<small>Geser untuk melihat semua. Praktis untuk sehari-hari.</small></h2><ul class="pb-tips">'+TIPS.map(function(x,i){return '<li><em>'+(i+1)+'</em><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join('')+'</ul>'+
   '<h2 class="pb-h">Panduan lengkap<small>Bisa dibaca tanpa login</small></h2><ul class="pb-nav">'+PAGES.map(function(x){return '<li><a href="'+x[0]+'"><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+svg(IC.panah,18)+'</a></li>'}).join('')+'</ul>'+
   '<h2 class="pb-h">Pertanyaan umum</h2><div class="pb-faq">'+FAQ.map(function(x){return '<details class="pb-fq" name="pb-faq"><summary><span>'+x[0]+'</span><i class="pb-pl" aria-hidden="true"></i></summary><p>'+x[1]+'</p></details>'}).join('')+'</div>'+
-  (k?'<h2 class="pb-h">Sekolah</h2>'+sek:profilHtml())+'</main>'+
+  (k?'<h2 class="pb-h">Sekolah</h2>'+sek:loginHtml()+profilHtml())+'</main>'+
   '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button>'+pasang+'<a class="btn small" href="tentang.html">Tentang aplikasi</a></div><p class="note">'+(k?'© 2026 '+k.nama+' | supported by @pakar1501':'© 2026 Karyono, S.T. · Pakar1501 · Kang Nono')+'</p></footer></div>'+sheet()
 }
 
 /* ---------- pasang ke layar: viewLogin lama dipakai sebagai layar masuk ---------- */
-function masuk(){return location.hash==='#masuk'||!!(A&&(A.err||A.reg))}
+function masuk(){return location.hash==='#masuk'||!!(A&&((A.err&&!P.bf)||A.reg))}
 var vl=viewLogin;
 viewLogin=function(){
  if(masuk()){P.tool='';document.body.style.overflow='';return vl().replace('<div class="auth">','<div class="auth"><button type="button" class="pb-back" data-pb="beranda">'+svg(IC.kembali,18)+'Beranda</button>')}
@@ -232,7 +237,7 @@ function bagi(){
 document.addEventListener('click',function(e){
  if(S.user)return;var b=e.target.closest('[data-pb]');if(!b)return;
  var a=b.dataset.pb,v=b.dataset.v;
- if(a==='masuk'){location.hash='masuk'}
+ if(a==='masuk'){var lf=document.getElementById('pb-login');if(lf&&!P.tool){var rm0=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;lf.scrollIntoView({behavior:rm0?'auto':'smooth',block:'center'});var fi=lf.querySelector('input');if(fi)setTimeout(function(){try{fi.focus({preventScroll:true})}catch(e){}},450)}else location.hash='masuk'}
  else if(a==='beranda'){history.replaceState(history.state,'',location.pathname+location.search);render();window.scrollTo(0,0)}
  else if(a==='tool')buka(v);
  else if(a==='tkf'){Array.prototype.forEach.call(document.querySelectorAll('.pb-tkc button'),function(x){x.setAttribute('aria-pressed',String(x===b))});Array.prototype.forEach.call(document.querySelectorAll('.pb-tk'),function(t){t.hidden=!!v&&(' '+t.dataset.c+' ').indexOf(' '+v+' ')<0})}
@@ -274,12 +279,13 @@ window.addEventListener('popstate',function(){if(P.tool&&!(history.state&&histor
 window.addEventListener('hashchange',function(){if(!S.user){render();window.scrollTo(0,0)}});
 /* animasi masuk beranda pribadi: bagian muncul bertahap saat digulir (dilewati bila pengguna meminta gerak dikurangi) */
 var AN={t:0};
+document.addEventListener('submit',function(e){if(e.target&&e.target.getAttribute&&e.target.getAttribute('id')==='pb-login')P.bf=1},true);
 function anim(){
  var r=document.querySelector('.pb-pribadi');if(!r||r.getAttribute('data-an'))return;
- r.setAttribute('data-an','1');
+ r.setAttribute('data-an','1');if(P.bf)return;
  if(!('IntersectionObserver' in window)||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
  try{
-  var l=r.querySelectorAll('.pb-h,.pb-tkc,.pb-tk,.pb-find,.pb-gj,.pb-nav,.pb-faq details,.pb-prof>*,.pb-pribadi .note');if(!l.length)return;
+  var l=r.querySelectorAll('.pb-h,.pb-tkc,.pb-tk,.pb-find,.pb-gj,.pb-nav,.pb-faq details,.pb-prof>*,.pb-lg,.pb-pribadi .note');if(!l.length)return;
   var io=new IntersectionObserver(function(en){var n=0;en.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;e.style.setProperty('--d',Math.min(n++,5)*70+'ms');e.classList.add('in');io.unobserve(e)})},{rootMargin:'0px 0px -6% 0px',threshold:.06});
   r.classList.add('an');
   for(var i=0;i<l.length;i++){l[i].classList.add('rv');io.observe(l[i])}

@@ -242,3 +242,8 @@ body:has(.pb-pribadi){background:#F6F7F8}
 .pb-pribadi{overflow-x:clip}
 .pb-pribadi .pb-pts{gap:6px;flex-wrap:nowrap}
 .pb-pribadi .pb-pts li{padding:6px 10px;font-size:12px;gap:4px;white-space:nowrap}
+
+/* ---- form masuk di beranda profil utama ---- */
+.pb-pribadi .pb-lg{display:flex;flex-direction:column;gap:12px;margin:0 2px;padding:18px;border-radius:14px;box-shadow:none}
+.pb-pribadi .pb-lg .btn{min-height:48px;border-radius:99px;background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.pb-pribadi .pb-lg input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}

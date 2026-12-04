@@ -31,7 +31,7 @@ ctx.window.document = doc; vm.createContext(ctx);
 vm.runInContext(js, ctx);
 let h = ctx.viewLogin();
 ok(h.includes('<main>') && h.includes('kamus-otomotif.html') && h.includes('<details '), 'beranda semantik: main, tautan panduan, FAQ');
-ok(/class="pb( pb-pribadi)?"/.test(h) && !h.includes('<form'), 'awal: beranda publik, bukan formulir login');
+ok(/class="pb( pb-pribadi)?"/.test(h) && (h.match(/<form/g) || []).length <= 1 && !h.includes('name="nama"'), 'awal: beranda publik hanya memuat form masuk (tanpa formulir daftar)');
 ok(['kalk', 'siap', 'gejala', 'kamus'].every((t) => h.includes('data-v="' + t + '"')), 'empat alat bantu tampil');
 ok(h.includes('data-pb="masuk"') && !h.includes('google.com/maps') && !h.includes('Anak sekolah') && !h.includes('class="pb-sk"'), 'beranda pribadi: tombol Masuk ada; bagian "Anak sekolah?" dan kartu sekolah dihapus');
 ok(h.includes('assets/kang-nono.jpg') && fs.existsSync(root + '/assets/kang-nono.jpg'), 'profil Kang Nono: foto figur tampil dan berkasnya ada');

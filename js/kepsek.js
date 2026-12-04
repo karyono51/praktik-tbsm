@@ -11,6 +11,9 @@
  PERM.kepsek=['nilai','observasi','observasi-semua','akademik'];
  URUT=['admin','kepsek','guru','siswa'];
  function kp(){return typeof isLihat==='function'&&isLihat()}
+ /* Pengawas Sekolah: hanya-lihat, kecuali mengisi Observasi guru (supervisi); penulisan lain tetap ditolak */
+ function pgs(){try{return actRole()==='pengawassek'}catch(e){return false}}
+ function obsOk(col){return pgs()&&col==='observasi'}
  function tolak(){var e=new Error(MSG);e.code=403;return e}
 
  /* 1. Penulisan dokumen ke Appwrite */
@@ -21,13 +24,13 @@
    var db=this.db;if(!db)return;
    ['createDocument','updateDocument','deleteDocument'].forEach(function(m){
     var f=db[m];if(typeof f!=='function')return;
-    db[m]=function(){if(kp())return Promise.reject(tolak());return f.apply(db,arguments)};
+    db[m]=function(){if(kp()&&!obsOk(arguments[1]))return Promise.reject(tolak());return f.apply(db,arguments)};
    });
   };
   var f0=Cloud.flush;
-  Cloud.flush=function(){if(kp())return Promise.resolve();return f0.apply(this,arguments)};
+  Cloud.flush=function(){if(kp()&&!pgs())return Promise.resolve();return f0.apply(this,arguments)};
   var r0=Cloud.remove;
-  Cloud.remove=function(){if(kp()){toast(MSG);return Promise.resolve(false)}return r0.apply(this,arguments)};
+  Cloud.remove=function(col){if(kp()&&!obsOk(col)){toast(MSG);return Promise.resolve(false)}return r0.apply(this,arguments)};
  }
 
  /* 2. Fungsi server: hanya aksi baca */
@@ -50,6 +53,7 @@
  var ACT_TULIS=/(hapus|delete|simpan|save|tambah|add|baru|new|impor|imp[a-z]*apply|reset|edit|ubah|kkm|setpw|nonaktif|salin|ganda|submit|kirim|akhiri)/i;
  function blok(e){
   if(!kp())return;
+  if(pgs()&&S.tab==='observasi')return;
   var t=e.target&&e.target.closest?e.target.closest('[data-bs],[data-act]'):null;if(!t)return;
   var bs=t.getAttribute('data-bs'),ac=t.getAttribute('data-act');
   var tulis=(bs&&BS_TULIS.test(bs))||(ac&&!ACT_BOLEH.test(ac)&&ACT_TULIS.test(ac));

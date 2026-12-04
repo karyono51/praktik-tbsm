@@ -12,6 +12,7 @@ function boot(peran) {
   const rows = ['beranda', 'rekap', 'observasi', 'observasi-siswa', 'lkpd:X', 'kelas:XII', 'akun', 'observasi-ukk', 'acuan'].map((v) => ({ ...el('srow'), attrs: { 'data-v': v } }));
   const sb = { querySelectorAll: (q) => q.startsWith('.srow') ? rows : [] };
   const ctx = { S: { user: { id: 'u1', peran }, act: peran, tab: 'beranda' }, document: { querySelector: () => sb }, console };
+  ctx.window = ctx; ctx.obsBoleh = () => true;
   ctx.render = function () { ctx.dirender = ctx.S.tab; };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'js/core.js'), 'utf8').split('\n').filter((l) => /^(var PERAN|var PERM|var URUT|function (roleList|hasRole|actRole|can|isLihat)\b)/.test(l)).join('\n'), ctx);
@@ -29,6 +30,8 @@ T('pengawas sekolah: hanya-lihat', b.ctx.isLihat() === true);
 T('pengawas sekolah: melihat semua observasi, tidak mengelola akun', b.ctx.can('observasi-semua') && !b.ctx.can('akun') && !b.ctx.can('hapus'));
 T('pengawas sekolah: menu tidak diubah', b.rows.every((r) => !r.removed) && b.ctx.dirender === 'beranda');
 T('label peran', b.ctx.PERAN.penguji === 'Penguji Eksternal UKK' && b.ctx.PERAN.pengawassek === 'Pengawas Sekolah');
+T('pengawas sekolah: hanya mengubah observasi miliknya', b.ctx.obsBoleh({ pengamatId: 'u1' }) === true && b.ctx.obsBoleh({ pengamatId: 'u9' }) === false);
+b = boot('guru'); T('guru: aturan obsBoleh bawaan tetap', b.ctx.obsBoleh({ pengamatId: 'u9' }) === true);
 b = boot('kepsek'); T('kepala sekolah tetap hanya-lihat', b.ctx.isLihat() === true);
 b = boot('guru'); T('guru tidak hanya-lihat', b.ctx.isLihat() === false);
 console.log(`Uji peran UKK: ${ok} lulus, ${gagal} gagal`); process.exit(gagal ? 1 : 0);

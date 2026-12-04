@@ -9,7 +9,7 @@ Untuk penguji dari DUDI atau LSP yang menilai praktik UKK.
 - Siswa yang dipilih terbatas pada sekolah di akunnya.
 
 ## Pengawas Sekolah (`pengawassek`)
-Hanya-lihat, sama seperti Kepala Sekolah: rekap nilai dan analisis, riwayat latihan, hasil CBT Online, semua observasi (guru, LKPD praktik, UKK), dan Akademik. Semua penulisan data ditolak selama peran aktifnya Pengawas Sekolah (`isLihat()`).
+Hanya-lihat seperti Kepala Sekolah: rekap nilai dan analisis, riwayat latihan, hasil CBT Online, semua observasi (guru, LKPD praktik, UKK), dan Akademik. Satu pengecualian: **boleh mengisi Observasi guru** (supervisi). Ia melihat semua observasi guru, tetapi hanya dapat mengubah atau menghapus yang ia isi sendiri. Observasi LKPD praktik dan Observasi UKK tetap hanya-lihat, begitu pula data lain (`isLihat()` dan `kepsek.js`).
 
 ## Cara membuat akun
 1. Menu **Akun** > tambah akun, centang peran **Penguji Eksternal UKK** atau **Pengawas Sekolah**, pilih sekolah.
@@ -18,3 +18,6 @@ Hanya-lihat, sama seperti Kepala Sekolah: rekap nilai dan analisis, riwayat lati
 
 ## Catatan keamanan
 Seperti peran Kepala Sekolah, pembatasan dijalankan oleh aplikasi, bukan server: label `guru` di Appwrite tetap memberi izin tingkat database. Cocok untuk pengguna tepercaya. Pembatasan di server butuh label khusus dan izin koleksi baru lewat `tools/setup-appwrite.mjs`. Pengawas yang membina dua sekolah memakai satu akun per sekolah.
+
+## Form masuk di beranda profil utama
+Beranda tanpa `?s=` memuat bagian **Masuk** (email dan kata sandi) sebelum profil Kang Nono. Form ini memakai penangan login yang sama dengan layar masuk lama. Tombol **Masuk** di bilah atas menggulir dan memfokuskan form itu. Bila sandi salah, pesan galat tampil di form tanpa berpindah ke layar masuk lama. Tautan `?s=df` dan `?s=medina` tetap memakai layar masuk lama.
