@@ -646,7 +646,7 @@ function pdFilter(im,mode,kec,kon){
  }
  /* levels adaptif: titik hitam dari tinta tergelap di halaman ini (persentil 0,3, dibatasi 0 sampai 70), titik putih 244 (kertas sudah dirata 255),
     gamma lembut 1,2. Dulu hitam 30, putih 238, gamma 2: tinta tipis jadi tebal dan tepi huruf bergerigi, tidak mirip dokumen asli. */
- var aj=mode==='ajaib',hl=new Int32Array(256),bp=0,cb=0,wp=aj?230:244,gm=aj?1.3:1.4,pth=aj?236:242,ksh=aj?.6:.35;
+ var aj=mode==='ajaib',hl=new Int32Array(256),bp=0,cb=0,wp=aj?238:244,gm=aj?1.35:1.4,pth=aj?240:242,ksh=aj?.6:.35;
  for(i=0;i<n;i++)hl[(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8]++;
  for(i=0;i<256;i++){cb+=hl[i];if(cb>=n*.003){bp=i;break}}
  if(bp>70)bp=70;
