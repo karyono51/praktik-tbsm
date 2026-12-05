@@ -66,7 +66,7 @@ Diukur dengan `tools/uji-cbt.mjs` (Appwrite tiruan, 300 siswa, bank 200 soal):
 ## Fitur baru
 - **Nilai ulang dengan kunci terbaru** (CBT Online, tab Analisis). Bila analisis menandai "Periksa kunci" dan guru memperbaiki kunci di Bank soal, semua nilai sesi dihitung ulang. Mode aman: dikerjakan fungsi server (`nilaiUlang`). Mode biasa: dihitung di perangkat guru. Hasil yang soalnya sudah dihapus atau kuncinya hilang **dilewati** supaya nilai siswa tidak turun karena soal yang hilang.
 - **Reliabilitas (Cronbach alpha)** di ringkasan Analisis, serta lembar *Matriks skor* dan *Reliabilitas* pada ekspor Excel. Dihitung atas soal yang dikerjakan semua peserta; pada sesi dengan soal acak per siswa irisan bisa terlalu kecil sehingga kartu tidak tampil.
-- **Status penyimpanan untuk siswa** di layar ujian: "Tersimpan 09:14:03", "Menyimpan…", "Offline · jawaban aman di perangkat", atau "Belum terkirim ke server · jangan tutup halaman". Percobaan ulang simpan dipercepat menjadi 15 detik bila ada yang belum terkirim.
+- **Status penyimpanan untuk siswa** di layar ujian: "Tersimpan 09:14:03", "Menyimpan…", "Offline · jawaban aman di perangkat", atau "Jawaban belum terkirim · jangan tutup halaman, cek sinyal". Percobaan ulang simpan dipercepat menjadi 15 detik bila ada yang belum terkirim.
 - **Batas tebakan token**: 10 token salah dalam 5 menit membuat akun itu ditahan 5 menit (per instans fungsi, cukup menahan tebakan beruntun).
 - **Nilai yang berakhir** (Pantau) kini berhenti rapi di batas waktu fungsi (±18 dtk) dan aplikasi mengulang otomatis sampai semua peserta ternilai, tanpa kena batas waktu fungsi pada sesi besar.
 - **+5 menit semua** berjalan 8 siswa sekaligus; Pantau memuat lebih jarang bila peserta lebih dari 150.

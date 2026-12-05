@@ -13,3 +13,11 @@ Layar ujian CBT (`V.mode==='exam'`). Itu tahap berikutnya (status simpan jawaban
 
 ## Pasang
 Timpa berkas dari zip, lalu push seperti biasa. `node tools/rilis.mjs` sudah dijalankan; `node tools/regresi.mjs --cepat` bersih (78 langkah, 3369 pemeriksaan).
+
+## Tahap 2: layar ujian CBT (`js/cbt.js`)
+Status simpan jawaban dan konfirmasi kirim ternyata sudah ada; yang dipoles:
+- Status simpan berbahasa awam: "Tidak ada sinyal · jawaban aman di HP, dikirim otomatis nanti" dan "Jawaban belum terkirim · jangan tutup halaman, cek sinyal".
+- Konfirmasi kirim menyebut **nomor** soal kosong dan ragu-ragu; tombol "Periksa dulu" langsung membuka soal bermasalah pertama; tombol "Kirim sekarang". Soal terakhir bertombol "Selesai dan kirim".
+- Peringatan sisa waktu 5 menit dan 1 menit (sekali tiap ambang, dibacakan pembaca layar).
+- Galat teknis saat mulai ujian (mis. Failed to fetch) diganti saran awam; pesan dari guru/pengawas (token salah, dll.) tidak diubah.
+Logika penyimpanan, penilaian, dan server tidak berubah.

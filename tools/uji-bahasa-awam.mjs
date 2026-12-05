@@ -36,5 +36,15 @@ x = t('Data tersinkron ke Appwrite'); ok(!/Appwrite/.test(x), 'toast sukses tanp
 x = t('Absen masuk tercatat.'); ok(x === 'Absen masuk tercatat.', 'pesan biasa tidak diubah');
 ok(ctx.TBSM_GALAT.length === 4, 'detail asli disimpan untuk admin (' + ctx.TBSM_GALAT.length + ')');
 ok(ctx.TBSM_GALAT[0].pesan.includes('Failed to fetch'), 'detail asli utuh');
+/* Tahap 2: layar ujian CBT (js/cbt.js) */
+const cbt = r('js/cbt.js');
+ok(!/Belum terkirim ke server|Terkirim ke server/.test(cbt) && /Jawaban belum terkirim/.test(cbt) && /Tidak ada sinyal/.test(cbt), 'status simpan jawaban berbahasa awam');
+ok(/nomor '\+nomor\(kos\)/.test(cbt) && /nomor '\+nomor\(rgn\)/.test(cbt), 'konfirmasi kirim menyebut nomor soal kosong dan ragu-ragu');
+ok(/cancel:\(un\|\|rg\)\?'Periksa dulu'/.test(cbt), 'tombol Periksa dulu bila ada soal bermasalah');
+ok(/Selesai dan kirim<\/button>':'<button type="button" class="btn primary ex-next" data-bs="next"/.test(cbt), 'soal terakhir: tombol "Selesai dan kirim"');
+ok(/Sisa waktu 5 menit/.test(cbt) && /Sisa waktu 1 menit/.test(cbt) && /r\.w5/.test(cbt) && /r\.w1/.test(cbt), 'peringatan sisa waktu 5 dan 1 menit, sekali tiap ambang');
+ok(/TBSM_TEKNIS/.test(cbt), 'galat mulai ujian lewat penerjemah awam');
+ok(ctx.window.TBSM_TEKNIS('TypeError: Failed to fetch') && ctx.window.TBSM_TEKNIS('AppwriteException 401') && !ctx.window.TBSM_TEKNIS('Token salah. Minta token ke pengawas.'), 'pesan teknis dikenali, pesan guru/pengawas tidak diubah');
+ok(/sinyal/i.test(ctx.window.TBSM_SARAN('Failed to fetch')), 'saran untuk galat jaringan');
 console.log(lulus + ' lulus, ' + gagal + ' gagal');
 process.exit(gagal ? 1 : 0);

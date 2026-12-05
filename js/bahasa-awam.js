@@ -116,4 +116,7 @@
  }
  aman();
  window.TBSM_RAMAH=ramah;
+ /* dipakai layar ujian (cbt.js): apakah pesan ini teknis, dan saran awamnya */
+ window.TBSM_TEKNIS=function(m){return /failed to fetch|networkerror|network request|load failed|timed out|timeout|appwriteexception|\bhttp\b|\b[45]\d\d\b|unauthori[sz]ed|user_[a-z_]+|document_[a-z_]+/i.test(String(m||''))};
+ window.TBSM_SARAN=function(m){return SARAN[jenis(String(m||''))]};
 })();

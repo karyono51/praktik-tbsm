@@ -75,7 +75,7 @@
   return j;
  };
  function cbtKc(kc){if(!kc)return;Object.keys(kc).forEach(function(id){BS.kc[id]=kc[id]});BS.all=null}
- function pesan(e){return (e&&e.message)||String(e)}
+ function pesan(e){var m=(e&&e.message)||String(e);return (window.TBSM_TEKNIS&&window.TBSM_TEKNIS(m))?window.TBSM_SARAN(m):m}
 
  /* ---------- Mulai ujian: token, layar penuh, server ---------- */
  var legacyMulai=window.bsMulaiUjian;
@@ -123,8 +123,8 @@
  function svInfo(r){
   if(!r||r.mode!=='ujian'||!r.rid)return null;
   var off=navigator.onLine===false,lama=r.dirty&&Date.now()-(r.lastPush||0)>30000;
-  if(off)return {t:'Offline · jawaban aman di perangkat, terkirim saat online',c:'warn'};
-  if(r.saveErr>=2||lama)return {t:'Belum terkirim ke server · jangan tutup halaman',c:'bad'};
+  if(off)return {t:'Tidak ada sinyal · jawaban aman di HP, dikirim otomatis nanti',c:'warn'};
+  if(r.saveErr>=2||lama)return {t:'Jawaban belum terkirim · jangan tutup halaman, cek sinyal',c:'bad'};
   if(r.dirty)return {t:'Menyimpan…',c:'plain'};
   if(r.savedAt)return {t:'Tersimpan '+new Date(r.savedAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),c:'ok'};
   return {t:'Jawaban disimpan otomatis',c:'plain'};
@@ -181,7 +181,7 @@
   var last=r.cur===n-1;
   h+='<div class="bsbar ex-foot"><button type="button" class="btn ex-prev" data-bs="prev"'+(r.cur?'':' disabled')+'>'+IC_L+'Sebelumnya</button>'+
    '<button type="button" class="btn ex-list" data-bs="daftar" aria-haspopup="dialog">'+IC_G+'<b>'+na+'/'+n+'</b></button>'+
-   (last?'<button type="button" class="btn primary ex-next" data-bs="selesai">Selesai</button>':'<button type="button" class="btn primary ex-next" data-bs="next">Lanjut'+IC_R+'</button>')+'</div>';
+   (last?'<button type="button" class="btn primary ex-next" data-bs="selesai">Selesai dan kirim</button>':'<button type="button" class="btn primary ex-next" data-bs="next">Lanjut'+IC_R+'</button>')+'</div>';
   if(CBT.nav)h+=sheetHtml(r,exam);
   return h;
  };
@@ -193,7 +193,7 @@
    var r=BS.run;
    if(!r){clearInterval(BS.timer);BS.timer=null;cbtPost();return}
    var el=document.getElementById('bs-clock');
-   if(r.dur){var ms=bsRemain(r);if(el){el.textContent=mmss(Math.ceil(ms/1000));el.classList.toggle('low',ms<300000);el.classList.toggle('crit',ms<60000)}if(ms<=0){bsFinish(true);return}}
+   if(r.dur){var ms=bsRemain(r);if(r.mode==='ujian'&&!r.done){if(ms<=300000&&ms>60000&&!r.w5){r.w5=1;toast('Sisa waktu 5 menit. Periksa jawaban Anda.')}if(ms<=60000&&ms>0&&!r.w1){r.w1=1;toast('Sisa waktu 1 menit. Jawaban dikirim otomatis saat waktu habis.')}}if(el){el.textContent=mmss(Math.ceil(ms/1000));el.classList.toggle('low',ms<300000);el.classList.toggle('crit',ms<60000)}if(ms<=0){bsFinish(true);return}}
    else if(el)el.textContent=mmss(Math.floor((Jam.now()-r.start)/1000));
    if(r.mode==='ujian'&&r.stop&&!r.done){toast('Pengawas mengakhiri ujian. Jawaban dikirim.');bsFinish(true);return}
    svPaint(r);
@@ -439,10 +439,20 @@
   }
   if(a==='selesai'&&r){
    e.stopImmediatePropagation();
-   var un=r.ids.filter(function(x){var s2=bsSoalById(x);return !s2||!bsAnswered(s2,r.ans[x])}).length,rg=nRg(r),L=['Kirim jawaban sekarang?'];
-   if(un)L.push(un+' soal belum dijawab.');
-   if(rg)L.push(rg+' soal masih ditandai ragu-ragu.');
-   uiConfirm(L.join('\n'),{ok:'Kirim'}).then(function(ok){if(ok&&BS.run===r)bsFinish(false)});
+   var kos=[],rgn=[];
+   r.ids.forEach(function(x,i){var s2=bsSoalById(x);if(!s2||!bsAnswered(s2,r.ans[x]))kos.push(i+1);if(r.rg&&r.rg[x])rgn.push(i+1)});
+   function nomor(a){return a.length>12?a.slice(0,12).join(', ')+' dan '+(a.length-12)+' lainnya':a.join(', ')}
+   var un=kos.length,rg=rgn.length,L=[un||rg?'Periksa dulu sebelum kirim':'Kirim jawaban sekarang?'];
+   if(!un&&!rg)L.push('Semua soal sudah dijawab. Setelah dikirim, jawaban tidak bisa diubah.');
+   if(un)L.push(un+' soal belum dijawab: nomor '+nomor(kos)+'.');
+   if(rg)L.push(rg+' soal masih ragu-ragu: nomor '+nomor(rgn)+'.');
+   if(un||rg)L.push('Setelah dikirim, jawaban tidak bisa diubah.');
+   uiConfirm(L.join('\n'),{ok:'Kirim sekarang',cancel:(un||rg)?'Periksa dulu':'Batal'}).then(function(ok){
+    if(BS.run!==r)return;
+    if(ok){bsFinish(false);return}
+    var pertama=un?kos[0]-1:(rg?rgn[0]-1:-1);
+    if(pertama>-1){CBT.nav=false;r.cur=pertama;bsRunSave();render();window.scrollTo(0,0)}
+   });
    return;
   }
   if(a==='ragu'&&r){
