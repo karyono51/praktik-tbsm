@@ -14,6 +14,7 @@ Untuk penguji dari DUDI atau LSP yang menilai praktik UKK.
 
 ## Penguji Internal UKK (`pengujiin`)
 Untuk guru/asesor sekolah yang menjadi penguji UKK. Hak dan pembatasan menu **sama persis** dengan Penguji Eksternal (satu fungsi `pg()` di `js/peran-ukk.js`); bedanya hanya label peran. Di PDF Observasi UKK: penguji eksternal (`payload.pr="eksternal"`) otomatis di kolom **Penguji 2** (label "Penguji 2 (Eksternal)", nama dan tanda tangannya), kolom Penguji 1 dikosongkan untuk penguji internal; penguji internal, guru, admin, dan observasi lama tetap di Penguji 1 (Penguji 2 = acuan Tim AHASS). Impor Excel: kolom peran berisi "penguji internal" menjadi `pengujiin`; "penguji" saja tetap eksternal.
+- **Dua observasi bersamaan** (khusus penguji internal): di form Observasi UKK muncul dua tab, "Siswa A" dan "Siswa B". Tiap tab punya siswa, lembar/pekerjaan (dipilih lewat "Lembar / pekerjaan"; lembar B otomatis berbeda dari A), dan isian sendiri, jadi penguji bisa berpindah tab tanpa kehilangan data. Tiap tab disimpan sendiri-sendiri; setelah satu disimpan atau dibatalkan, aplikasi lanjut ke tab satunya (`OU.ds`, `obuSlotBar`, `obuLanjut` di `js/observasi-ukk.js`). Peran lain tetap satu observasi. Uji: `python3 tools/uji-observasi-ganda.py`.
 
 ## Tanda tangan penguji (internal dan eksternal)
 Berkas `js/ttd-ukk.js`, gaya `css/ttd.css`, uji `python3 tools/uji-ttd.py`. Kartu **Tanda tangan penguji** muncul di form Observasi UKK untuk semua yang mengisi.

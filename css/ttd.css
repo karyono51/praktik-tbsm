@@ -8,3 +8,7 @@
 .ttd-pad{position:relative;background:#fff;border:1.5px dashed var(--muted);border-radius:10px;touch-action:none}
 .ttd-pad canvas{display:block;width:100%;height:auto;aspect-ratio:720/280;touch-action:none;cursor:crosshair}
 .ttd-line{position:absolute;left:6%;right:6%;bottom:22%;border-bottom:1px solid #9aa;pointer-events:none}
+/* dua observasi bersamaan (penguji internal) */
+.obu-slot{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0}
+.obu-slot button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;min-width:0}
+.obu-slot button b,.obu-slot button .note{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
