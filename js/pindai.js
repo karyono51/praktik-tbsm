@@ -8,8 +8,8 @@
       yang bisa diedit ulang, digeser, dihapus, lalu Buat PDF (A4 atau sesuai halaman, otomatis dikecilkan bila melewati batas).
    Pemakai: pkl.js (pkl-scan, pkPindaiMandiri). Hasilnya diteruskan lewat opt.onPdf(dataUri, jumlahHalaman) atau PK.pksPdf. */
 
-var PK_SCAN_HAL=8,PK_SCAN_MAX=260000;        /* maks halaman; maks karakter base64 per halaman */
-var PD_SRC=2200,PD_PREV=900,PD_OUT=2000,PD_BATAS=5000000;
+var PK_SCAN_HAL=8,PK_SCAN_MAX=420000;        /* maks halaman; maks karakter base64 per halaman */
+var PD_SRC=3000,PD_PREV=900,PD_OUT=2600,PD_BATAS=5000000;
 var PD_FILTER=[['dok','Dokumen'],['ajaib','Ajaib'],['warna','Warna asli'],['abu','Abu-abu'],['bw','Hitam putih']];
 
 /* ================= 1. INTI PENGOLAH GAMBAR (murni) ================= */
@@ -1122,9 +1122,21 @@ function pkScan(opt){
  function jepret(){
   if(!stream||busy||ed||pages.length+antre.length>=PK_SCAN_HAL)return;
   var w=vid.videoWidth,h=vid.videoHeight;if(!w||!h)return;
+  /* bingkai video (720p-1080p) membuat cetak kecil kabur: ambil foto resolusi penuh sensor bila peramban mendukung (ImageCapture), cadangannya bingkai video */
   var c=pdCanvas(w,h);c.getContext('2d').drawImage(vid,0,0,w,h);
   try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}ov.classList.add('kilat');setTimeout(function(){ov.classList.remove('kilat')},140);
-  c.toBlob(function(b){if(b)masuk([b]);else toast('Foto gagal diambil.')},'image/jpeg',.92);
+  var bingkai=function(){c.toBlob(function(b){if(b)masuk([b]);else toast('Foto gagal diambil.')},'image/jpeg',.92)};
+  var tr=stream.getVideoTracks&&stream.getVideoTracks()[0];
+  if(!(tr&&typeof window.ImageCapture==='function'&&tr.readyState==='live'))return bingkai();
+  busy=true;hint('Mengambil foto resolusi penuh…');paint();
+  var selesai=false,pakaiBingkai=function(){if(selesai)return;selesai=true;busy=false;bingkai()};
+  var tm=setTimeout(pakaiBingkai,4000);
+  try{
+   new window.ImageCapture(tr).takePhoto().then(function(b){
+    if(selesai)return;selesai=true;clearTimeout(tm);busy=false;
+    if(b&&b.size>0)masuk([b]);else bingkai();
+   }).catch(function(){clearTimeout(tm);pakaiBingkai()});
+  }catch(e){clearTimeout(tm);pakaiBingkai()}
  }
  $('shot').addEventListener('click',jepret);
  ov.addEventListener('input',function(e){
