@@ -1,0 +1,42 @@
+#!/usr/bin/env node
+/* Uji kartu Tugas saya / Sedang berjalan (js/beranda-tugas.js).   node tools/uji-beranda-tugas.mjs */
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const r = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+let lulus = 0, gagal = 0;
+const ok = (c, n) => { if (c) lulus++; else { gagal++; console.log('  GAGAL ' + n); } };
+const idx = r('index.html'), js = r('js/beranda-tugas.js'), sw = r('service-worker.js'), css = r('css/awam.css');
+ok(/js\/beranda-tugas\.js\?v=[0-9a-f]+/.test(idx), 'index memuat beranda-tugas.js berversi');
+ok(idx.indexOf('js/bahasa-awam.js') < idx.indexOf('js/beranda-tugas.js') && idx.indexOf('js/beranda-tugas.js') < idx.indexOf('js/rute.js'), 'urutan: bahasa-awam, beranda-tugas, rute');
+ok(sw.includes('js/beranda-tugas.js'), 'service worker menyimpan beranda-tugas.js');
+ok(/\.tg-prog/.test(css) && (css.match(/{/g) || []).length === (css.match(/}/g) || []).length, 'gaya kartu ada dan kurung seimbang');
+ok(/V\.mode==='exam'/.test(js) && !/innerHTML\s*=/.test(js.replace(/insertAdjacentHTML/g, '')), 'melewati layar ujian, tanpa innerHTML=');
+ok(!/localStorage|Cloud\.|bsPut|S\.lkpd\.push/.test(js), 'hanya membaca data (tidak menulis)');
+const ctx = { console, setTimeout: () => 0, S: {}, V: { mode: 'list' }, actRole: () => 'x', render: () => {},
+  document: { getElementById: () => null, querySelector: () => null, addEventListener() {} }, MutationObserver: undefined };
+ctx.window = ctx; vm.createContext(ctx); vm.runInContext(js, ctx);
+const T = ctx.window.TBSM_TUGAS;
+const M = (id, t, k = 'X', st = 'published') => ({ id, title: t, kelas: k, status: st, active: true });
+const mods = [M('a', 'Baterai'), M('b', 'Starter'), M('c', 'Pengisian'), M('d', 'Kelas XI', 'XI'), M('e', 'Draf', 'X', 'draft')];
+let h = T.siswa('X TSM-1', mods, []);
+ok(/Berikutnya: Baterai/.test(h) && /0 dari 3 LKPD kelas X/.test(h), 'siswa baru: berikutnya = LKPD pertama, 0 dari 3 (draf dan kelas lain tidak dihitung)');
+h = T.siswa('X TSM-1', mods, [{ moduleId: 'a', ts: 1, score: 80, kompeten: true }, { moduleId: 'b', ts: 2, score: 55.4, kompeten: false }]);
+ok(/Berikutnya: Pengisian/.test(h) && /2 dari 3/.test(h), 'berikutnya melompati yang sudah dikerjakan');
+ok(/Starter/.test(h) && /Nilai 55 · belum kompeten/.test(h) && /Ulangi/.test(h), 'yang belum kompeten muncul sebagai perlu diulang dengan nilai');
+h = T.siswa('X', mods, [{ moduleId: 'b', ts: 1, score: 40, kompeten: false }, { moduleId: 'b', ts: 9, score: 90, kompeten: true }]);
+ok(!/Ulangi/.test(h), 'memakai catatan TERBARU: sudah kompeten tidak diulang');
+h = T.siswa('X', mods, ['a', 'b', 'c'].map((id) => ({ moduleId: id, ts: 1, score: 90, kompeten: true })));
+ok(/Semua LKPD kelas X sudah dikerjakan dan kompeten/.test(h) && /3 dari 3/.test(h), 'semua selesai: ucapan, tanpa tombol');
+ok(T.siswa('', mods, []) === '' && T.siswa('Kelas aneh', mods, []) === '', 'kelas tak dikenali: kartu tidak muncul');
+ok(T.siswa('XII', mods, []) === '', 'tidak ada LKPD terbit di kelasnya: kartu tidak muncul');
+h = T.siswa('X', [M('z', '<b>Judul</b>')], []);
+ok(!/<b>Judul<\/b>/.test(h) && /&lt;b&gt;Judul/.test(h), 'judul di-escape');
+h = T.guru([{ judul: 'UTS TSM', durasi: 90 }]);
+ok(/Sedang berjalan/.test(h) && /UTS TSM/.test(h) && /90 menit/.test(h) && /data-v="cbtonline"/.test(h), 'guru: sesi CBT dibuka dengan tombol Pantau');
+ok(T.guru([]) === '', 'guru: tanpa sesi dibuka, kartu tidak muncul');
+ok(T.guru([1, 2, 3, 4].map((i) => ({ judul: 'S' + i }))).split('tg-row').length - 1 === 3, 'guru: maksimal 3 sesi');
+console.log(lulus + ' lulus, ' + gagal + ' gagal');
+process.exit(gagal ? 1 : 0);

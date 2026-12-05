@@ -21,3 +21,9 @@ Status simpan jawaban dan konfirmasi kirim ternyata sudah ada; yang dipoles:
 - Peringatan sisa waktu 5 menit dan 1 menit (sekali tiap ambang, dibacakan pembaca layar).
 - Galat teknis saat mulai ujian (mis. Failed to fetch) diganti saran awam; pesan dari guru/pengawas (token salah, dll.) tidak diubah.
 Logika penyimpanan, penilaian, dan server tidak berubah.
+
+## Tahap 3: beranda berbasis tugas (`js/beranda-tugas.js`, uji `tools/uji-beranda-tugas.mjs`)
+- **Siswa**: kartu "Tugas saya" di atas ringkasan beranda: LKPD berikutnya yang belum dikerjakan (tombol Mulai membuka LKPD itu langsung), LKPD yang catatan terbarunya belum kompeten beserta nilainya (tombol Ulangi, maksimal 2), dan bilah kemajuan "5 dari 12 LKPD kelas X sudah dikerjakan". Draf dan LKPD kelas lain tidak dihitung. Kartu tidak muncul bila belum ada LKPD terbit untuk kelasnya.
+- **Guru/Admin**: kartu "Sedang berjalan" berisi sesi CBT yang sedang dibuka (maks. 3) dengan tombol Pantau.
+- Hanya membaca data yang sudah ada; tidak menulis data dan tidak menyentuh layar ujian.
+- Pembahasan per soal pada latihan ternyata sudah ada di aplikasi, jadi tidak diubah.

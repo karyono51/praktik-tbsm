@@ -10,3 +10,11 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,select:focus-vi
 /* toast: kontras dan bisa dibaca di bawah bilah navigasi HP */
 .toast{max-width:min(92vw,520px);line-height:1.45;font-size:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 @media (prefers-contrast:more){button,.btn{border-width:2px}}
+/* kartu Tugas saya / Sedang berjalan (beranda) */
+.tugas{display:grid;gap:10px}
+.tugas .sec{margin:0}
+.tg-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tg-row>span{display:grid;gap:2px;min-width:0}
+.tg-row .btn{flex:none;min-height:44px}
+.tg-prog{height:8px;border-radius:99px;background:var(--accent-soft,#dfeee5);overflow:hidden}
+.tg-prog i{display:block;height:100%;background:var(--accent,#0b6b3a);border-radius:99px}
