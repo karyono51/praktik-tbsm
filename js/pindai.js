@@ -10,7 +10,7 @@
 
 var PK_SCAN_HAL=8,PK_SCAN_MAX=260000;        /* maks halaman; maks karakter base64 per halaman */
 var PD_SRC=2200,PD_PREV=900,PD_OUT=2000,PD_BATAS=5000000;
-var PD_FILTER=[['dok','Dokumen'],['warna','Warna asli'],['abu','Abu-abu'],['bw','Hitam putih']];
+var PD_FILTER=[['dok','Dokumen'],['ajaib','Ajaib'],['warna','Warna asli'],['abu','Abu-abu'],['bw','Hitam putih']];
 
 /* ================= 1. INTI PENGOLAH GAMBAR (murni) ================= */
 function pdImg(w,h){return {width:w,height:h,data:new Uint8ClampedArray(w*h*4)}}
@@ -646,7 +646,7 @@ function pdFilter(im,mode,kec,kon){
  }
  /* levels adaptif: titik hitam dari tinta tergelap di halaman ini (persentil 0,3, dibatasi 0 sampai 70), titik putih 244 (kertas sudah dirata 255),
     gamma lembut 1,2. Dulu hitam 30, putih 238, gamma 2: tinta tipis jadi tebal dan tepi huruf bergerigi, tidak mirip dokumen asli. */
- var hl=new Int32Array(256),bp=0,cb=0,wp=244,gm=1.4;
+ var aj=mode==='ajaib',hl=new Int32Array(256),bp=0,cb=0,wp=aj?230:244,gm=aj?1.3:1.4,pth=aj?236:242,ksh=aj?.6:.35;
  for(i=0;i<n;i++)hl[(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8]++;
  for(i=0;i<256;i++){cb+=hl[i];if(cb>=n*.003){bp=i;break}}
  if(bp>70)bp=70;
@@ -657,13 +657,13 @@ function pdFilter(im,mode,kec,kon){
   /* warna netral (tinta abu/hitam) dapat kurva kuat; warna jenuh (kop berwarna, cap) kurva lembut agar tidak menjadi hitam */
   wj=(Math.max(r,g,b)-Math.min(r,g,b))/60;if(wj>1)wj=1;
   r=bc(tone[r]*(1-wj)+lembut[r]*wj);g=bc(tone[g]*(1-wj)+lembut[g]*wj);b=bc(tone[b]*(1-wj)+lembut[b]*wj);
-  if(mode==='abu'){L=.299*r+.587*g+.114*b;r=g=b=L}
-  if(r>242&&g>242&&b>242){r=g=b=255}                      /* sisa warna kertas jadi putih bersih */
+  if(mode==='abu'||(aj&&wj<.15)){L=.299*r+.587*g+.114*b;r=g=b=L}
+  if(r>pth&&g>pth&&b>pth){r=g=b=255}                      /* sisa warna kertas jadi putih bersih */
   d[j4]=r;d[j4+1]=g;d[j4+2]=b;Lf[i]=.299*d[j4]+.587*d[j4+1]+.114*d[j4+2];
  }
  Lb=pdBlur(Lf,w,h,1);
  for(i=0;i<n;i++){
-  dl=(Lf[i]-Lb[i])*.35;if(dl>-1&&dl<1)continue;j4=i*4;
+  dl=(Lf[i]-Lb[i])*ksh;if(dl>-1&&dl<1)continue;j4=i*4;
   r=d[j4]+dl;g=d[j4+1]+dl;b=d[j4+2]+dl;d[j4]=r<0?0:r>255?255:r;d[j4+1]=g<0?0:g>255?255:g;d[j4+2]=b<0?0:b>255?255:b;
  }
  return o;
@@ -855,7 +855,7 @@ var PD_IK={back:'<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"no
 function pkScan(opt){
  opt=opt||{};
  var jdl=opt.judul||'Pindai surat perjanjian',batas=opt.batas||PD_BATAS;
- var pages=[],sel=-1,stream=null,busy=false,torch=false,cepat=false,ukuran='a4',ocr=false,modeDef='dok',antre=[],ed=null,pv=false,otomatis=false,sm=null,prevC=null,stab=0,armed=true,lastJepret=null,timer=0,rafEd=0,tc=null,
+ var pages=[],sel=-1,stream=null,busy=false,torch=false,cepat=false,ukuran='a4',ocr=false,modeDef='ajaib',antre=[],ed=null,pv=false,otomatis=false,sm=null,prevC=null,stab=0,armed=true,lastJepret=null,timer=0,rafEd=0,tc=null,
   ov=document.createElement('div');
  ov.className='pk-sc';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',jdl);
  var chips=PD_FILTER.map(function(f){return '<button type="button" data-sc-f="'+f[0]+'" aria-pressed="false">'+f[1]+'</button>'}).join('');
@@ -1156,7 +1156,7 @@ function pkScan(opt){
   if(a==='oto'){var r=pdDeteksiCanvas(ed.src);ed.c=r.c;toast(r.ok?'Sudut kertas terdeteksi.':'Kertas tidak terdeteksi jelas. Geser titik secara manual.');gambarEd();return}
   if(a==='penuh'){ed.c=PD_PENUH.map(function(p){return {x:p.x,y:p.y}});gambarEd();return}
   if(a==='rot'){ed.rot=(ed.rot+90)%360;gambarEd();return}
-  if(a==='reset'){ed.kec=0;ed.kon=0;ed.rot=0;ed.f='dok';pasangTab('filter')}
+  if(a==='reset'){ed.kec=0;ed.kon=0;ed.rot=0;ed.f='ajaib';pasangTab('filter')}
  });
  function ukur(n){return n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB'}
  function bukaPv(){
