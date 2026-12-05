@@ -35,10 +35,14 @@
  function rbAwal(){
   try{
    if(typeof OU==='undefined'||typeof obuRbOpsi!=='function'||typeof obuTingkat!=='function'||!S.user)return;
-   if(OU.rb||OU.rbAwal===S.user.id)return;
-   OU.rbAwal=S.user.id;
+   /* Data rombel (Administrasi Akademik) dimuat belakangan: pada render pertama pilihan masih berupa Kelas (kunci 'kXII'), lalu berganti
+      menjadi rombel sungguhan. Pilihan otomatis yang kuncinya hilang itu dipilih ulang; pilihan manual penguji tidak disentuh. */
+   var uid=S.user.id,basi=!!OU.rb&&OU.rbAuto===OU.rb&&!obuRbPilih();
+   if(!basi&&(OU.rb||OU.rbAwal===uid))return;
+   if(basi)OU.rb='';
    var o=obuRbOpsi().filter(function(x){return !x.tanpa&&obuTingkat(x)==='XII'})[0];
-   if(o)OU.rb=o.key;
+   if(o){OU.rb=o.key;OU.rbAuto=o.key;OU.rbAwal=uid}
+   else if(typeof AKD==='undefined'||AKD.loaded||typeof akLoad!=='function')OU.rbAwal=uid;
   }catch(e){}
   /* Rekap Nilai Akhir UKK: filter Kelas awal juga Kelas XII (kosong = Semua kelas; tetap bisa diganti) */
   try{

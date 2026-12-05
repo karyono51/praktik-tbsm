@@ -72,3 +72,31 @@ assert not e2 and g['tabMasuk']=='beranda','guru tetap mendarat di Beranda'
 assert g['ua']=='' and g['rb']=='' and g['bawaan'],'guru memakai Beranda bawaan dan tanpa rombel default'
 assert len(g['heads'])==6 and g['cari']==2,'laci guru tidak berubah'
 print('OK')
+
+# Rombel awal XII untuk penguji eksternal DAN internal, termasuk bila data rombel baru dimuat sesudah render pertama
+def balapan(peran):
+    with sync_playwright() as p:
+        b=p.chromium.launch(); pg=b.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+        pg.set_content('<body><div id="app"></div></body>')
+        rows=','.join("['%s','%s']"%r for r in ROWS)
+        pg.evaluate(STUB%(peran,peran,rows))
+        for f in ['menu-peta.js','menu-dasbor.js','peran-ukk.js']: pg.add_script_tag(content=rd(f))
+        # render pertama: data rombel belum dimuat, pilihan masih berupa Kelas (kunci kXII)
+        pg.evaluate("""()=>{window.__awal=window.obuRbOpsi;window.AKD={loaded:false};window.akLoad=function(){};
+          window.obuRbOpsi=function(){return [{key:'kX',nama:'Kelas X',tingkat:'X',kelas:'X'},{key:'kXII',nama:'Kelas XII',tingkat:'XII',kelas:'XII'}]};
+          window.obuRbPilih=function(){return obuRbOpsi().filter(function(x){return x.key===OU.rb})[0]||null};}""")
+        pg.evaluate("()=>{enter(S.user);render()}")
+        a=pg.evaluate("()=>OU.rb")
+        # data rombel selesai dimuat: kunci berganti menjadi rombel sungguhan
+        pg.evaluate("()=>{AKD.loaded=true;window.obuRbOpsi=window.__awal;render()}")
+        c=pg.evaluate("()=>OU.rb")
+        # pilihan manual penguji (rombel lain) tidak ditimpa
+        pg.evaluate("()=>{OU.rb='rb4';render()}"); d=pg.evaluate("()=>OU.rb")
+        b.close(); return a,c,d,errs
+for pr in ('penguji','pengujiin'):
+    a,c,d,e=balapan(pr); print(pr,'balapan',a,c,d,e)
+    assert not e,e
+    assert a=='kXII','render pertama memilih Kelas XII: '+str(a)
+    assert c=='rb3','setelah data rombel dimuat, pilihan otomatis diganti ke rombel XII pertama: '+str(c)
+    assert d=='rb4','pilihan manual tidak ditimpa: '+str(d)
+print('OK balapan')
