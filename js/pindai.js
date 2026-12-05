@@ -661,6 +661,18 @@ function pdFilter(im,mode,kec,kon){
   if(r>pth&&g>pth&&b>pth){r=g=b=255}                      /* sisa warna kertas jadi putih bersih */
   d[j4]=r;d[j4+1]=g;d[j4+2]=b;Lf[i]=.299*d[j4]+.587*d[j4+1]+.114*d[j4+2];
  }
+ if(aj){
+  /* Ajaib: goresan gelap tipis (garis tabel, titik isian, rambut huruf) ditebalkan sedikit: campur ke nilai terkecil 3x3 di sekitarnya.
+     Garis di bawah satu piksel hilang saat halaman diperkecil ke layar; CamScanner mempertahankannya sebagai garis abu-abu tegas. */
+  var Mn=new Float32Array(n),T=new Float32Array(n),yy,xx,kk,pp,mv,fa,sc2;
+  for(yy=0;yy<h;yy++)for(xx=0;xx<w;xx++){mv=255;for(kk=-1;kk<=1;kk++){pp=xx+kk;if(pp<0)pp=0;else if(pp>=w)pp=w-1;if(Lf[yy*w+pp]<mv)mv=Lf[yy*w+pp]}T[yy*w+xx]=mv}
+  for(yy=0;yy<h;yy++)for(xx=0;xx<w;xx++){mv=255;for(kk=-1;kk<=1;kk++){pp=yy+kk;if(pp<0)pp=0;else if(pp>=h)pp=h-1;if(T[pp*w+xx]<mv)mv=T[pp*w+xx]}Mn[yy*w+xx]=mv}
+  for(i=0;i<n;i++){
+   if(Mn[i]>=Lf[i]-2)continue;
+   fa=Lf[i]+(Mn[i]-Lf[i])*.55;sc2=Lf[i]>1?fa/Lf[i]:0;j4=i*4;
+   d[j4]*=sc2;d[j4+1]*=sc2;d[j4+2]*=sc2;Lf[i]=fa;
+  }
+ }
  Lb=pdBlur(Lf,w,h,1);
  for(i=0;i<n;i++){
   dl=(Lf[i]-Lb[i])*ksh;if(dl>-1&&dl<1)continue;j4=i*4;
