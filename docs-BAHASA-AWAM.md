@@ -32,4 +32,10 @@ Logika penyimpanan, penilaian, dan server tidak berubah.
 - Layar Hasil siswa (latihan, atau ujian yang pembahasannya dibuka) mendapat kartu "Capaian per elemen CP": persen benar per elemen, status (sudah baik / hampir / perlu diulang menurut KKM) dan saran elemen yang diulang. Soal tanpa pemetaan CP dan uraian yang belum dinilai dilewati.
 - Khusus latihan: kartu "Refleksiku" (tiga pilihan perasaan + satu hal yang akan dipelajari lagi). Disimpan hanya di localStorage HP siswa (`tbsm_refleksi_<id hasil>`), tidak ke server dan tidak dilihat guru.
 - Cara kerja: membungkus `bsViewResult` (seperti cbt.js), hanya menyisipkan HTML sebelum daftar pembahasan. Galat apa pun membuat layar asli tampil. Guru/admin tidak terpengaruh. Layar ujian dan penilaian tidak berubah.
-- Belum dikerjakan: deskriptor rubrik skala 1-4 pada LKPD, refleksi tersimpan di server.
+- Deskriptor rubrik skala 1-4 sudah ada sejak sebelumnya (kartu Penilaian kinerja LKPD v2, Kriteria skala di Observasi v2): tidak dikerjakan ulang.
+
+## Tahap 6: refleksi terkirim ke guru (`js/capaian-cp.js`)
+- Kartu Refleksiku punya tombol **Kirim ke guru** (satu kali). Dokumen ditulis lewat `pkPut('refleksi')` ke koleksi **pkl_catat** jenis `refleksi` (pola yang sama dengan absen selfie): **tanpa koleksi atau izin baru**, `appwrite.json` tidak berubah. Siswa hanya boleh membuat dokumen (tidak boleh mengubah), karena itu pengiriman hanya sekali dan id dokumen tetap (`rf` + id hasil), sehingga tidak ada penulisan berulang.
+- Bila offline, dokumen antre di perangkat dan dikirim otomatis oleh `pkFlush`.
+- Guru/admin: kartu **Refleksi siswa** di beranda. Data **dimuat hanya saat tombol "Lihat refleksi siswa" ditekan** (memakai `pkLoad`, pembacaan bertahap), jadi tidak menambah pembacaan Appwrite pada setiap buka beranda. Menampilkan 6 teratas, yang "perlu belajar lagi" lebih dulu, beserta elemen CP yang lemah. Semua teks dari siswa di-escape.
+- Catatan kuota: satu pengiriman = 1 tulis; satu muat guru = pembacaan pkl_catat (bertahap setelah pembacaan penuh pertama).

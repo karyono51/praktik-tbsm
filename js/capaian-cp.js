@@ -1,6 +1,9 @@
 /* capaian-cp.js: kartu "Capaian per elemen CP" dan kolom refleksi singkat di layar HASIL (latihan, atau ujian yang pembahasannya
    sudah dibuka). Dimuat sesudah beranda-tugas.js. Hanya MEMBACA hasil yang sudah ada; satu-satunya yang ditulis adalah catatan
-   refleksi siswa di localStorage perangkat itu sendiri (tidak ke server, tidak menyentuh layar ujian atau penilaian).
+   refleksi siswa di localStorage perangkat itu sendiri. Refleksi baru dikirim ke guru bila siswa menekan "Kirim ke guru" (satu kali,
+   koleksi pkl_catat jenis 'refleksi' lewat pkPut, tanpa koleksi atau izin baru; siswa memang tidak boleh mengubah dokumen setelah dibuat).
+   Guru/admin: kartu "Refleksi siswa" di beranda, dimuat hanya saat tombolnya ditekan (hemat pembacaan Appwrite).
+   Tidak menyentuh layar ujian atau penilaian.
    Pemetaan soal ke elemen: BSCP.info(id).e (bank-cp.js / cp-peta.js). Soal tanpa pemetaan dan uraian yang belum dinilai dilewati.
    Idempoten dan gagal-diam: bila ada galat, layar hasil tampil seperti semula. Fungsi murni diekspor (TBSM_CAPAIAN) untuk uji. */
 (function(){
@@ -45,9 +48,32 @@
   var pil=SKALA.map(function(s){
    return '<label class="rf-opt"><input type="radio" name="rf-'+esc(id)+'" value="'+s[0]+'" data-rf="skala" data-rid="'+esc(id)+'"'+(cat.skala===s[0]?' checked':'')+'><span>'+s[1]+'</span></label>';
   }).join('');
+  var aksi=cat.kirim?'<button type="button" class="btn" disabled>Sudah dikirim ke guru</button>':'<button type="button" class="btn primary" data-rf="kirim" data-rid="'+esc(id)+'">Kirim ke guru</button>';
   return '<div class="card cp-refleksi"><h2 class="sec">Refleksiku</h2><fieldset class="rf-set"><legend class="note">Setelah latihan ini, saya merasa:</legend>'+pil+'</fieldset>'+
    '<label class="f">Satu hal yang akan saya pelajari lagi<textarea data-rf="teks" data-rid="'+esc(id)+'" rows="2" maxlength="300" placeholder="Contoh: cara membaca manual servis">'+esc(cat.teks||'')+'</textarea></label>'+
-   '<p class="note" data-rf="info" aria-live="polite">Catatan ini hanya tersimpan di HP ini dan tidak dilihat guru.</p></div>';
+   aksi+'<p class="note" data-rf="info" aria-live="polite">'+(cat.kirim?'Guru bisa membaca refleksi ini.':'Catatan tersimpan di HP ini. Guru baru bisa membacanya bila kamu menekan Kirim ke guru.')+'</p></div>';
+ }
+ /* murni: dokumen refleksi yang dikirim siswa (ditulis ke pkl_catat lewat pkPut) */
+ function dokumen(hid,user,cat,skor,lemah,tgl){
+  var id='rf'+String(hid||'').replace(/[^A-Za-z0-9_]/g,'').slice(-30);
+  return {id:id,sid:String(user&&user.id||''),nama:String(user&&user.nama||'').slice(0,200),kelas:String(user&&user.kelas||'').slice(0,20),
+   tanggal:tgl||'',skala:cat.skala,teks:String(cat.teks||'').slice(0,300),skor:typeof skor==='number'?skor:null,lemah:(lemah||[]).slice(0,3).map(function(x){return String(x).slice(0,60)})};
+ }
+ /* murni: daftar dokumen refleksi (data dari siswa: tidak dipercaya) -> html kartu guru. muat: sudah dimuat dari server? */
+ function kartuGuru(rows,muat){
+  var h='<h2 class="sec">Refleksi siswa</h2>';
+  if(!muat)return h+'<p class="note">Refleksi yang dikirim siswa setelah latihan soal.</p><button type="button" class="btn small" data-rf="muat">Lihat refleksi siswa</button>';
+  var L=(rows||[]).filter(function(r){return r&&SKALA.some(function(s){return s[0]===r.skala})}).sort(function(a,b){
+   return ((b.skala==='ulang')-(a.skala==='ulang'))||((b.ts||0)-(a.ts||0))}).slice(0,6);
+  if(!L.length)return h+'<p class="note">Belum ada refleksi dikirim.</p><button type="button" class="btn small" data-rf="muat">Muat ulang</button>';
+  var lbl={};SKALA.forEach(function(s){lbl[s[0]]=s[1]});
+  var n=(rows||[]).length,u=(rows||[]).filter(function(r){return r&&r.skala==='ulang'}).length;
+  return h+'<p class="note">'+n+' refleksi, '+u+' siswa merasa perlu belajar lagi. Menampilkan 6 teratas.</p>'+L.map(function(r){
+   var lm=Array.isArray(r.lemah)&&r.lemah.length?' · perlu diulang: '+esc(r.lemah.slice(0,3).join(', ')):'';
+   return '<div class="tg-row"><span><b>'+esc(String(r.nama||'').slice(0,60))+'</b> <span class="note">'+esc(String(r.kelas||'').slice(0,20))+' · '+esc(String(r.tanggal||'').slice(0,10))+(typeof r.skor==='number'?' · nilai '+Math.round(r.skor):'')+'</span>'+
+    '<span class="pill '+(r.skala==='ulang'?'bad':r.skala==='ragu'?'warn':'ok')+'">'+esc(lbl[r.skala])+'</span>'+
+    (r.teks?'<span class="note">"'+esc(String(r.teks).slice(0,300))+'"</span>':'')+(lm?'<span class="note">'+lm.slice(3)+'</span>':'')+'</span></div>';
+  }).join('')+'<button type="button" class="btn small" data-rf="muat">Muat ulang</button>';
  }
 
  function pasang(){
@@ -79,11 +105,66 @@
   var ok=tulis(id,o),info=document.querySelector('[data-rf="info"]');
   if(info)info.textContent=ok?'Tersimpan di HP ini. Tidak dilihat guru.':'Belum bisa menyimpan di HP ini.';
  }
+ /* siswa: kirim satu kali ke guru */
+ function kirim(b){
+  var id=b.getAttribute('data-rid'),o=baca(id),ta=document.querySelector('textarea[data-rf="teks"][data-rid="'+id+'"]');
+  if(ta)o.teks=String(ta.value||'').slice(0,300);
+  if(!o.skala){toast('Pilih dulu perasaanmu setelah latihan ini.');return}
+  if(o.kirim){return}
+  if(typeof pkPut!=='function'||typeof PK==='undefined'||!PK.D){toast('Belum bisa dikirim sekarang. Coba lagi nanti.');return}
+  var h0=BS.D.hasil.filter(function(x){return x.id===id})[0]||{};
+  var lemah=hitung(h0.order||[],function(q){var i=window.BSCP&&BSCP.info(q);return i?i.e:''},function(q){var s=bsSoalById(q);return s?bsFracH(s,(h0.ans||{})[q],h0):null},window.BSCP&&BSCP.NM)
+   .filter(function(x){return x.pct<(+h0.kkm||75)}).map(function(x){return x.nama});
+  var d=dokumen(id,S.user,o,h0.score,lemah,typeof pkToday==='function'?pkToday():'');
+  if(!PK.D.refleksi)PK.D.refleksi=[];
+  if(typeof PKC!=='undefined')PKC.refleksi='pkl_catat';
+  b.disabled=true;b.textContent='Mengirim...';
+  pkPut('refleksi',d).then(function(ok){
+   o.kirim=1;tulis(id,o);b.textContent='Sudah dikirim ke guru';
+   var info=document.querySelector('[data-rf="info"]');
+   if(info)info.textContent=ok?'Terkirim. Guru bisa membaca refleksi ini.':'Tersimpan di HP, dikirim otomatis saat sinyal kembali.';
+  },function(){b.disabled=false;b.textContent='Kirim ke guru';toast('Belum terkirim. Coba lagi sebentar lagi.')});
+ }
+ /* guru/admin: muat dari server hanya saat diminta */
+ var GU={muat:0,busy:0};
+ function peran(){try{return typeof actRole==='function'?actRole():''}catch(e){return ''}}
+ function ujianAktif(){try{return typeof V!=='undefined'&&V&&V.mode==='exam'}catch(e){return false}}
+ function htmlGuru(){
+  var p=peran();if(p!=='guru'&&p!=='admin')return '';
+  if(typeof PK==='undefined'||typeof pkLoad!=='function')return '';
+  return kartuGuru((PK.D&&PK.D.refleksi)||[],GU.muat);
+ }
+ function muatGuru(b){
+  if(GU.busy)return;GU.busy=1;if(b){b.disabled=true;b.textContent='Memuat...'}
+  if(typeof PKC!=='undefined')PKC.refleksi='pkl_catat';
+  if(PK.D&&!PK.D.refleksi)PK.D.refleksi=[];
+  pkLoad().then(function(){GU.muat=1},function(){toast('Belum bisa memuat. Coba lagi sebentar lagi.')}).then(function(){GU.busy=0;pasangGuru(true)});
+ }
+ function pasangGuru(paksa){
+  if(ujianAktif())return;
+  var main=document.querySelector('#app main.home');if(!main)return;
+  var strip=main.querySelector('.strip');if(!strip)return;
+  var h=htmlGuru(),old=main.querySelector('#refleksi-guru');
+  if(!h){if(old)old.remove();return}
+  if(old&&old._h===h&&!paksa)return;
+  if(old)old.remove();
+  strip.insertAdjacentHTML('beforebegin','<section class="card tugas" id="refleksi-guru" aria-label="Refleksi siswa">'+h+'</section>');
+  var n=main.querySelector('#refleksi-guru');if(n)n._h=h;
+ }
+ function amanGuru(){try{pasangGuru()}catch(e){}}
+ try{
+  if(typeof render==='function'){var lama=render;render=function(){var r=lama.apply(this,arguments);amanGuru();return r}}
+  amanGuru();
+ }catch(e){}
  try{
   if(typeof document!=='undefined'&&document.addEventListener){
    document.addEventListener('change',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-rf')&&t.getAttribute('data-rid'))simpan(t)});
+   document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-rf="kirim"],[data-rf="muat"]');if(!b)return;
+    try{b.getAttribute('data-rf')==='kirim'?kirim(b):muatGuru(b)}catch(x){if(typeof toast==='function')toast('Belum berhasil. Coba lagi sebentar lagi.')}
+   });
   }
   pasang();
  }catch(e){}
- window.TBSM_CAPAIAN={hitung:hitung,kartu:kartu,refleksi:refleksi,status:status,pasang:pasang};
+ window.TBSM_CAPAIAN={hitung:hitung,kartu:kartu,refleksi:refleksi,dokumen:dokumen,kartuGuru:kartuGuru,status:status,pasang:pasang};
 })();
