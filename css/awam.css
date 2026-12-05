@@ -18,3 +18,10 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,select:focus-vi
 .tg-row .btn{flex:none;min-height:44px}
 .tg-prog{height:8px;border-radius:99px;background:var(--accent-soft,#dfeee5);overflow:hidden}
 .tg-prog i{display:block;height:100%;background:var(--accent,#0b6b3a);border-radius:99px}
+/* kartu Capaian per elemen CP dan Refleksiku (hasil latihan) */
+.cp-capaian,.cp-refleksi{display:grid;gap:10px}
+.cp-row{display:grid;gap:6px}
+.rf-set{border:0;padding:0;margin:0;display:grid;gap:6px}
+.rf-opt{display:flex;align-items:center;gap:10px;min-height:44px}
+.rf-opt input{width:22px;height:22px;flex:none}
+.cp-refleksi textarea{width:100%;min-height:64px;font-size:16px}

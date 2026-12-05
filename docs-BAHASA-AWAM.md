@@ -27,3 +27,9 @@ Logika penyimpanan, penilaian, dan server tidak berubah.
 - **Guru/Admin**: kartu "Sedang berjalan" berisi sesi CBT yang sedang dibuka (maks. 3) dengan tombol Pantau.
 - Hanya membaca data yang sudah ada; tidak menulis data dan tidak menyentuh layar ujian.
 - Pembahasan per soal pada latihan ternyata sudah ada di aplikasi, jadi tidak diubah.
+
+## Tahap 5: capaian per elemen CP dan refleksi (`js/capaian-cp.js`, uji `tools/uji-capaian-cp.mjs`)
+- Layar Hasil siswa (latihan, atau ujian yang pembahasannya dibuka) mendapat kartu "Capaian per elemen CP": persen benar per elemen, status (sudah baik / hampir / perlu diulang menurut KKM) dan saran elemen yang diulang. Soal tanpa pemetaan CP dan uraian yang belum dinilai dilewati.
+- Khusus latihan: kartu "Refleksiku" (tiga pilihan perasaan + satu hal yang akan dipelajari lagi). Disimpan hanya di localStorage HP siswa (`tbsm_refleksi_<id hasil>`), tidak ke server dan tidak dilihat guru.
+- Cara kerja: membungkus `bsViewResult` (seperti cbt.js), hanya menyisipkan HTML sebelum daftar pembahasan. Galat apa pun membuat layar asli tampil. Guru/admin tidak terpengaruh. Layar ujian dan penilaian tidak berubah.
+- Belum dikerjakan: deskriptor rubrik skala 1-4 pada LKPD, refleksi tersimpan di server.
