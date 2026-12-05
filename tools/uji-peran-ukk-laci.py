@@ -12,7 +12,7 @@ STUB="""()=>{window.S={user:{id:'u1',peran:'%s'},tab:'beranda',act:'%s'};window.
  window.secHead=function(ic,t){return '<div class="sechead"><h2>'+t+'</h2></div>'};
  window.viewBeranda=function(){return '<div id="bawaan">RINGKASAN NILAI + Rekap nilai</div>'};
  window.enter=function(u){S.user=u;S.tab='beranda'};
- window.KELAS={X:1,XI:1,XII:1};window.OU={rb:''};
+ window.KELAS={X:1,XI:1,XII:1};window.OU={rb:''};window.UA={kel:''};
  window.obuRbOpsi=function(){return [{key:'rb1',nama:'X TBSM 1',tingkat:'X',kelas:'X'},{key:'rb2',nama:'XI TBSM 1',tingkat:'XI',kelas:'XI'},{key:'rb3',nama:'XII TBSM 1',tingkat:'XII',kelas:'XII'},{key:'rb4',nama:'XII TBSM 2',tingkat:'XII',kelas:'XII'}]};
  window.obuTingkat=function(o){var t=o&&(o.kelas||o.tingkat);return t&&KELAS[t]?t:''};
  window.render=function(){var body=S.tab==='beranda'?viewBeranda():'<div id="halaman">'+S.tab+'</div>';
@@ -32,7 +32,7 @@ def jalan(peran):
         o={}
         pg.evaluate("()=>{enter(S.user);render()}")   # seperti setelah masuk: tab awal beranda
         pg.wait_for_timeout(80)
-        o['tabMasuk']=pg.evaluate("()=>S.tab"); o['rb']=pg.evaluate("()=>OU.rb")
+        o['tabMasuk']=pg.evaluate("()=>S.tab"); o['rb']=pg.evaluate("()=>OU.rb"); o['ua']=pg.evaluate("()=>UA.kel")
         o['heads']=pg.evaluate("""()=>[].map.call(document.querySelectorAll('#drawer .chip.grp'),function(h){var n=h.querySelector('.gn');return h.querySelector('.gl').textContent+'='+n.textContent})""")
         o['rows']=pg.evaluate("()=>[].map.call(document.querySelectorAll('#drawer .srow'),function(r){return r.dataset.v})")
         o['kosong']=pg.evaluate("()=>[].filter.call(document.querySelectorAll('#drawer .grpbox:not(.mn-hasil)'),function(b){return !b.querySelector('.srow')}).length")
@@ -48,6 +48,7 @@ def jalan(peran):
         if peran=='penguji':
             pg.evaluate("()=>document.querySelector('#isi .tile[data-v=\"nilai-akhir-ukk\"]').click()"); o['tabTile']=pg.evaluate("()=>S.tab")
             pg.evaluate("()=>{S.tab='rekap';render()}"); o['tabTerlarang']=pg.evaluate("()=>S.tab")
+            pg.evaluate("()=>{UA.kel='';render()}"); o['uaSemua']=pg.evaluate("()=>UA.kel")  # penguji memilih Semua kelas: tidak dipaksa lagi
             pg.evaluate("()=>{enter(S.user);render()}"); o['tabMasukLagi']=pg.evaluate("()=>S.tab")
         b.close(); return o,errs
 
@@ -55,6 +56,8 @@ o,e=jalan('penguji'); print('penguji',o,e)
 assert not e,e
 assert o['tabMasuk']=='observasi-ukk','setelah masuk penguji mendarat di Observasi UKK: '+o['tabMasuk']
 assert o['rb']=='rb3','Rombel/Kelas awal = rombel tingkat XII pertama: '+str(o['rb'])
+assert o['ua']=='XII','Rekap Nilai Akhir UKK: kelas awal XII: '+str(o['ua'])
+assert o['uaSemua']=='','pilihan Semua kelas oleh penguji tidak boleh dipaksa kembali ke XII'
 assert o['kosong']==0 and o['cari']==0,'laci penguji masih memuat grup kosong/kotak cari'
 assert o['heads']==['Uji Kompetensi (UKK)=2','Sistem dan acuan=1'],o['heads']
 assert o['rows']==['beranda','observasi-ukk','nilai-akhir-ukk','acuan'],o['rows']
@@ -66,6 +69,6 @@ assert o['tabTerlarang']=='observasi-ukk','tab terlarang tetap dialihkan'
 assert o['tabMasukLagi']=='observasi-ukk','masuk ulang: mendarat di Observasi UKK lagi'
 g,e2=jalan('guru'); print('guru',g,e2)
 assert not e2 and g['tabMasuk']=='beranda','guru tetap mendarat di Beranda'
-assert g['rb']=='' and g['bawaan'],'guru memakai Beranda bawaan dan tanpa rombel default'
+assert g['ua']=='' and g['rb']=='' and g['bawaan'],'guru memakai Beranda bawaan dan tanpa rombel default'
 assert len(g['heads'])==6 and g['cari']==2,'laci guru tidak berubah'
 print('OK')

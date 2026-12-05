@@ -3,7 +3,7 @@
      melihat observasi yang ia isi sendiri. Menu Rekap, Akun, LKPD, kelas UKK, dan observasi guru disembunyikan (termasuk kelompok
      kosong, hitungan, dan kotak Cari menu di laci berkelompok); tab selain Beranda, Observasi UKK, Nilai akhir UKK, dan Acuan
      dialihkan kembali ke Observasi UKK. Beranda penguji berisi pintasan saja (tanpa ringkasan nilai). Setelah masuk, penguji
-     langsung mendarat di Observasi UKK; Beranda tetap bisa dibuka lewat tombol Beranda. Rombel/Kelas awal di Observasi UKK = Kelas XII.
+     langsung mendarat di Observasi UKK; Beranda tetap bisa dibuka lewat tombol Beranda. Rombel/Kelas awal di Observasi UKK dan di Rekap Nilai Akhir UKK = Kelas XII.
    - Pengawas Sekolah (`pengawassek`): hanya-lihat seperti Kepala Sekolah (isLihat() di core.js, kepsek.js), kecuali boleh mengisi
      Observasi guru (supervisi). Ia melihat semua observasi tetapi hanya dapat mengubah atau menghapus yang ia isi sendiri.
    - Syarat di Appwrite: akun diberi label `guru` (agar boleh membaca koleksi). Lihat docs-PERAN-UKK.md. */
@@ -34,6 +34,13 @@
    OU.rbAwal=S.user.id;
    var o=obuRbOpsi().filter(function(x){return !x.tanpa&&obuTingkat(x)==='XII'})[0];
    if(o)OU.rb=o.key;
+  }catch(e){}
+  /* Rekap Nilai Akhir UKK: filter Kelas awal juga Kelas XII (kosong = Semua kelas; tetap bisa diganti) */
+  try{
+   if(typeof UA!=='undefined'&&typeof KELAS!=='undefined'&&S.user&&!UA.kel&&UA.awal!==S.user.id){
+    UA.awal=S.user.id;
+    if(KELAS.XII)UA.kel='XII';
+   }
   }catch(e){}
  }
  /* Beranda penguji: pintasan saja. Beranda bawaan memuat ringkasan nilai seluruh data dan pintasan ke menu yang tidak boleh dibuka penguji. */
