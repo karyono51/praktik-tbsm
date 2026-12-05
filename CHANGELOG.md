@@ -1,3 +1,16 @@
+## Muat awal lebih ringan: modul malas (pemindai dokumen)
+- `js/pindai.js` (75 KB) tidak lagi dimuat saat aplikasi dibuka. `js/muat-malas.js` memasang stub `pkScan` yang memuat modul saat pemindai pertama kali dipakai (menu PKL: surat perjanjian dan Pindai dokumen), lalu meneruskan pemanggilan. Daftar modul malas ada di `index.html` (`id="muat-malas"`); `tools/rilis.mjs` mengisi hash isinya dan memasukkannya ke cache service worker, jadi tetap jalan offline setelah dimuat sekali.
+- Muat awal turun dari 135 ke 134 skrip berurutan. Modul lain sengaja tidak diubah: banyak yang saling memanggil atau menimpa `render` dan `viewKatalog`, sehingga urutan muatnya menentukan perilaku.
+- Berkas: `js/muat-malas.js`, `tools/uji-malas.mjs`.
+
+## Keamanan penerbitan: dist/, Content-Security-Policy, uji di CI
+- GitHub Pages kini menerbitkan folder `dist/`, bukan seluruh repo. `tools/bangun-dist.mjs` hanya menyalin berkas publik (halaman, `js/`, `css/`, `assets/`, manifest, service worker, tiga templat `.xlsx` yang diunduh aplikasi). `appwrite.json`, `functions/`, `tools/`, `*.sql`, `up.sh`, `docs-*.md`, README, dan CHANGELOG tidak lagi terbit.
+- Tiap halaman HTML di `dist/` mendapat `<meta http-equiv="Content-Security-Policy">` (`tools/csp.mjs`). Skrip inline diizinkan lewat hash isi, tanpa `unsafe-inline` untuk skrip. Halaman panduan statis tidak boleh memuat skrip luar dan hanya boleh menghubungi server sendiri; `index.html` dan `laporan.html` boleh memuat jsdelivr/cdnjs dan menghubungi Appwrite, Nominatim, dan data bahasa Tesseract.
+- Atribut inline yang akan diblokir CSP diganti: `onload`/`onclick` di `index.html` menjadi `js/awal.js`; tiga `onsubmit="return false"` dihapus (penangan submit di `js/ui.js` sudah memanggil `preventDefault`).
+- Nama cache service worker kini ikut berganti bila `tools/csp.mjs` berubah, supaya perangkat yang sudah memasang aplikasi mengambil halaman ber-CSP.
+- CI menjalankan semua `tools/uji-*.mjs` lewat `tools/uji-semua.mjs` (72 uji, ditambah `tools/uji-csp.mjs`). `tools/uji-pra.mjs` kini keluar tegas karena pewaktu nyata menahan prosesnya.
+- `firebase.json`: daftar `ignore` ditambah (docs, SQL, `tools/`, `functions/`); `templates/**` tidak lagi diabaikan karena aplikasi mengunduh templat impor dari sana.
+
 ## Login beranda: popup ringkas dengan animasi
 - Form login tidak lagi tertanam di halaman beranda (tanpa `?s=`). Tombol **Masuk** di bilah atas membuka popup: sheet dari bawah di HP, kartu di tengah di layar lebar, dengan latar buram, animasi muncul/tutup, dan getar saat gagal.
 - Subjudul "Untuk guru, siswa, penguji eksternal UKK, dan pengawas sekolah." dihapus.

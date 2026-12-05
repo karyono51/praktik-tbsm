@@ -16,7 +16,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const gagal = [], catatan = [];
 const G = (m) => gagal.push(m);
 const rel = (p) => path.relative(root, p).split(path.sep).join('/');
-const SKIP = new Set(['.git', 'node_modules', '.github']);
+const SKIP = new Set(['.git', 'node_modules', '.github', 'dist']); // dist/ = salinan hasil build, bukan sumber
 function* walk(d) {
   for (const f of fs.readdirSync(d, { withFileTypes: true })) {
     if (SKIP.has(f.name)) continue;

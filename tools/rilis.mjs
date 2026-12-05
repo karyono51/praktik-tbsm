@@ -44,8 +44,23 @@ let newIndex = indexRaw.replace(REF, (m, a, p, z) => {
   if (!hashed.some((x) => x[0] === p)) hashed.push([p, h]);
   return a + p + '?v=' + h + z;
 });
+/* modul malas (js/muat-malas.js): daftar di <script id="muat-malas">; hash isinya ditulis ke JSON itu dan ikut cache offline */
+const MALAS = /(<script type="application\/json" id="muat-malas">)([^<]*)(<\/script>)/;
+const lamaMalas = {};
+const mm = MALAS.exec(newIndex);
+if (mm) {
+  const peta = {};
+  let lamaJson = {}; try { lamaJson = JSON.parse(mm[2]); } catch (e) { /* diisi ulang */ }
+  for (const p of Object.keys(JSON.parse(mm[2] || '{}'))) {
+    if (!fs.existsSync(path.join(root, p))) gagal('modul malas tidak ada: ' + p);
+    const h = sha(read(p)).slice(0, 8);
+    peta[p] = h; hashOf[p] = h; hashed.push([p, h]); lamaMalas[p] = lamaJson[p];
+  }
+  newIndex = newIndex.replace(MALAS, (m, a, b, z) => a + JSON.stringify(peta) + z);
+}
 const lama = {};
 for (const m of indexRaw.matchAll(/((?:src|href)=")((?:js|css)\/[^"?#]+)\?v=([^"]*)"/g)) lama[m[2]] = m[3];
+Object.assign(lama, lamaMalas);
 const berubah = hashed.filter(([p, h]) => lama[p] !== h).map(([p]) => p);
 
 /* 2. service-worker.js */
@@ -68,7 +83,7 @@ const gabung = sha(urls.map((u) => {
   if (p === 'index.html') return p + ':' + sha(normIndex);
   if (p === './') return p;
   return p + ':' + sha(read(p));
-}).join('\n')).slice(0, 12);
+}).concat(/* kebijakan CSP ikut menentukan isi halaman di dist/, jadi perubahannya harus mengganti nama cache */ ['csp:' + sha(read('tools/csp.mjs'))]).join('\n')).slice(0, 12);
 
 const markLama = (/\/\*build:([0-9a-f]+)\*\//.exec(sw) || [])[1];
 let cache = (/^var CACHE='([^']+)';$/m.exec(sw) || [])[1];

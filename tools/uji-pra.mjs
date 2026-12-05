@@ -64,3 +64,5 @@ const sebelum=unduh.length;
 await W.bsMulaiUjian(sesiH,{});
 T('Mulai kedua: sudah siap, tidak mengunduh lagi',started===2&&unduh.length===sebelum,unduh);
 console.log(process.exitCode?'\nADA YANG GAGAL':'\nSemua uji pra-unduh lolos');
+/* kode aplikasi menyisakan pewaktu nyata (setTimeout) yang menahan proses; keluar tegas agar CI tidak menunggu */
+process.exit(process.exitCode || 0);

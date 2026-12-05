@@ -89,7 +89,7 @@ function obsFormView(){
   }).join('');
  }).join('');
  return '<div class="row sb"><h2>'+(d.id?'Ubah: ':'Baru: ')+D.judul+'</h2><button type="button" class="btn small" data-act="ob-cancel">Batal</button></div>'+
-  '<form class="card" data-form="obs-noop" onsubmit="return false">'+
+  '<form class="card" data-form="obs-noop">'+
   '<label class="f">'+D.nama+'<select data-ob="guruSel">'+gopt+'</select></label>'+
   (d.guruSel==='__lain'?'<label class="f">'+D.namaMan+'<input data-ob="guruNama" maxlength="120" value="'+esc(d.guruNama)+'"></label>':'')+
   '<label class="f">'+D.mapelLab+'<input data-ob="mapel" maxlength="120" value="'+esc(d.mapel)+'"></label>'+
@@ -224,7 +224,7 @@ function obsFormSiswa(){
   '<div id="oblist" class="obs-list">'+obsListHtml()+'</div>'+
   '<div class="row" style="gap:6px"><input id="obman" class="grow" maxlength="120" placeholder="Siswa lain (ketik nama)" aria-label="Nama siswa lain"><button type="button" class="btn small" data-act="ob-addman">Tambah</button></div></div>';
  return '<div class="row sb"><h2>'+(d.id?'Ubah: ':'Baru: ')+D.judul+'</h2><button type="button" class="btn small" data-act="ob-cancel">Batal</button></div>'+
-  '<form class="card" data-form="obs-noop" onsubmit="return false">'+
+  '<form class="card" data-form="obs-noop">'+
   '<label class="f">'+D.mapelLab+'<input data-ob="mapel" maxlength="120" value="'+esc(d.mapel)+'"></label>'+
   '<div class="two"><label class="f">Kelas'+(d.lock?'':' (daftar siswa)')+'<select data-ob="kelas">'+kopt+'</select></label><label class="f">Tanggal<input type="date" data-ob="tanggal" value="'+esc(d.tanggal)+'"></label></div>'+
   '<div class="two"><label class="f">'+D.jenisLab+'<select data-ob="jenis">'+jopt+'</select></label><label class="f">Jam ke-<input data-ob="jam" maxlength="20" value="'+esc(d.jam)+'"></label></div>'+
