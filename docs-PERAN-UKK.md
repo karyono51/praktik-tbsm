@@ -13,14 +13,14 @@ Untuk penguji dari DUDI atau LSP yang menilai praktik UKK.
 - Uji di browser sungguhan: `python3 tools/uji-peran-ukk-laci.py` (butuh Playwright).
 
 ## Penguji Internal UKK (`pengujiin`)
-Untuk guru/asesor sekolah yang menjadi penguji UKK. Hak dan pembatasan menu **sama persis** dengan Penguji Eksternal (satu fungsi `pg()` di `js/peran-ukk.js`); bedanya hanya label peran. Di PDF Observasi UKK kolom tertulis "Penguji 1 (Internal)" atau "Penguji 1 (Eksternal)" menurut peran akun yang menyimpan observasi (`payload.pr`). Impor Excel: kolom peran berisi "penguji internal" menjadi `pengujiin`; "penguji" saja tetap eksternal.
+Untuk guru/asesor sekolah yang menjadi penguji UKK. Hak dan pembatasan menu **sama persis** dengan Penguji Eksternal (satu fungsi `pg()` di `js/peran-ukk.js`); bedanya hanya label peran. Di PDF Observasi UKK: penguji eksternal (`payload.pr="eksternal"`) otomatis di kolom **Penguji 2** (label "Penguji 2 (Eksternal)", nama dan tanda tangannya), kolom Penguji 1 dikosongkan untuk penguji internal; penguji internal, guru, admin, dan observasi lama tetap di Penguji 1 (Penguji 2 = acuan Tim AHASS). Impor Excel: kolom peran berisi "penguji internal" menjadi `pengujiin`; "penguji" saja tetap eksternal.
 
 ## Tanda tangan penguji (internal dan eksternal)
 Berkas `js/ttd-ukk.js`, gaya `css/ttd.css`, uji `python3 tools/uji-ttd.py`. Kartu **Tanda tangan penguji** muncul di form Observasi UKK untuk semua yang mengisi.
 - **Gambar di layar** (utama) atau **Unggah foto** (cadangan; latar dibuang, dipotong rapat, hitam transparan, PNG kecil maks. 9.000 karakter).
 - Disimpan di perangkat (`localStorage tbsm-ttd-<id akun>`) dan ikut di `payload.ttd` setiap observasi yang disimpan akun itu, sehingga PDF bisa dibuat ulang di perangkat lain; perangkat baru memakai tanda tangan dari observasi terakhir akun itu.
 - Observasi milik orang lain yang diubah admin mempertahankan tanda tangan aslinya.
-- PDF: gambar di atas nama pada kolom Penguji 1 dengan keterangan kecil "TTD elektronik internal". Tidak ada skema Appwrite baru (muat di payload 20.000 karakter; bila melebihi, tanda tangan dilewati dengan pemberitahuan).
+- PDF: gambar di atas nama pada kolom pengisi (Penguji 2 bila eksternal, selain itu Penguji 1) dengan keterangan kecil "TTD elektronik". Tidak ada skema Appwrite baru (muat di payload 20.000 karakter; bila melebihi, tanda tangan dilewati dengan pemberitahuan).
 - Hanya tanda tangan visual untuk administrasi internal, bukan tanda tangan elektronik tersertifikasi (PSrE).
 
 ## Pengawas Sekolah (`pengawassek`)

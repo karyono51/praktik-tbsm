@@ -323,7 +323,7 @@ function obuTglPanjang(t){
  try{var d=new Date(String(t)+'T00:00:00');if(isNaN(d))throw 0;return d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}catch(e){return obsTgl(t)}
 }
 /* PDF mengikuti lembar UKK: kotak RAHASIA (kiri atas) dan Paket (kanan atas; acuan FORM_UKK.paket, semua lembar = P1), judul UKK, identitas, 13 kotak nomor peserta (NIS), tabel, pengesahan NILAI dan PENGUJI.
-   Penguji 1 = nama akun yang mengisi (login), Penguji 2 = Tim AHASS. */
+   Penguji 1 = nama akun yang mengisi (login), Penguji 2 = Tim AHASS; penguji eksternal otomatis di Penguji 2. */
 function obuPdf(id){
  var r=(S.observasi||[]).find(function(x){return x.id===id});if(!r||r.tipe!=='ukk'||!needP())return;
  var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),lk=obuKey(r),m=obuPdfLembar(doc,r,false,lk);
@@ -409,19 +409,23 @@ function obuPdfLembar(doc,r,kosong,lk){
  doc.setFontSize(9).text(tempat+', '+tgl,rx+rw,y-3,{align:'right'});
  doc.setFont('helvetica','bold').setFontSize(10).text('PENGUJI',rx+rw/2,y+6,{align:'center'});
  doc.setFont('helvetica','normal').setFontSize(9);
- doc.text('Penguji 1'+(p.pr==='internal'?' (Internal)':(p.pr==='eksternal'?' (Eksternal)':'')),rx+rw/4,y+17,{align:'center'});doc.line(rx+4,y+38,mid-4,y+38);
- doc.text('Penguji 2',mid+rw/4,y+17,{align:'center'});doc.line(mid+4,y+38,rx+rw-4,y+38);
+ /* Penguji eksternal (payload.pr='eksternal') otomatis di kolom Penguji 2 (nama dan tanda tangannya); kolom Penguji 1 dibiarkan kosong untuk
+    penguji internal. Selain itu (internal, guru, admin, observasi lama): pengisi di Penguji 1, Penguji 2 tetap acuan (Tim AHASS). */
+ var eks=!kosong&&p.pr==='eksternal',lb1='Penguji 1'+(p.pr==='internal'?' (Internal)':''),lb2='Penguji 2'+(eks?' (Eksternal)':'');
+ doc.text(lb1,rx+rw/4,y+17,{align:'center'});doc.line(rx+4,y+38,mid-4,y+38);
+ doc.text(lb2,mid+rw/4,y+17,{align:'center'});doc.line(mid+4,y+38,rx+rw-4,y+38);
  doc.setFontSize(8.5);
  /* nama penguji tepat di atas garis tanda tangan; baris kedua (nama panjang) naik ke atas */
- var n1=doc.splitTextToSize(pg1||(kosong?'(……………………………)':'-'),rw/2-8).slice(0,2),n2=doc.splitTextToSize(pg2,rw/2-8).slice(0,2);
+ var t1=eks?'(……………………………)':(pg1||(kosong?'(……………………………)':'-')),t2=eks?(pg1||'-'):pg2;
+ var n1=doc.splitTextToSize(t1,rw/2-8).slice(0,2),n2=doc.splitTextToSize(t2,rw/2-8).slice(0,2);
  doc.text(n1,rx+rw/4,y+36.5-(n1.length-1)*4,{align:'center'});
  doc.text(n2,mid+rw/4,y+36.5-(n2.length-1)*4,{align:'center'});
- /* tanda tangan elektronik visual Penguji 1: di atas nama, di dalam kolom */
+ /* tanda tangan elektronik visual pengisi: di atas nama, di dalam kolomnya (Penguji 2 bila eksternal, selain itu Penguji 1) */
  if(!kosong&&p.ttd&&/^data:image\/png;base64,/.test(p.ttd)){
   try{
-   var ip=doc.getImageProperties(p.ttd),bx0=rx+8,bw0=rw/2-16,by0=y+19,bh0=Math.max(8,(y+36.5-(n1.length-1)*4-3.5)-by0),sc=Math.min(bw0/ip.width,bh0/ip.height),iw=ip.width*sc,ih=ip.height*sc;
-   doc.addImage(p.ttd,'PNG',rx+rw/4-iw/2,by0+(bh0-ih)/2,iw,ih);
-   doc.setFont('helvetica','normal').setFontSize(6).setTextColor(110).text('TTD elektronik internal',rx+rw/4,y+41.5,{align:'center'});doc.setTextColor(0);
+   var nn=eks?n2:n1,cx=eks?mid+rw/4:rx+rw/4,ip=doc.getImageProperties(p.ttd),bw0=rw/2-16,by0=y+19,bh0=Math.max(8,(y+36.5-(nn.length-1)*4-3.5)-by0),sc=Math.min(bw0/ip.width,bh0/ip.height),iw=ip.width*sc,ih=ip.height*sc;
+   doc.addImage(p.ttd,'PNG',cx-iw/2,by0+(bh0-ih)/2,iw,ih);
+   doc.setFont('helvetica','normal').setFontSize(6).setTextColor(110).text('TTD elektronik',cx,y+41.5,{align:'center'});doc.setTextColor(0);
   }catch(e){}
  }
  return m;
