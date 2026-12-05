@@ -31,7 +31,7 @@ export function bangunCsp(html, nama) {
     'default-src': ["'self'"],
     'script-src': ["'self'", ...hash, ...(aplikasi ? [...CDN_SKRIP, "'wasm-unsafe-eval'"] : [])],
     /* style inline dibutuhkan atribut style="" yang dibuat aplikasi; risikonya jauh lebih kecil daripada skrip inline */
-    'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+    'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', ...(aplikasi ? ['https://cdn.jsdelivr.net'] : [])],
     'font-src': ['https://fonts.gstatic.com', 'data:'],
     'img-src': ["'self'", 'data:', 'blob:', 'https://karyono51.github.io', ...(aplikasi ? [APPWRITE, 'https://tile.openstreetmap.org'] : [])],
     'connect-src': ["'self'", ...(aplikasi ? [APPWRITE, APPWRITE.replace('https', 'wss'), 'https://nominatim.openstreetmap.org', ...CDN_SKRIP, 'https://tessdata.projectnaptha.com'] : [])],
