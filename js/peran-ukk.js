@@ -1,4 +1,6 @@
-/* peran-ukk.js: peran Penguji Eksternal UKK dan Pengawas Sekolah. Dimuat setelah pengawas.js.
+/* peran-ukk.js: peran Penguji Eksternal UKK, Penguji Internal UKK, dan Pengawas Sekolah. Dimuat setelah pengawas.js.
+   - Penguji Internal UKK (`pengujiin`): guru/asesor internal sekolah; hak dan pembatasan menu sama dengan penguji eksternal
+     (lihat `pg()`); bedanya hanya label peran (di PDF: "Penguji 1 (Internal)"). Tanda tangan: js/ttd-ukk.js.
    - Penguji Eksternal UKK (`penguji`): penguji dari DUDI atau LSP yang hanya mengisi Observasi UKK (lembar skala 1-4) dan
      melihat observasi yang ia isi sendiri. Menu Rekap, Akun, LKPD, kelas UKK, dan observasi guru disembunyikan (termasuk kelompok
      kosong, hitungan, dan kotak Cari menu di laci berkelompok); tab selain Beranda, Observasi UKK, Nilai akhir UKK, dan Acuan
@@ -10,12 +12,15 @@
 (function(){
  if(typeof PERAN==='undefined'||typeof PERM==='undefined')return;
  PERAN.penguji='Penguji Eksternal UKK';
+ PERAN.pengujiin='Penguji Internal UKK';
  PERAN.pengawassek='Pengawas Sekolah';
  PERM.penguji=['observasi'];
+ PERM.pengujiin=['observasi'];
  PERM.pengawassek=['nilai','observasi','observasi-semua','akademik'];
- URUT=URUT.filter(function(r){return r!=='penguji'&&r!=='pengawassek'});
+ URUT=URUT.filter(function(r){return r!=='penguji'&&r!=='pengujiin'&&r!=='pengawassek'});
  var k=URUT.indexOf('kepsek');URUT.splice(k<0?1:k+1,0,'pengawassek');
  var g=URUT.indexOf('guru');URUT.splice(g<0?URUT.length:g+1,0,'penguji');
+ var gi=URUT.indexOf('penguji');URUT.splice(gi<0?URUT.length:gi,0,'pengujiin');
 
  var ob0=window.obsBoleh;
  if(typeof ob0==='function')window.obsBoleh=function(r){
@@ -24,7 +29,7 @@
  };
 
  var OK=/^(beranda|observasi-ukk|nilai-akhir-ukk|acuan)$/;
- function pg(){try{return !!S.user&&actRole()==='penguji'}catch(e){return false}}
+ function pg(){try{return !!S.user&&(actRole()==='penguji'||actRole()==='pengujiin')}catch(e){return false}}
  /* Rombel / Kelas awal penguji = Kelas XII (rombel tingkat XII pertama bila ada Administrasi Akademik). Hanya sekali per akun
     per sesi halaman, jadi penguji tetap boleh memilih rombel lain. */
  function rbAwal(){

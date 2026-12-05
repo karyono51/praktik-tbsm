@@ -187,10 +187,10 @@ function obuLembarTampil(){
  a=a.length?a:OBU.lembar;
  var b=a.filter(function(L){return !!uoUnit(L.k,'')||obuVisible().some(function(r){return obuKey(r)===L.k})});
  return b.length?b:a}
-function obuBaru(){return {id:'',lembar:OU.lembar,sel:'',nama:'',nis:'',kelas:obuTingkat(obuRbPilih())||(KELAS.XII?'XII':Object.keys(KELAS)[0]),tanggal:ymd(Date.now()),penguji:(S.user&&S.user.nama)||'',v:2,nilai:{},lvl:{},cat:{},catatan:''}}
+function obuBaru(){return {id:'',lembar:OU.lembar,sel:'',nama:'',nis:'',kelas:obuTingkat(obuRbPilih())||(KELAS.XII?'XII':Object.keys(KELAS)[0]),tanggal:ymd(Date.now()),penguji:(S.user&&S.user.nama)||'',v:2,nilai:{},lvl:{},cat:{},catatan:'',ttd:''}}
 function obuDraftDari(r){
  var p=obsPay(r),sel=(r.guruId&&S.users.some(function(u){return u.id===r.guruId}))?r.guruId:'__lain';
- return {id:r.id,lembar:obuKey(r),sel:sel,nama:sel==='__lain'?r.guru:'',nis:p.nis||'',kelas:r.kelas||Object.keys(KELAS)[0],tanggal:r.tanggal||ymd(Date.now()),penguji:p.penguji||r.pengamat||'',v:2,lama:p.v!==2,krLama:p.v===2&&(p.kr||OBU_KRI0).join()!==OBU_KRI.join(),nilai:p.v===2?p.nilai:{},lvl:p.v===2?(p.lvl||{}):{},cat:p.cat,catatan:p.catatan||''};
+ return {id:r.id,lembar:obuKey(r),sel:sel,nama:sel==='__lain'?r.guru:'',nis:p.nis||'',kelas:r.kelas||Object.keys(KELAS)[0],tanggal:r.tanggal||ymd(Date.now()),penguji:p.penguji||r.pengamat||'',v:2,lama:p.v!==2,krLama:p.v===2&&(p.kr||OBU_KRI0).join()!==OBU_KRI.join(),nilai:p.v===2?p.nilai:{},lvl:p.v===2?(p.lvl||{}):{},cat:p.cat,catatan:p.catatan||'',ttd:p.ttd||''};
 }
 
 /* ---- Tampilan ---- */
@@ -252,7 +252,7 @@ function obuFormView(){
   (d.krLama?'<p class="note">Kriteria penilaian berubah sejak observasi ini dibuat. Nilai aspek di luar rentang baru perlu diisi ulang sebelum menyimpan.</p>':'')+(d.lama?'<p class="note">Observasi ini dibuat dengan format lama (Kompeten / Belum Kompeten). Isi ulang setiap aspek dengan skala 1-4 sebelum menyimpan.</p>':'')+'<p class="note">Pilih skala 1-4 untuk setiap aspek, lalu isi nilai sesuai rentangnya: '+obuKriTeks(1)+'. Isi keterangan bila perlu.</p>'+items+
   '<div class="card"><div class="row sb"><span class="note">Terisi</span><b class="mono"><span id="obuprog">'+h.done+'</span> / '+h.n+'</b></div><div class="row sb"><span class="note">Jumlah / N · nilai</span><b class="mono" id="obunilai">'+obuRingkas(h)+'</b></div>'+
   '<p class="note">Nilai akhir = jumlah nilai semua aspek dibagi '+h.n+' (dibulatkan). Kesimpulan: '+obuKriKes()+'.</p></div>'+
-  '<div class="card"><label class="f">Catatan penguji<textarea data-obu="catatan" maxlength="800">'+esc(d.catatan)+'</textarea></label></div>'+
+  '<div class="card"><label class="f">Catatan penguji<textarea data-obu="catatan" maxlength="800">'+esc(d.catatan)+'</textarea></label></div>'+(typeof ttdKartu==='function'?ttdKartu():'')+
   '<div class="obu-bar" role="region" aria-label="Ringkasan dan simpan"><div class="obu-bar-in"><div class="obu-stat"><b class="mono"><span id="obuprog2">'+h.done+'</span> / '+h.n+' terisi</b><span class="note" id="obunilai2">'+esc(obuBarTxt(h))+'</span></div>'+
    '<div class="obu-bar-btns"><button type="button" class="btn" id="obunext" data-act="obu-next"'+(h.done>=h.n?' hidden':'')+'>Belum diisi</button><button type="button" class="btn primary" data-act="obu-save">Simpan</button></div></div></div>';
 }
@@ -299,7 +299,11 @@ function obuSave(){
  if(!d.tanggal){toast('Isi tanggal observasi');return}
  if(h.done<h.n){var ms=LB.flat.filter(function(i){return !obuValid(d.lvl[i.id],d.nilai[i.id])})[0];toast('Aspek '+(ms?ms.no:'')+' belum lengkap: pilih skala 1-4 dan isi nilai sesuai rentang ('+h.done+' dari '+h.n+' terisi)');obuKeBelum();return}
  var penguji=String(d.penguji||'').trim()||S.user.nama;
- var payload=JSON.stringify({v:2,nis:String(d.nis||'').trim(),penguji:penguji,nilai:d.nilai,lvl:d.lvl,kr:OBU_KRI.slice(),cat:d.cat,catatan:String(d.catatan||'').trim(),kode:uoMeta(LB.k,uoSek(gid)).kode,lembar:LB.k});
+ /* tanda tangan: milik akun yang menyimpan bila observasi baru atau miliknya sendiri; observasi orang lain mempertahankan tanda tangannya */
+ var rec0=d.id?(S.observasi||[]).find(function(x){return x.id===d.id}):null,milik=!rec0||rec0.pengamatId===S.user.id,ttd=(milik&&typeof ttdSaya==='function'?ttdSaya():'')||d.ttd||'';
+ var pr=actRole()==='pengujiin'?'internal':(actRole()==='penguji'?'eksternal':'');
+ var payload=JSON.stringify({v:2,nis:String(d.nis||'').trim(),penguji:penguji,pr:pr||(d.pr||''),ttd:ttd,nilai:d.nilai,lvl:d.lvl,kr:OBU_KRI.slice(),cat:d.cat,catatan:String(d.catatan||'').trim(),kode:uoMeta(LB.k,uoSek(gid)).kode,lembar:LB.k});
+ if(payload.length>19500&&ttd){payload=JSON.stringify(Object.assign(JSON.parse(payload),{ttd:''}));toast('Tanda tangan dilewati: data observasi terlalu besar')}
  var f={tipe:'ukk',guruId:gid,guru:nama.slice(0,120),mapel:uoMeta(LB.k,uoSek(gid)).judul.slice(0,120),kelas:(KELAS[kelas]?kelas:Object.keys(KELAS)[0]),tanggal:d.tanggal,skor:h.nilai,kategori:h.hasil,payload:payload,pengamat:penguji.slice(0,120)};
  S.observasi=S.observasi||[];
  var rec=d.id?S.observasi.find(function(x){return x.id===d.id}):null;
@@ -405,13 +409,21 @@ function obuPdfLembar(doc,r,kosong,lk){
  doc.setFontSize(9).text(tempat+', '+tgl,rx+rw,y-3,{align:'right'});
  doc.setFont('helvetica','bold').setFontSize(10).text('PENGUJI',rx+rw/2,y+6,{align:'center'});
  doc.setFont('helvetica','normal').setFontSize(9);
- doc.text('Penguji 1',rx+rw/4,y+17,{align:'center'});doc.line(rx+4,y+38,mid-4,y+38);
+ doc.text('Penguji 1'+(p.pr==='internal'?' (Internal)':(p.pr==='eksternal'?' (Eksternal)':'')),rx+rw/4,y+17,{align:'center'});doc.line(rx+4,y+38,mid-4,y+38);
  doc.text('Penguji 2',mid+rw/4,y+17,{align:'center'});doc.line(mid+4,y+38,rx+rw-4,y+38);
  doc.setFontSize(8.5);
  /* nama penguji tepat di atas garis tanda tangan; baris kedua (nama panjang) naik ke atas */
  var n1=doc.splitTextToSize(pg1||(kosong?'(……………………………)':'-'),rw/2-8).slice(0,2),n2=doc.splitTextToSize(pg2,rw/2-8).slice(0,2);
  doc.text(n1,rx+rw/4,y+36.5-(n1.length-1)*4,{align:'center'});
  doc.text(n2,mid+rw/4,y+36.5-(n2.length-1)*4,{align:'center'});
+ /* tanda tangan elektronik visual Penguji 1: di atas nama, di dalam kolom */
+ if(!kosong&&p.ttd&&/^data:image\/png;base64,/.test(p.ttd)){
+  try{
+   var ip=doc.getImageProperties(p.ttd),bx0=rx+8,bw0=rw/2-16,by0=y+19,bh0=Math.max(8,(y+36.5-(n1.length-1)*4-3.5)-by0),sc=Math.min(bw0/ip.width,bh0/ip.height),iw=ip.width*sc,ih=ip.height*sc;
+   doc.addImage(p.ttd,'PNG',rx+rw/4-iw/2,by0+(bh0-ih)/2,iw,ih);
+   doc.setFont('helvetica','normal').setFontSize(6).setTextColor(110).text('TTD elektronik internal',rx+rw/4,y+41.5,{align:'center'});doc.setTextColor(0);
+  }catch(e){}
+ }
  return m;
 }
 function obuXls(){

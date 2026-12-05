@@ -1,0 +1,10 @@
+/* ttd.css: kartu dan kotak gambar tanda tangan penguji UKK (js/ttd-ukk.js) */
+.ttd-prev{background:repeating-conic-gradient(color-mix(in srgb,var(--line) 55%,transparent) 0 25%,transparent 0 50%) 0 0/14px 14px;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;justify-content:center}
+.ttd-prev img{max-width:100%;max-height:90px;filter:var(--ttd-f,none)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ttd-prev img{--ttd-f:invert(1)}}
+.ttd-lock{overflow:hidden}
+.ttd-ovl{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.ttd-box{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;width:min(100%,640px);max-height:100%;overflow:auto}
+.ttd-pad{position:relative;background:#fff;border:1.5px dashed var(--muted);border-radius:10px;touch-action:none}
+.ttd-pad canvas{display:block;width:100%;height:auto;aspect-ratio:720/280;touch-action:none;cursor:crosshair}
+.ttd-line{position:absolute;left:6%;right:6%;bottom:22%;border-bottom:1px solid #9aa;pointer-events:none}

@@ -26,6 +26,10 @@ T('penguji: menu Beranda tetap ada', !b.rows.find((r) => r.attrs['data-v'] === '
 T('penguji: Observasi UKK dan Acuan tetap ada', !b.rows.find((r) => r.attrs['data-v'] === 'observasi-ukk').removed && !b.rows.find((r) => r.attrs['data-v'] === 'acuan').removed);
 T('penguji: boleh observasi, tanpa lihat-semua, tanpa akun', b.ctx.can('observasi') && !b.ctx.can('observasi-semua') && !b.ctx.can('akun') && !b.ctx.can('nilai'));
 T('penguji: bukan hanya-lihat', b.ctx.isLihat() === false);
+b = boot('pengujiin'); b.ctx.render();
+T('penguji internal: label peran', b.ctx.PERAN.pengujiin === 'Penguji Internal UKK' && b.ctx.URUT.includes('pengujiin'));
+T('penguji internal: tab dialihkan, menu terlarang disembunyikan seperti eksternal', b.ctx.dirender === 'observasi-ukk' && b.rows.filter((r) => r.removed).map((r) => r.attrs['data-v']).sort().join() === 'akun,kelas:XII,lkpd:X,observasi,observasi-siswa,rekap');
+T('penguji internal: hak sama dengan eksternal', b.ctx.can('observasi') && !b.ctx.can('observasi-semua') && !b.ctx.can('akun') && !b.ctx.isLihat());
 b = boot('pengawassek'); b.ctx.render();
 T('pengawas sekolah: hanya-lihat', b.ctx.isLihat() === true);
 T('pengawas sekolah: melihat semua observasi, tidak mengelola akun', b.ctx.can('observasi-semua') && !b.ctx.can('akun') && !b.ctx.can('hapus'));

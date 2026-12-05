@@ -1,4 +1,4 @@
-# Peran Penguji Eksternal UKK dan Pengawas Sekolah
+# Peran Penguji Eksternal UKK, Penguji Internal UKK, dan Pengawas Sekolah
 
 Berkas: `js/peran-ukk.js` (dimuat setelah `pengawas.js`), `isLihat()` di `js/core.js`, dan `js/kepsek.js`. Uji: `node tools/uji-peran-ukk.mjs`.
 
@@ -12,11 +12,22 @@ Untuk penguji dari DUDI atau LSP yang menilai praktik UKK.
 - Laci menu hanya memuat kelompok yang berisi; kelompok kosong dan kotak Cari menu dibuang.
 - Uji di browser sungguhan: `python3 tools/uji-peran-ukk-laci.py` (butuh Playwright).
 
+## Penguji Internal UKK (`pengujiin`)
+Untuk guru/asesor sekolah yang menjadi penguji UKK. Hak dan pembatasan menu **sama persis** dengan Penguji Eksternal (satu fungsi `pg()` di `js/peran-ukk.js`); bedanya hanya label peran. Di PDF Observasi UKK kolom tertulis "Penguji 1 (Internal)" atau "Penguji 1 (Eksternal)" menurut peran akun yang menyimpan observasi (`payload.pr`). Impor Excel: kolom peran berisi "penguji internal" menjadi `pengujiin`; "penguji" saja tetap eksternal.
+
+## Tanda tangan penguji (internal dan eksternal)
+Berkas `js/ttd-ukk.js`, gaya `css/ttd.css`, uji `python3 tools/uji-ttd.py`. Kartu **Tanda tangan penguji** muncul di form Observasi UKK untuk semua yang mengisi.
+- **Gambar di layar** (utama) atau **Unggah foto** (cadangan; latar dibuang, dipotong rapat, hitam transparan, PNG kecil maks. 9.000 karakter).
+- Disimpan di perangkat (`localStorage tbsm-ttd-<id akun>`) dan ikut di `payload.ttd` setiap observasi yang disimpan akun itu, sehingga PDF bisa dibuat ulang di perangkat lain; perangkat baru memakai tanda tangan dari observasi terakhir akun itu.
+- Observasi milik orang lain yang diubah admin mempertahankan tanda tangan aslinya.
+- PDF: gambar di atas nama pada kolom Penguji 1 dengan keterangan kecil "TTD elektronik internal". Tidak ada skema Appwrite baru (muat di payload 20.000 karakter; bila melebihi, tanda tangan dilewati dengan pemberitahuan).
+- Hanya tanda tangan visual untuk administrasi internal, bukan tanda tangan elektronik tersertifikasi (PSrE).
+
 ## Pengawas Sekolah (`pengawassek`)
 Hanya-lihat seperti Kepala Sekolah: rekap nilai dan analisis, riwayat latihan, hasil CBT Online, semua observasi (guru, LKPD praktik, UKK), dan Akademik. Satu pengecualian: **boleh mengisi Observasi guru** (supervisi). Ia melihat semua observasi guru, tetapi hanya dapat mengubah atau menghapus yang ia isi sendiri. Observasi LKPD praktik dan Observasi UKK tetap hanya-lihat, begitu pula data lain (`isLihat()` dan `kepsek.js`).
 
 ## Cara membuat akun
-1. Menu **Akun** > tambah akun, centang peran **Penguji Eksternal UKK** atau **Pengawas Sekolah**, pilih sekolah.
+1. Menu **Akun** > tambah akun, centang peran **Penguji Eksternal UKK**, **Penguji Internal UKK**, atau **Pengawas Sekolah**, pilih sekolah.
 2. Appwrite Console > **Auth** > **Users** > akun tersebut > **Labels**: tambahkan `guru` (agar boleh membaca koleksi, dan untuk penguji agar boleh menambah dokumen observasi).
 3. Atur sandi lewat menu Akun. Impor Excel mengenali kata "penguji" dan "pengawas" pada kolom peran.
 
